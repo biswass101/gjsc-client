@@ -19,6 +19,7 @@ export function FlashSaleSection() {
   const [items, setItems] = useState<FlashItem[]>([]);
   const [endsAtDate, setEndsAtDate] = useState<Date | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const [timeLeft, setTimeLeft] = useState({
     hours: 0,
@@ -35,18 +36,26 @@ export function FlashSaleSection() {
         if (!isMounted) return;
 
         if (sale && sale.isActive !== false && Array.isArray(sale.items) && sale.items.length > 0) {
-          if (sale.title) setCampaignTitle(sale.title);
-          if (sale.description) setCampaignDesc(sale.description);
-          if (sale.endsAt) {
-            setEndsAtDate(new Date(sale.endsAt));
+          const endsDate = sale.endsAt ? new Date(sale.endsAt) : null;
+          if (endsDate && endsDate.getTime() <= Date.now()) {
+            setIsVisible(false);
+            setItems([]);
+          } else {
+            if (sale.title) setCampaignTitle(sale.title);
+            if (sale.description) setCampaignDesc(sale.description);
+            setEndsAtDate(endsDate);
+            setItems(sale.items);
+            setIsVisible(true);
           }
-          setItems(sale.items);
-          setIsVisible(true);
         } else {
           setIsVisible(false);
+          setItems([]);
         }
       } catch {
         setIsVisible(false);
+        setItems([]);
+      } finally {
+        if (isMounted) setIsLoaded(true);
       }
     }
 
@@ -56,34 +65,70 @@ export function FlashSaleSection() {
     };
   }, []);
 
-  // Countdown timer logic
+  // Real-time countdown timer logic
   useEffect(() => {
+    if (!endsAtDate) return;
+
+    const tick = () => {
+      const diff = endsAtDate.getTime() - Date.now();
+      if (diff <= 0) {
+        setIsVisible(false);
+        setItems([]);
+        return false;
+      }
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setTimeLeft({ hours, minutes, seconds });
+      return true;
+    };
+
+    if (!tick()) return;
     const timer = setInterval(() => {
-      if (endsAtDate) {
-        const diff = Math.max(0, endsAtDate.getTime() - Date.now());
-        const hours = Math.floor(diff / (1000 * 60 * 60));
-        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-        setTimeLeft({ hours, minutes, seconds });
-      } else {
-        setTimeLeft((prev) => {
-          if (prev.seconds > 0) {
-            return { ...prev, seconds: prev.seconds - 1 };
-          } else if (prev.minutes > 0) {
-            return { ...prev, minutes: 59, seconds: 59 };
-          } else if (prev.hours > 0) {
-            return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-          }
-          return { hours: 12, minutes: 0, seconds: 0 };
-        });
+      if (!tick()) {
+        clearInterval(timer);
       }
     }, 1000);
 
     return () => clearInterval(timer);
   }, [endsAtDate]);
 
-  if (!isVisible) {
+  if (!isLoaded) {
     return null;
+  }
+
+  if (!isVisible) {
+    return (
+      <section className="bg-cream/40 py-10 sm:py-14 border-y border-border/40">
+        <div className="container-lux text-center max-w-xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary/80 px-3 py-1 text-[11px] font-semibold text-muted-foreground border border-border/60">
+            <Flame className="h-3.5 w-3.5 text-muted-foreground" />
+            <span>FLASH DROP STATUS: CONCLUDED</span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            No Active Flash Sale Right Now
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            All limited Tokyo flash drops have concluded and item pricing has reverted to our standard authentic rates. Our Ginza curation team is curating the next seasonal flash festival.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-xs font-semibold text-background hover:bg-foreground/90 transition-colors shadow-xs"
+            >
+              <span>Explore Everyday Catalog</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              to="/offers"
+              className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background px-5 py-2.5 text-xs font-semibold text-foreground hover:bg-secondary/40 transition-colors"
+            >
+              <span>View Available Vouchers</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const handleClaim = (item: FlashItem) => {

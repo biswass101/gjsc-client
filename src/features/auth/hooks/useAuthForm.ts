@@ -226,8 +226,15 @@ export function useAuthForm() {
             : "Welcome back to your Japanese beauty sanctuary.",
       });
 
+      const redirectParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
+
       if (u.role === "admin") {
         navigate({ to: "/admin" });
+      } else if (redirectParam && redirectParam.startsWith("/")) {
+        navigate({ to: redirectParam as any });
       } else {
         navigate({ to: "/account" });
       }
@@ -265,7 +272,16 @@ export function useAuthForm() {
         description:
           "You've unlocked +100 Welcome Ritual Points (complete onboarding for up to 500 Pts).",
       });
-      navigate({ to: "/account" });
+      const redirectParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
+
+      if (redirectParam && redirectParam.startsWith("/")) {
+        navigate({ to: redirectParam as any });
+      } else {
+        navigate({ to: "/account" });
+      }
     } catch (err: any) {
       setIsLoading(false);
       toast.error("Registration Failed", {

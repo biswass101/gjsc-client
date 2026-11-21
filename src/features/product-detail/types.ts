@@ -1,7 +1,9 @@
 export interface ReviewReply {
   id: string;
   name: string;
-  role?: "customer" | "brand" | "verified";
+  userAvatar?: string | null | undefined;
+  userId?: number | string | null | undefined;
+  role?: "customer" | "brand" | "verified" | undefined;
   date: string;
   comment: string;
 }
@@ -9,14 +11,17 @@ export interface ReviewReply {
 export interface UserReview {
   id: string;
   name: string;
+  userId?: number | string | null | undefined;
+  userAvatar?: string | null | undefined;
   rating: number;
   date: string;
   verified: boolean;
-  skinType?: string;
+  skinType?: string | undefined;
   title: string;
   comment: string;
   helpfulCount: number;
-  replies?: ReviewReply[];
-  images?: string[];
+  adminReply?: string | undefined;
+  replies?: ReviewReply[] | undefined;
+  images?: string[] | undefined;
 }
 

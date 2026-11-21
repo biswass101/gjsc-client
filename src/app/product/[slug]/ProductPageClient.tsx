@@ -157,9 +157,11 @@ interface ProductDetailContentProps {
 
 function ProductDetailContent({ product, adminProducts }: ProductDetailContentProps) {
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, wishlist, addRecent, recent } = useShop();
+  const { addToCart, toggleWishlist, wishlist, addRecent, recent, user } = useShop();
+  const { reviews: adminReviews } = useAdmin();
   const [dbCatalog, setDbCatalog] = useState<Product[]>([]);
   const [activeFlashSale, setActiveFlashSale] = useState<any | null>(null);
+  const [isFlashExpired, setIsFlashExpired] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -184,19 +186,60 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
       .then((sale: any) => {
         if (!active) return;
         if (sale && sale.isActive !== false && Array.isArray(sale.items) && sale.items.length > 0) {
-          setActiveFlashSale(sale);
+          const endsTime = sale.endsAt ? new Date(sale.endsAt).getTime() : NaN;
+          if (!isNaN(endsTime) && endsTime <= Date.now()) {
+            setActiveFlashSale(null);
+            setIsFlashExpired(true);
+          } else {
+            setActiveFlashSale(sale);
+            setIsFlashExpired(false);
+          }
+        } else {
+          setActiveFlashSale(null);
+          setIsFlashExpired(true);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) {
+          setActiveFlashSale(null);
+          setIsFlashExpired(true);
+        }
+      });
 
     return () => {
       active = false;
     };
   }, []);
 
+  // Real-time flash sale expiration monitor
+  useEffect(() => {
+    if (!activeFlashSale?.endsAt) return;
+    const target = new Date(activeFlashSale.endsAt).getTime();
+    if (isNaN(target)) return;
+
+    if (target <= Date.now()) {
+      setIsFlashExpired(true);
+      setActiveFlashSale(null);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      if (Date.now() >= target) {
+        setIsFlashExpired(true);
+        setActiveFlashSale(null);
+        clearInterval(interval);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [activeFlashSale]);
+
   // Check if current product is included in the active Flash Sale
   const flashDeal = useMemo<FlashSaleItem | null>(() => {
-    if (!activeFlashSale || !product) return null;
+    if (!activeFlashSale || isFlashExpired || !product) return null;
+    if (activeFlashSale.endsAt && new Date(activeFlashSale.endsAt).getTime() <= Date.now()) {
+      return null;
+    }
     const items: FlashSaleItem[] = activeFlashSale.items || [];
     const prodSlug = product.slug?.toLowerCase();
     const prodId = String(product.id);
@@ -207,7 +250,7 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
         return slugMatch || idMatch;
       }) || null
     );
-  }, [activeFlashSale, product]);
+  }, [activeFlashSale, isFlashExpired, product]);
 
   // If in flash sale, compute effective storefront product with flash pricing & badge
   const effectiveProduct = useMemo<Product>(() => {
@@ -330,7 +373,7 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
     }
   };
 
-  const totalReviewsCount = effectiveProduct.reviews + reviews.reviewsList.length - 3;
+  const totalReviewsCount = Math.max(reviews.reviewsList.length, Number(effectiveProduct.reviews || 0));
 
   return (
     <Layout>
@@ -410,6 +453,10 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
             flashDeal={flashDeal}
             flashSaleCampaignTitle={activeFlashSale?.title}
             flashSaleEndsAt={activeFlashSale?.endsAt}
+            onFlashSaleExpire={() => {
+              setIsFlashExpired(true);
+              setActiveFlashSale(null);
+            }}
           />
         </div>
       </section>
@@ -428,6 +475,9 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
       <ProductTabs
         product={effectiveProduct}
         reviewsList={reviews.reviewsList}
+        isLoadingReviews={reviews.isLoadingReviews}
+        isSubmittingReply={reviews.isSubmittingReply}
+        replyTargetUser={reviews.replyTargetUser}
         helpfulClicked={reviews.helpfulClicked}
         replyingToId={reviews.replyingToId}
         replyName={reviews.replyName}
@@ -474,6 +524,9 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
       <ProductWriteReviewModal
         isOpen={reviews.isReviewModalOpen}
         onOpenChange={reviews.setIsReviewModalOpen}
+        currentUser={user}
+        productSlug={effectiveProduct.slug}
+        productName={effectiveProduct.name}
         reviewRating={reviews.reviewRating}
         setReviewRating={reviews.setReviewRating}
         reviewName={reviews.reviewName}
@@ -485,6 +538,7 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
         reviewComment={reviews.reviewComment}
         setReviewComment={reviews.setReviewComment}
         onSubmit={reviews.handleSubmitReview}
+        isSubmitting={reviews.isSubmittingReview}
         reviewImages={reviews.reviewImages}
         onUploadImages={reviews.handleUploadImages}
         onRemoveImage={reviews.handleRemoveImage}

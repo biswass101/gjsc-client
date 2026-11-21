@@ -1,6 +1,7 @@
 export type AuthProviderName = "email" | "google" | "facebook";
 
 export interface User {
+  id?: string | number | undefined;
   name: string;
   email: string;
   role: "customer" | "admin";

@@ -99,7 +99,7 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
         .then((data: any) => {
           if (!isMounted || !data) return;
           const reviewItems = Array.isArray(data) ? data : data.reviews || [];
-          if (reviewItems.length > 0) {
+          if (Array.isArray(reviewItems)) {
             const formatted: AdminReview[] = reviewItems.map((r: any) => ({
               id: String(r.id),
               productName: r.productName || "Japanese Skincare",
@@ -117,11 +117,8 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
               adminReply: r.adminReply || undefined,
               images: parseReviewImages(r.images),
             }));
-            setReviews((prev) => {
-              const prevIds = new Set(formatted.map((f) => f.id));
-              const nonDuplicatePrev = prev.filter((p) => !prevIds.has(p.id));
-              return [...formatted, ...nonDuplicatePrev];
-            });
+            // Directly synchronize state from backend database so deleted reviews are removed
+            setReviews(formatted);
           }
         })
         .catch(() => {});
@@ -129,6 +126,39 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
 
     return () => {
       isMounted = false;
+    };
+  }, []);
+
+  // Real-time synchronization of customer reviews across storefront and admin panel
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleNewReview = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.id) {
+        setReviews((prev) => {
+          if (prev.some((r) => r.id === String(detail.id))) return prev;
+          const newAdminReview: AdminReview = {
+            id: String(detail.id),
+            productName: detail.productName || "Japanese Skincare",
+            productSlug: detail.productSlug || "",
+            customerName: detail.customerName || detail.name || "Customer",
+            rating: Number(detail.rating || 5),
+            date: detail.date || "Just now",
+            comment: detail.comment || "",
+            verified: Boolean(detail.verified ?? true),
+            status: "approved",
+            adminReply: detail.adminReply || undefined,
+            images: parseReviewImages(detail.images),
+          };
+          return [newAdminReview, ...prev];
+        });
+      }
+    };
+
+    window.addEventListener("gjsc_review_added", handleNewReview);
+    return () => {
+      window.removeEventListener("gjsc_review_added", handleNewReview);
     };
   }, []);
 
@@ -156,6 +186,13 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
       if (!isNaN(numericId)) {
         adminApi.moderateReview(numericId, { status }).catch(() => {});
       }
+      if (typeof window !== "undefined") {
+        if (status === "hidden") {
+          window.dispatchEvent(new CustomEvent("gjsc_review_deleted", { detail: { id } }));
+        } else {
+          window.dispatchEvent(new CustomEvent("gjsc_review_status_updated", { detail: { id, status } }));
+        }
+      }
     },
     [addActivityLog],
   );
@@ -179,6 +216,9 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
       const numericId = Number(id);
       if (!isNaN(numericId)) {
         adminApi.deleteReview(numericId).catch(() => {});
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("gjsc_review_deleted", { detail: { id } }));
       }
     },
     [addActivityLog],

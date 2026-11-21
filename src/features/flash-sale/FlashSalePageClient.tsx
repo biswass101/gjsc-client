@@ -45,17 +45,22 @@ export function FlashSalePageClient() {
         if (!isMounted) return;
 
         if (data && data.isActive !== false && Array.isArray(data.items) && data.items.length > 0) {
-          setCampaign({
-            id: data.id,
-            title: data.title || "Tokyo Luxury Flash Drop",
-            description:
-              data.description ||
-              "Exclusive limited-quantity flash deals on authentic Japanese domestic skincare.",
-            bannerUrl: data.bannerUrl || null,
-            endsAt: data.endsAt || null,
-            isActive: true,
-            items: data.items,
-          });
+          const endsTime = data.endsAt ? new Date(data.endsAt).getTime() : NaN;
+          if (!isNaN(endsTime) && endsTime <= Date.now()) {
+            setCampaign(null);
+          } else {
+            setCampaign({
+              id: data.id,
+              title: data.title || "Tokyo Luxury Flash Drop",
+              description:
+                data.description ||
+                "Exclusive limited-quantity flash deals on authentic Japanese domestic skincare.",
+              bannerUrl: data.bannerUrl || null,
+              endsAt: data.endsAt || null,
+              isActive: true,
+              items: data.items,
+            });
+          }
         } else {
           setCampaign(null);
         }
@@ -78,15 +83,26 @@ export function FlashSalePageClient() {
     if (!campaign?.endsAt) return;
 
     const target = new Date(campaign.endsAt).getTime();
-    const interval = setInterval(() => {
-      const now = Date.now();
-      const diff = Math.max(0, target - now);
+    if (isNaN(target)) return;
 
+    const tick = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        setCampaign(null);
+        return false;
+      }
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
       setTimeLeft({ hours, minutes, seconds });
+      return true;
+    };
+
+    if (!tick()) return;
+    const interval = setInterval(() => {
+      if (!tick()) {
+        clearInterval(interval);
+      }
     }, 1000);
 
     return () => clearInterval(interval);

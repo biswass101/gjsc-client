@@ -144,16 +144,42 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     systemApi
       .getActiveFlashSale()
       .then((sale: any) => {
-        if (sale && sale.isActive !== false && Array.isArray(sale.items)) {
-          setActiveFlashSale(sale);
+        if (sale && sale.isActive !== false && Array.isArray(sale.items) && sale.items.length > 0) {
+          const endsTime = sale.endsAt ? new Date(sale.endsAt).getTime() : NaN;
+          if (!isNaN(endsTime) && endsTime <= Date.now()) {
+            setActiveFlashSale(null);
+          } else {
+            setActiveFlashSale(sale);
+          }
         } else {
           setActiveFlashSale(null);
         }
       })
       .catch(() => {
-        /* non-fatal */
+        setActiveFlashSale(null);
       });
   }, []);
+
+  // Watch active flash sale expiration in real time so cart prices revert the instant timer ends
+  useEffect(() => {
+    if (!activeFlashSale?.endsAt) return;
+    const endsTime = new Date(activeFlashSale.endsAt).getTime();
+    if (isNaN(endsTime)) return;
+
+    if (endsTime <= Date.now()) {
+      setActiveFlashSale(null);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      if (Date.now() >= endsTime) {
+        setActiveFlashSale(null);
+        clearInterval(interval);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [activeFlashSale]);
 
   useEffect(() => {
     refreshCatalogCache();
@@ -616,29 +642,32 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const flashPriceMap = useMemo(() => {
     const map: Record<string, { price: number; compareAt: number; discount: number }> = {};
     if (activeFlashSale && Array.isArray(activeFlashSale.items)) {
-      for (const item of activeFlashSale.items) {
-        if (item?.slug) {
-          map[item.slug.toLowerCase()] = {
-            price: Number(item.price),
-            compareAt: Number(item.compareAt || item.price),
-            discount: Number(item.discount || 0),
-          };
+      const isExpired = activeFlashSale.endsAt && new Date(activeFlashSale.endsAt).getTime() <= Date.now();
+      if (activeFlashSale.isActive !== false && !isExpired) {
+        for (const item of activeFlashSale.items) {
+          if (item?.slug) {
+            map[item.slug.toLowerCase()] = {
+              price: Number(item.price),
+              compareAt: Number(item.compareAt || item.price),
+              discount: Number(item.discount || 0),
+            };
+          }
         }
       }
     }
     return map;
   }, [activeFlashSale]);
 
-  // Resolve cart lines strictly: Active Flash Deal price > line product snapshot > live DB catalog > static fallback
+  // Resolve cart lines strictly: Active Flash Deal price > real catalog product > line snapshot
   const lines = useMemo(
     () =>
       cart
         .map((l) => {
           const slugKey = l.slug.toLowerCase();
-          const baseProduct =
-            l.product ||
+          const catalogProduct =
             catalogMap[slugKey] ||
             PRODUCTS.find((p) => p.slug.toLowerCase() === slugKey);
+          const baseProduct = catalogProduct || l.product;
           if (!baseProduct) return null;
 
           // Check if product is currently in active flash sale
@@ -650,7 +679,16 @@ export function ShopProvider({ children }: { children: ReactNode }) {
                 compareAt: flashDeal.compareAt || baseProduct.compareAt || baseProduct.price,
                 badge: "Flash Sale",
               }
-            : (l.product && typeof l.product.price === "number" ? l.product : baseProduct);
+            : {
+                ...baseProduct,
+                // Once flash sale is over or expired, strictly revert to authentic catalog price
+                price: catalogProduct ? catalogProduct.price : (l.product?.price ?? baseProduct.price),
+                compareAt: catalogProduct ? catalogProduct.compareAt : (l.product?.compareAt ?? baseProduct.compareAt),
+                badge:
+                  l.product?.badge === "Flash Sale" || baseProduct.badge === "Flash Sale"
+                    ? (catalogProduct?.badge || undefined)
+                    : (baseProduct.badge || l.product?.badge),
+              };
 
           return { product, qty: l.qty, size: l.size };
         })

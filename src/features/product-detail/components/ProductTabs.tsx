@@ -11,6 +11,9 @@ import { ProductShippingTab } from "./tabs/ProductShippingTab";
 interface ProductTabsProps {
   product: Product;
   reviewsList: UserReview[];
+  isLoadingReviews?: boolean;
+  isSubmittingReply?: boolean;
+  replyTargetUser?: string | null;
   helpfulClicked: Record<string, boolean>;
   replyingToId: string | null;
   replyName: string;
@@ -20,7 +23,7 @@ interface ProductTabsProps {
   expandedReplies: Record<string, boolean>;
   onOpenReviewModal: () => void;
   onHelpfulClick: (reviewId: string) => void;
-  onStartReply: (reviewId: string) => void;
+  onStartReply: (reviewId: string, targetUser?: string) => void;
   onCancelReply: () => void;
   onSubmitReply: (reviewId: string) => void;
   onToggleReplies: (reviewId: string) => void;
@@ -29,6 +32,9 @@ interface ProductTabsProps {
 export function ProductTabs({
   product,
   reviewsList,
+  isLoadingReviews = false,
+  isSubmittingReply = false,
+  replyTargetUser = null,
   helpfulClicked,
   replyingToId,
   replyName,
@@ -77,6 +83,9 @@ export function ProductTabs({
           <ProductReviewsTab
             product={product}
             reviewsList={reviewsList}
+            isLoadingReviews={isLoadingReviews}
+            isSubmittingReply={isSubmittingReply}
+            replyTargetUser={replyTargetUser}
             helpfulClicked={helpfulClicked}
             replyingToId={replyingToId}
             replyName={replyName}

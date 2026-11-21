@@ -10,12 +10,14 @@ export interface ProductFlashSaleBannerProps {
   deal: FlashSaleItem;
   campaignTitle?: string | undefined;
   endsAt?: string | null | undefined;
+  onExpire?: (() => void) | undefined;
 }
 
 export function ProductFlashSaleBanner({
   deal,
   campaignTitle,
   endsAt,
+  onExpire,
 }: ProductFlashSaleBannerProps) {
   const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number }>({
     hours: 0,
@@ -28,25 +30,26 @@ export function ProductFlashSaleBanner({
 
     const calcTime = () => {
       if (endsDate && !isNaN(endsDate.getTime())) {
-        const diff = Math.max(0, endsDate.getTime() - Date.now());
+        const diff = endsDate.getTime() - Date.now();
+        if (diff <= 0) {
+          setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+          if (onExpire) onExpire();
+          return;
+        }
         const hours = Math.floor(diff / (1000 * 60 * 60));
         const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((diff % (1000 * 60)) / 1000);
         setTimeLeft({ hours, minutes, seconds });
       } else {
-        setTimeLeft((prev) => {
-          if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-          if (prev.minutes > 0) return { ...prev, minutes: 59, seconds: 59 };
-          if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-          return { hours: 14, minutes: 35, seconds: 12 };
-        });
+        setTimeLeft({ hours: 0, minutes: 0, seconds: 0 });
+        if (onExpire) onExpire();
       }
     };
 
     calcTime();
     const interval = setInterval(calcTime, 1000);
     return () => clearInterval(interval);
-  }, [endsAt]);
+  }, [endsAt, onExpire]);
 
   const pad = (n: number) => n.toString().padStart(2, "0");
 

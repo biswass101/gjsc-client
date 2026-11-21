@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import type { UserReview, ReviewReply } from "../types";
-import { INITIAL_REVIEWS } from "../data/initialReviews";
 import { feedbackApi } from "@/lib/api";
 import { useShop } from "@/context/shop-context";
+import type { AdminReview } from "@/context/admin-context";
 
 function parseReviewImages(val: unknown): string[] {
   if (!val) return [];
@@ -31,42 +31,116 @@ function parseReviewImages(val: unknown): string[] {
   return [];
 }
 
-export function useProductReviews(productSlug?: string) {
+function safeFormatReplies(replies: unknown, reviewId?: string): ReviewReply[] {
+  if (!replies) return [];
+  const list = Array.isArray(replies)
+    ? replies
+    : typeof replies === "string"
+      ? (() => {
+          try {
+            const parsed = JSON.parse(replies);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
+  return list
+    .filter(
+      (rep) =>
+        rep &&
+        typeof rep === "object" &&
+        !Array.isArray(rep) &&
+        typeof rep.comment === "string" &&
+        rep.comment.trim().length > 0,
+    )
+    .map((rep: any, idx: number) => ({
+      id: rep?.id ? String(rep.id) : `rep-${reviewId || "rev"}-${idx}-${Date.now()}`,
+      name: String(rep?.name || "Customer"),
+      userAvatar: rep?.userAvatar || rep?.avatar || null,
+      userId: rep?.userId ? String(rep.userId) : null,
+      role: rep?.role || "customer",
+      date: String(rep?.date || "Just now"),
+      comment: String(rep?.comment || ""),
+    }));
+}
+
+export function useProductReviews(productSlug?: string, _adminReviews?: AdminReview[]) {
   const { user } = useShop();
-  const [reviewsList, setReviewsList] = useState<UserReview[]>(INITIAL_REVIEWS);
+  // Initialize with clean empty array - MySQL database is the sole source of truth
+  const [reviewsList, setReviewsList] = useState<UserReview[]>([]);
+  const [isLoadingReviews, setIsLoadingReviews] = useState<boolean>(true);
+  const [isSubmittingReview, setIsSubmittingReview] = useState<boolean>(false);
+  const [isSubmittingReply, setIsSubmittingReply] = useState<boolean>(false);
+
+  const fetchReviews = useCallback(
+    async (slugToFetch?: string) => {
+      const targetSlug = slugToFetch || productSlug;
+      if (!targetSlug) {
+        setReviewsList([]);
+        setIsLoadingReviews(false);
+        return;
+      }
+
+      setIsLoadingReviews(true);
+      try {
+        const res = await feedbackApi.getProductReviews(targetSlug);
+        if (res?.reviews && Array.isArray(res.reviews)) {
+          const formatted: UserReview[] = res.reviews.map((r: any) => ({
+            id: String(r.id),
+            name: r.name,
+            userId: r.userId ? String(r.userId) : undefined,
+            userAvatar: r.userAvatar || (r.user?.avatar ? r.user.avatar : undefined),
+            rating: Number(r.rating || 5),
+            date: r.date || new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            verified: Boolean(r.verified),
+            skinType: r.skinType || "Combination",
+            title: r.title || "Customer Review",
+            comment: r.comment || "",
+            helpfulCount: Number(r.helpfulCount || 0),
+            adminReply: r.adminReply || undefined,
+            replies: safeFormatReplies(r.replies, String(r.id)),
+            images: parseReviewImages(r.images),
+          }));
+          setReviewsList(formatted);
+          setIsLoadingReviews(false);
+          return;
+        }
+      } catch (err) {
+        console.warn("Feedback API fetch non-fatal fallback:", err);
+      }
+
+      // If DB has no reviews or reviews were deleted, keep clean empty array without resurrecting from localStorage
+      setReviewsList([]);
+      setIsLoadingReviews(false);
+    },
+    [productSlug],
+  );
 
   useEffect(() => {
-    if (productSlug) {
-      feedbackApi
-        .getProductReviews(productSlug)
-        .then((res) => {
-          if (res?.reviews && res.reviews.length > 0) {
-            const formatted: UserReview[] = res.reviews.map((r: any) => ({
-              id: String(r.id),
-              name: r.name,
-              rating: r.rating,
-              date: r.date || new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              }),
-              verified: Boolean(r.verified),
-              skinType: r.skinType || "Combination",
-              title: r.title,
-              comment: r.comment,
-              helpfulCount: r.helpfulCount || 0,
-              adminReply: r.adminReply || undefined,
-              replies: r.replies || [],
-              images: parseReviewImages(r.images),
-            }));
-            setReviewsList(formatted);
-          }
-        })
-        .catch(() => {
-          /* keep initial reviews fallback */
-        });
-    }
-  }, [productSlug]);
+    fetchReviews(productSlug);
+  }, [productSlug, fetchReviews]);
+
+  // Real-time synchronization for deleted reviews across tabs/panels
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleReviewDeleted = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.id) {
+        setReviewsList((prev) => prev.filter((r) => r.id !== String(detail.id)));
+      }
+    };
+
+    window.addEventListener("gjsc_review_deleted", handleReviewDeleted);
+    return () => {
+      window.removeEventListener("gjsc_review_deleted", handleReviewDeleted);
+    };
+  }, []);
 
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [reviewRating, setReviewRating] = useState(5);
@@ -80,19 +154,17 @@ export function useProductReviews(productSlug?: string) {
 
   // Sync user name when user logs in
   useEffect(() => {
-    if (user?.name && !reviewName) {
+    if (user?.name) {
       setReviewName(user.name);
     }
-  }, [user?.name, reviewName]);
+  }, [user?.name]);
 
   // Inline reply state for threaded review discussions
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [replyTargetUser, setReplyTargetUser] = useState<string | null>(null);
   const [replyName, setReplyName] = useState(user?.name || "");
   const [replyText, setReplyText] = useState("");
-  const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({
-    "rev-1": true,
-    "rev-2": false,
-  });
+  const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({});
 
   const handleHelpfulClick = (reviewId: string) => {
     if (helpfulClicked[reviewId]) return;
@@ -150,77 +222,182 @@ export function useProductReviews(productSlug?: string) {
     setReviewImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewName.trim() || !reviewComment.trim()) {
-      toast.error("Please fill in your name and review message.");
+
+    if (!user) {
+      toast.error("Please sign in to submit a review.", {
+        description: "Only authenticated members can leave verified reviews.",
+      });
       return;
     }
-    const newRev: UserReview = {
-      id: `rev-${Date.now()}`,
-      name: reviewName.trim(),
+
+    const cleanTitle = reviewTitle.trim() || "Customer Review";
+    const cleanComment = reviewComment.trim();
+
+    if (cleanTitle.length < 2) {
+      toast.error("Title too short", {
+        description: "Review title must be at least 2 characters.",
+      });
+      return;
+    }
+
+    if (cleanComment.length < 5) {
+      toast.error("Comment too short", {
+        description: "Review comment must be at least 5 characters.",
+      });
+      return;
+    }
+
+    if (!productSlug) {
+      toast.error("Product information missing.");
+      return;
+    }
+
+    setIsSubmittingReview(true);
+
+    const reviewPayload = {
+      productSlug,
+      name: user.name || "Customer",
+      userAvatar: user.avatar || null,
       rating: reviewRating,
-      date: "Just now",
-      verified: true,
-      skinType: reviewSkinType,
-      title: reviewTitle.trim() || "Exceptional product",
-      comment: reviewComment.trim(),
-      helpfulCount: 0,
+      title: cleanTitle,
+      comment: cleanComment,
+      skinType: reviewSkinType || "Combination",
       images: reviewImages,
     };
-    setReviewsList((prev) => [newRev, ...prev]);
-    setIsReviewModalOpen(false);
-    setReviewName(user?.name || "");
-    setReviewTitle("");
-    setReviewComment("");
-    setReviewImages([]);
-    toast.success("Review submitted!", {
-      description: "Thank you for sharing your Japanese ritual experience with our community.",
-    });
 
-    if (productSlug) {
-      const reviewPayload: any = {
-        productSlug,
-        name: newRev.name,
-        rating: newRev.rating,
-        title: newRev.title,
-        comment: newRev.comment,
-        images: newRev.images,
+    try {
+      const res = await feedbackApi.submitReview(reviewPayload);
+      const persisted = res?.data || res;
+      const realId = persisted?.id ? String(persisted.id) : `rev-${Date.now()}`;
+
+      const persistedReview: UserReview = {
+        id: realId,
+        name: persisted?.name || user.name || "Customer",
+        userAvatar: persisted?.userAvatar || user.avatar || null,
+        rating: Number(persisted?.rating || reviewRating),
+        date: "Just now",
+        verified: Boolean(persisted?.verified ?? true),
+        skinType: persisted?.skinType || reviewSkinType,
+        title: persisted?.title || cleanTitle,
+        comment: persisted?.comment || cleanComment,
+        helpfulCount: 0,
+        images: parseReviewImages(persisted?.images || reviewImages),
+        replies: safeFormatReplies(persisted?.replies, realId),
       };
-      if (newRev.skinType) reviewPayload.skinType = newRev.skinType;
-      feedbackApi.submitReview(reviewPayload).catch(() => {});
+
+      // Add actual review to UI and reset inputs
+      setReviewsList((prev) => [persistedReview, ...prev.filter((r) => r.id !== realId)]);
+      setIsReviewModalOpen(false);
+      setReviewTitle("");
+      setReviewComment("");
+      setReviewImages([]);
+
+      toast.success("Review submitted successfully!", {
+        description: "Thank you for sharing your Japanese ritual experience with our community.",
+      });
+
+      // Broadcast event so other components update synchronously
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("gjsc_review_added", {
+            detail: {
+              ...reviewPayload,
+              id: realId,
+              status: "approved",
+              customerName: reviewPayload.name,
+              userAvatar: reviewPayload.userAvatar,
+              date: "Just now",
+            },
+          }),
+        );
+      }
+
+      // Re-sync with MySQL database
+      await fetchReviews(productSlug);
+    } catch (err: any) {
+      const detailsMsg = err?.response?.data?.error?.details?.[0]?.message;
+      const generalMsg = err?.response?.data?.error?.message;
+      const fallbackMsg = err?.message || "Failed to submit review. Please try again.";
+      const finalMsg = detailsMsg || generalMsg || fallbackMsg;
+
+      toast.error("Review Submission Failed", {
+        description: finalMsg,
+      });
+    } finally {
+      setIsSubmittingReview(false);
     }
   };
 
-  const handleStartReply = (reviewId: string) => {
+  const handleStartReply = (reviewId: string, targetUser?: string) => {
     setReplyingToId(reviewId);
+    setReplyTargetUser(targetUser || null);
     if (!replyName && user?.name) {
       setReplyName(user.name);
+    }
+    if (targetUser && !replyText) {
+      setReplyText(`@${targetUser} `);
     }
     setExpandedReplies((prev) => ({ ...prev, [reviewId]: true }));
   };
 
   const handleCancelReply = () => {
     setReplyingToId(null);
+    setReplyTargetUser(null);
     setReplyText("");
   };
 
-  const handleSubmitReply = (reviewId: string) => {
+  const handleSubmitReply = async (reviewId: string) => {
+    if (isSubmittingReply) return;
+
     const authorName = replyName.trim() || user?.name || "Customer";
-    if (!authorName || !replyText.trim()) {
+    const cleanComment = replyText.trim();
+    if (!authorName || !cleanComment) {
       toast.error("Please enter your name and reply message.");
       return;
     }
 
     const isAdmin = (user as any)?.role === "admin";
+    const targetReview = reviewsList.find((r) => r.id === reviewId);
+    const isSameUserId = Boolean(
+      user?.id && targetReview?.userId && String(user.id) === String(targetReview.userId)
+    );
+    const isSameName = Boolean(
+      user?.name && targetReview?.name && user.name.trim().toLowerCase() === targetReview.name.trim().toLowerCase()
+    );
+    if (!isAdmin && (isSameUserId || isSameName)) {
+      toast.error("Self-reply not allowed", {
+        description: "You cannot reply to your own review.",
+      });
+      return;
+    }
+
+    if (replyTargetUser && !isAdmin) {
+      if (
+        user?.name &&
+        replyTargetUser.trim().toLowerCase() === user.name.trim().toLowerCase()
+      ) {
+        toast.error("Self-reply not allowed", {
+          description: "You cannot reply to your own comment.",
+        });
+        return;
+      }
+    }
+
+    setIsSubmittingReply(true);
+
     const role: ReviewReply["role"] = isAdmin ? "brand" : "customer";
 
+    const uniqueReplyId = `rep-${reviewId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const newReply: ReviewReply = {
-      id: `rep-${Date.now()}`,
+      id: uniqueReplyId,
       name: authorName,
+      userAvatar: user?.avatar || null,
+      userId: user?.id ? String(user.id) : null,
       role,
       date: "Just now",
-      comment: replyText.trim(),
+      comment: cleanComment,
     };
     setReviewsList((prev) =>
       prev.map((r) =>
@@ -228,6 +405,7 @@ export function useProductReviews(productSlug?: string) {
       ),
     );
     setReplyingToId(null);
+    setReplyTargetUser(null);
     setReplyText("");
     toast.success("Reply posted!", {
       description: "Your comment has been added to this review discussion.",
@@ -235,19 +413,45 @@ export function useProductReviews(productSlug?: string) {
 
     const numericId = Number(reviewId);
     if (!isNaN(numericId)) {
-      feedbackApi.replyReview(numericId, newReply.comment, newReply.name, role).catch(() => {});
+      try {
+        await feedbackApi.replyReview(
+          numericId,
+          newReply.comment,
+          newReply.name,
+          role,
+          newReply.userAvatar,
+          replyTargetUser || undefined,
+        );
+        await fetchReviews(productSlug);
+      } catch (err: any) {
+        const errorMsg = err?.response?.data?.error?.message || err?.message || "Could not persist reply";
+        console.warn("Could not persist reply:", err);
+        if (err?.response?.data?.error?.code === "SELF_REPLY_NOT_ALLOWED") {
+          toast.error("Self-reply not allowed", { description: errorMsg });
+        }
+      } finally {
+        setIsSubmittingReply(false);
+      }
+    } else {
+      setIsSubmittingReply(false);
     }
   };
 
   const toggleRepliesExpanded = (reviewId: string) => {
-    setExpandedReplies((prev) => ({
-      ...prev,
-      [reviewId]: !prev[reviewId],
-    }));
+    setExpandedReplies((prev) => {
+      const current = prev[reviewId] !== undefined ? prev[reviewId] : true;
+      return {
+        ...prev,
+        [reviewId]: !current,
+      };
+    });
   };
 
   return {
     reviewsList,
+    isLoadingReviews,
+    isSubmittingReview,
+    isSubmittingReply,
     isReviewModalOpen,
     setIsReviewModalOpen,
     reviewRating,
@@ -267,6 +471,7 @@ export function useProductReviews(productSlug?: string) {
     handleRemoveImage,
     helpfulClicked,
     replyingToId,
+    replyTargetUser,
     replyName,
     setReplyName,
     replyText,
@@ -278,5 +483,6 @@ export function useProductReviews(productSlug?: string) {
     handleCancelReply,
     handleSubmitReply,
     toggleRepliesExpanded,
+    refreshReviews: () => fetchReviews(productSlug),
   };
 }

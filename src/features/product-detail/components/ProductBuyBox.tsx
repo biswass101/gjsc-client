@@ -30,6 +30,7 @@ interface ProductBuyBoxProps {
   flashDeal?: FlashSaleItem | null | undefined;
   flashSaleCampaignTitle?: string | undefined;
   flashSaleEndsAt?: string | null | undefined;
+  onFlashSaleExpire?: () => void;
 }
 
 export function ProductBuyBox({
@@ -50,6 +51,7 @@ export function ProductBuyBox({
   flashDeal,
   flashSaleCampaignTitle,
   flashSaleEndsAt,
+  onFlashSaleExpire,
 }: ProductBuyBoxProps) {
   const [couponCopied, setCouponCopied] = useState(false);
   const [featuredCoupon, setFeaturedCoupon] = useState<{
@@ -129,6 +131,7 @@ export function ProductBuyBox({
           deal={flashDeal}
           campaignTitle={flashSaleCampaignTitle}
           endsAt={flashSaleEndsAt}
+          onExpire={onFlashSaleExpire}
         />
       )}
 

@@ -5,6 +5,7 @@ export interface SubmitReviewPayload {
   productSlug?: string | undefined;
   name: string;
   email?: string | undefined;
+  userAvatar?: string | null | undefined;
   rating: number;
   title: string;
   comment: string;
@@ -25,12 +26,26 @@ export const feedbackApi = {
     return apiClient.post(`/reviews/${reviewId}/helpful`);
   },
 
-  replyReview(reviewId: number, comment: string, name?: string, role?: string): Promise<any> {
-    return apiClient.post(`/reviews/${reviewId}/replies`, { comment, name, role });
+  replyReview(
+    reviewId: number,
+    comment: string,
+    name?: string,
+    role?: string,
+    userAvatar?: string | null,
+    targetName?: string,
+  ): Promise<any> {
+    return apiClient.post(`/reviews/${reviewId}/replies`, {
+      comment,
+      name,
+      role,
+      userAvatar,
+      targetName,
+    });
   },
 
   uploadReviewImage(file: File): Promise<{ url: string }> {
     const formData = new FormData();
+    formData.append('image', file);
     formData.append('file', file);
     return apiClient.upload<{ url: string }>('/uploads/image', formData);
   },
