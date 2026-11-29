@@ -74,11 +74,17 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Out of stock indicator */}
-          {product.stock === 0 && (
-            <span className="absolute inset-x-0 bottom-0 bg-foreground/80 py-0.5 sm:py-1 text-center text-[7.5px] sm:text-[10px] uppercase tracking-[0.2em] font-medium text-background backdrop-blur-xs z-10">
-              Out of stock
+          {/* Availability / Pre-Order indicator */}
+          {product.type === "pre-order-japan" ? (
+            <span className="absolute inset-x-0 bottom-0 bg-amber-600/90 py-0.5 sm:py-1 text-center text-[7.5px] sm:text-[10px] uppercase tracking-[0.2em] font-medium text-white backdrop-blur-xs z-10">
+              Pre-Order · Japan
             </span>
+          ) : (
+            product.stock === 0 && (
+              <span className="absolute inset-x-0 bottom-0 bg-foreground/80 py-0.5 sm:py-1 text-center text-[7.5px] sm:text-[10px] uppercase tracking-[0.2em] font-medium text-background backdrop-blur-xs z-10">
+                Out of stock
+              </span>
+            )
           )}
         </Link>
 
@@ -98,7 +104,7 @@ export function ProductCard({
         </button>
 
         {/* Add to Cart Button - Visible on touch/mobile, hover on desktop */}
-        {product.stock > 0 && (
+        {(product.stock > 0 || product.type === "pre-order-japan") && (
           <button
             type="button"
             aria-label="Add to bag"

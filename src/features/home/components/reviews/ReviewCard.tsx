@@ -1,5 +1,6 @@
 import { Link } from "@/lib/navigation";
-import { CheckCircle2, Star, ThumbsUp } from "lucide-react";
+import { CheckCircle2, Star, ThumbsUp, ArrowUpRight } from "lucide-react";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { cn } from "@/lib/utils";
 import type { ReviewItem } from "./reviewsData";
 
@@ -17,10 +18,12 @@ export function ReviewCard({ rev, currentHelpful, hasVoted, onHelpful }: ReviewC
         {/* Top: Reviewer Info & Rating */}
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <img
+            <UserAvatar
               src={rev.avatar}
-              alt={rev.name}
-              className="h-9 w-9 sm:h-11 sm:w-11 rounded-full object-cover border border-border shrink-0"
+              gender={rev.gender}
+              name={rev.name}
+              size="md"
+              className="h-9 w-9 sm:h-11 sm:w-11 border border-border"
             />
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">

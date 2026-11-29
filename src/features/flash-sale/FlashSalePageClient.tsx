@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { Layout, GoToTop } from "@/components/layout";
+import { BannerLoadingState } from "@/components/common";
 import { useShop } from "@/context";
 import { systemApi } from "@/lib/api";
 import { toast } from "sonner";
@@ -184,11 +185,12 @@ export function FlashSalePageClient() {
   return (
     <Layout>
       {loading ? (
-        <div className="py-24 text-center space-y-3">
-          <Loader2 className="h-8 w-8 animate-spin text-rose-500 mx-auto" />
-          <p className="text-xs font-semibold text-foreground">
-            Loading Tokyo Flash Drop Deals...
-          </p>
+        <div className="container-lux py-10 sm:py-16">
+          <BannerLoadingState
+            variant="hero"
+            title="Tokyo Luxury Flash Drop"
+            subtitle="Loading live flash drop campaign banners and exclusive allocation deals from our database..."
+          />
         </div>
       ) : !campaign || displayedItems.length === 0 ? (
         <FlashSaleEmptyState />

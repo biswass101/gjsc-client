@@ -58,6 +58,7 @@ function safeFormatReplies(replies: unknown, reviewId?: string): ReviewReply[] {
       id: rep?.id ? String(rep.id) : `rep-${reviewId || "rev"}-${idx}-${Date.now()}`,
       name: String(rep?.name || "Customer"),
       userAvatar: rep?.userAvatar || rep?.avatar || null,
+      userGender: rep?.userGender || null,
       userId: rep?.userId ? String(rep.userId) : null,
       role: rep?.role || "customer",
       date: String(rep?.date || "Just now"),
@@ -91,6 +92,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
             name: r.name,
             userId: r.userId ? String(r.userId) : undefined,
             userAvatar: r.userAvatar || (r.user?.avatar ? r.user.avatar : undefined),
+            userGender: r.userGender || (r.user?.gender ? r.user.gender : null),
             rating: Number(r.rating || 5),
             date: r.date || new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
               month: "short",
@@ -260,6 +262,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
       productSlug,
       name: user.name || "Customer",
       userAvatar: user.avatar || null,
+      userGender: user.gender || null,
       rating: reviewRating,
       title: cleanTitle,
       comment: cleanComment,
@@ -276,6 +279,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
         id: realId,
         name: persisted?.name || user.name || "Customer",
         userAvatar: persisted?.userAvatar || user.avatar || null,
+        userGender: persisted?.userGender ?? user.gender ?? null,
         rating: Number(persisted?.rating || reviewRating),
         date: "Just now",
         verified: Boolean(persisted?.verified ?? true),
@@ -394,6 +398,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
       id: uniqueReplyId,
       name: authorName,
       userAvatar: user?.avatar || null,
+      userGender: user?.gender || null,
       userId: user?.id ? String(user.id) : null,
       role,
       date: "Just now",
@@ -421,6 +426,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
           role,
           newReply.userAvatar,
           replyTargetUser || undefined,
+          newReply.userGender ?? null,
         );
         await fetchReviews(productSlug);
       } catch (err: any) {

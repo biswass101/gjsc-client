@@ -64,13 +64,21 @@ export function AccountOrderDetailModal({
                 </button>
               </div>
               <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                Placed on {order.date} • Courier: {order.courier}
+                {order.isPreOrder && !order.preOrderHandedOverAt
+                  ? `Placed on ${order.date} • Tokyo Pre-Order Air-Cargo`
+                  : `Placed on ${order.date} • Courier: ${order.courier}`}
               </DialogDescription>
             </div>
 
-            <span className="rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-semibold">
-              {order.status}
-            </span>
+            {order.isPreOrder && !order.preOrderHandedOverAt ? (
+              <span className="rounded-full bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold">
+                Pre-Order · {order.preOrderStatus || "Pre-Order Placed"}
+              </span>
+            ) : (
+              <span className="rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-semibold">
+                {order.status}
+              </span>
+            )}
           </div>
         </DialogHeader>
 

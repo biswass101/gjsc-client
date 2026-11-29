@@ -1,7 +1,10 @@
+import type { UserGender } from "@/types/user";
+
 export interface ReviewReply {
   id: string;
   name: string;
   userAvatar?: string | null | undefined;
+  userGender?: UserGender | null | undefined;
   userId?: number | string | null | undefined;
   role?: "customer" | "brand" | "verified" | undefined;
   date: string;
@@ -13,6 +16,7 @@ export interface UserReview {
   name: string;
   userId?: number | string | null | undefined;
   userAvatar?: string | null | undefined;
+  userGender?: UserGender | null | undefined;
   rating: number;
   date: string;
   verified: boolean;

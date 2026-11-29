@@ -34,6 +34,8 @@ export default function AuthPage() {
     setRegEmail,
     regPhone,
     setRegPhone,
+    regGender,
+    setRegGender,
     regPass,
     setRegPass,
     showRegPass,
@@ -166,6 +168,8 @@ export default function AuthPage() {
                     onRegEmailChange={setRegEmail}
                     regPhone={regPhone}
                     onRegPhoneChange={setRegPhone}
+                    regGender={regGender}
+                    onRegGenderChange={setRegGender}
                     regPass={regPass}
                     onRegPassChange={setRegPass}
                     showRegPass={showRegPass}

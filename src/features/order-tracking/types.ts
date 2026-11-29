@@ -19,6 +19,11 @@ export interface TrackingParcelItem {
 
 export interface OrderTrackingData {
   orderId: string;
+  isPreOrder?: boolean | undefined;
+  preOrderStatus?: string | null | undefined;
+  handedOverToOrders?: boolean | undefined;
+  handedOverAt?: string | null | undefined;
+  trackingPhase?: "pre_order" | "fulfillment" | undefined;
   customerName: string;
   phone: string;
   destination: string;

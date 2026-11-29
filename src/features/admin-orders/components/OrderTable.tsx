@@ -46,7 +46,14 @@ export function OrderTable({ orders, onOpenDetails, onUpdateStatus }: OrderTable
                   >
                     {/* Order Reference & Date */}
                     <td className="py-3.5 px-4">
-                      <span className="font-mono font-bold text-primary text-xs">{order.id}</span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-mono font-bold text-primary text-xs">{order.id}</span>
+                        {order.isPreOrder && (
+                          <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 text-[9px] font-bold text-amber-700 dark:text-amber-300 uppercase">
+                            From Pre-Order
+                          </span>
+                        )}
+                      </div>
                       <span className="block text-[11px] text-muted-foreground mt-0.5">
                         {order.dateFormatted || order.date}
                       </span>

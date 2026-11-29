@@ -130,8 +130,8 @@ export function DashboardKpiRibbon({
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground pt-2 border-t border-border/50">
-            <span className="font-semibold text-sky-600">{preOrdersCount} Flight Batches</span>
-            <span>Advance deposits</span>
+            <span className="font-semibold text-sky-600">{preOrdersCount} Active Pre-Orders</span>
+            <span>Tokyo air-cargo pipeline</span>
           </div>
         </div>
       </div>

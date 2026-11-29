@@ -5,7 +5,8 @@ import { CategoryMeta } from "../data/categoryMetadata";
 import { CategoryBreadcrumb } from "./CategoryBreadcrumb";
 import { Sparkles, ShieldCheck, Truck, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { resolveBannerImageUrl, handleBannerImageError } from "@/features/admin-banners";
+import { resolveBannerImageUrl } from "@/features/admin-banners";
+import { DatabaseBannerMedia } from "@/components/common";
 
 interface CategoryHeroProps {
   meta: CategoryMeta;
@@ -20,7 +21,7 @@ export function CategoryHero({
   selectedSubcategory,
   onSelectSubcategory,
 }: CategoryHeroProps) {
-  const { banners, isLoadingBanners } = useAdmin();
+  const { banners, isLoadingBanners, isLoadingCatalog } = useAdmin();
   const normalizedSlug = meta.slug.replace(/-/g, "_");
   const matchingBanners = (banners || [])
     .filter(
@@ -33,36 +34,31 @@ export function CategoryHero({
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const activeBanner = matchingBanners[0];
+  const isWaitingForDb = Boolean(isLoadingBanners || (isLoadingCatalog && !activeBanner));
   const title = activeBanner?.title || meta.title;
   const description = activeBanner?.subtitle || meta.description;
   const badge = activeBanner?.badge || meta.japaneseTitle;
-  const bgImage = !isLoadingBanners && activeBanner?.imageUrl
+  const bgImage = !isWaitingForDb && activeBanner?.imageUrl
     ? resolveBannerImageUrl(activeBanner.imageUrl)
-    : meta.bannerImage
+    : !isWaitingForDb && meta.bannerImage
     ? resolveBannerImageUrl(meta.bannerImage)
     : undefined;
-  const mobileBgImage = !isLoadingBanners && activeBanner?.mobileImageUrl
+  const mobileBgImage = !isWaitingForDb && activeBanner?.mobileImageUrl
     ? resolveBannerImageUrl(activeBanner.mobileImageUrl)
     : undefined;
 
   return (
     <div className="relative overflow-hidden border-b border-border/60 bg-gradient-to-b from-cream/60 via-background to-background pt-2 pb-6 sm:pb-8">
-      {bgImage && (
-        <div className="absolute inset-0 z-0">
-          <picture>
-            {mobileBgImage && (
-              <source media="(max-width: 640px)" srcSet={mobileBgImage} />
-            )}
-            <img
-              src={bgImage}
-              alt={title}
-              onError={handleBannerImageError}
-              className="w-full h-full object-cover"
-            />
-          </picture>
+      <DatabaseBannerMedia
+        src={bgImage}
+        mobileSrc={mobileBgImage}
+        alt={title}
+        isLoading={isWaitingForDb}
+        hideLoaderText
+        overlay={
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/40" />
-        </div>
-      )}
+        }
+      />
 
       <div className="container-lux relative z-10">
         {/* Breadcrumb Navigation */}

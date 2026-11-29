@@ -7,6 +7,8 @@ const API_BASE_URL =
   process.env['NEXT_PUBLIC_API_URL'] || 'http://localhost:4000/api/v1';
 
 const TOKEN_KEY = 'gjsc_token';
+const REFRESH_TOKEN_KEY = 'gjsc_refresh_token';
+export const AUTH_EXPIRED_EVENT = 'gjsc_auth_expired';
 
 export class ApiClientError extends Error {
   status: number;
@@ -19,6 +21,26 @@ export class ApiClientError extends Error {
     this.status = status;
     this.code = code;
     this.details = details;
+  }
+}
+
+function decodeJwtExp(token: string): number | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2 || !parts[1]) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const json = atob(padded);
+    const payload = JSON.parse(json) as { exp?: unknown };
+    return typeof payload.exp === 'number' ? payload.exp : null;
+  } catch {
+    return null;
+  }
+}
+
+function notifyAuthExpired(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
   }
 }
 
@@ -39,15 +61,95 @@ export const tokenStorage = {
       /* ignore */
     }
   },
+  getRefresh(): string | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      return localStorage.getItem(REFRESH_TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  },
+  setRefresh(token: string): void {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(REFRESH_TOKEN_KEY, token);
+    } catch {
+      /* ignore */
+    }
+  },
+  isExpired(token: string, leewaySeconds = 60): boolean {
+    const exp = decodeJwtExp(token);
+    if (exp === null) return false;
+    return Date.now() / 1000 >= exp - leewaySeconds;
+  },
   clear(): void {
     if (typeof window === 'undefined') return;
     try {
       localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
     } catch {
       /* ignore */
     }
   },
 };
+
+let activeRefreshPromise: Promise<string | null> | null = null;
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (activeRefreshPromise) return activeRefreshPromise;
+
+  const refreshToken = tokenStorage.getRefresh();
+  if (!refreshToken) return null;
+
+  activeRefreshPromise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh-token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!res.ok) {
+        tokenStorage.clear();
+        notifyAuthExpired();
+        return null;
+      }
+      const json = (await res.json()) as { data?: { accessToken?: string }; accessToken?: string };
+      const newAccessToken = json?.data?.accessToken || json?.accessToken;
+      if (newAccessToken) {
+        tokenStorage.set(newAccessToken);
+        return newAccessToken;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
+function isAuthLifecycleEndpoint(endpoint: string): boolean {
+  return (
+    endpoint.startsWith('/auth/login') ||
+    endpoint.startsWith('/auth/register') ||
+    endpoint.startsWith('/auth/google') ||
+    endpoint.startsWith('/auth/facebook') ||
+    endpoint.startsWith('/auth/refresh-token') ||
+    endpoint.startsWith('/auth/logout')
+  );
+}
+
+async function resolveUsableToken(skipRefresh: boolean): Promise<string | null> {
+  let token = tokenStorage.get();
+  if (!token || skipRefresh) return token;
+  if (tokenStorage.isExpired(token, 60) && tokenStorage.getRefresh()) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) token = refreshed;
+  }
+  return token;
+}
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   params?: Record<string, string | number | boolean | undefined | null> | undefined;
@@ -75,11 +177,17 @@ export async function request<T = any>(
     }
   }
 
-  const token = tokenStorage.get();
+  const skipAuthRefresh = isAuthLifecycleEndpoint(endpoint);
   const headers = new Headers(customHeaders);
+  const hasExplicitAuth = headers.has('Authorization');
 
-  if (token && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${token}`);
+  let attachedStoredToken = false;
+  if (!hasExplicitAuth) {
+    const token = await resolveUsableToken(skipAuthRefresh);
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+      attachedStoredToken = true;
+    }
   }
 
   let finalBody: BodyInit | undefined = undefined;
@@ -93,15 +201,29 @@ export async function request<T = any>(
   }
 
   try {
-    const fetchOptions: RequestInit = {
-      ...restOptions,
-      headers,
+    const buildFetchOptions = (): RequestInit => {
+      const fetchOptions: RequestInit = {
+        ...restOptions,
+        headers,
+      };
+      if (finalBody !== undefined) {
+        fetchOptions.body = finalBody;
+      }
+      return fetchOptions;
     };
-    if (finalBody !== undefined) {
-      fetchOptions.body = finalBody;
-    }
 
-    const response = await fetch(url, fetchOptions);
+    let response = await fetch(url, buildFetchOptions());
+
+    if (response.status === 401 && !skipAuthRefresh && attachedStoredToken) {
+      const refreshedToken = await refreshAccessToken();
+      if (refreshedToken) {
+        headers.set('Authorization', `Bearer ${refreshedToken}`);
+        response = await fetch(url, buildFetchOptions());
+      } else {
+        tokenStorage.clear();
+        notifyAuthExpired();
+      }
+    }
 
     const isJson = response.headers.get('content-type')?.includes('application/json');
     const data = isJson ? await response.json() : null;
@@ -168,16 +290,29 @@ export const apiClient = {
     request<T>(endpoint, { method: 'DELETE', ...options }),
 
   upload: async <T = any>(endpoint: string, formData: FormData) => {
-    const token = tokenStorage.get();
+    const token = await resolveUsableToken(false);
     const headers: Record<string, string> = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
-    const response = await fetch(url, {
+    let response = await fetch(url, {
       method: 'POST',
       headers,
       body: formData,
     });
+    if (response.status === 401 && token) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${refreshed}` },
+          body: formData,
+        });
+      } else {
+        tokenStorage.clear();
+        notifyAuthExpired();
+      }
+    }
     const data = await response.json();
     if (!response.ok || !data.success) {
       throw new ApiClientError(

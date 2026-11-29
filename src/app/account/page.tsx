@@ -35,6 +35,8 @@ export default function AccountPage() {
     setPhone,
     address,
     setAddress,
+    gender,
+    setGender,
     avatar,
     tempAvatar,
     setTempAvatar,
@@ -243,6 +245,9 @@ export default function AccountPage() {
                 onPhoneChange={setPhone}
                 address={address}
                 onAddressChange={setAddress}
+                gender={gender}
+                onGenderChange={setGender}
+                userGender={user.gender}
                 avatar={avatar}
                 tempAvatar={tempAvatar}
                 onSelectPresetAvatar={setTempAvatar}

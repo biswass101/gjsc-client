@@ -1,13 +1,14 @@
 import React from "react";
-import { LOCAL_TO_CLOUDINARY_MAP, heroSpring } from "@/lib/cloudinaryAssets";
+import { LOCAL_TO_CLOUDINARY_MAP } from "@/lib/cloudinaryAssets";
 
 /**
- * Standard fallback banner image path served directly from Cloudinary CDN.
+ * Intentionally empty so storefront banners never fall back to hardcoded local/stock images.
  */
-export const DEFAULT_FALLBACK_BANNER = heroSpring.src;
+export const DEFAULT_FALLBACK_BANNER = "";
 
 /**
- * Cleanly resolves any banner image URL to a valid Cloudinary CDN URL.
+ * Cleanly resolves a database-stored banner image URL verbatim.
+ * Returns empty string if no valid database URL exists.
  */
 export function resolveBannerImageUrl(
   url?: string | null,
@@ -18,13 +19,8 @@ export function resolveBannerImageUrl(
   }
 
   const trimmed = url.trim();
-  if (!trimmed) {
+  if (!trimmed || trimmed === "null" || trimmed === "undefined") {
     return fallback;
-  }
-
-  // Check if mapped in Cloudinary asset directory
-  if (LOCAL_TO_CLOUDINARY_MAP[trimmed]) {
-    return LOCAL_TO_CLOUDINARY_MAP[trimmed];
   }
 
   // Handle fake or legacy unversioned Cloudinary URLs
@@ -43,23 +39,22 @@ export function resolveBannerImageUrl(
     return fallback;
   }
 
-  // Real versioned Cloudinary URLs or full https URLs
-  if (trimmed.startsWith("https://res.cloudinary.com/")) {
+  // Keep valid database-stored remote, uploaded, blob, or data URLs verbatim
+  if (
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("/uploads/") ||
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("blob:")
+  ) {
     return trimmed;
   }
 
-  // Any relative path checking
-  const cleanKey = trimmed.replace(/^\/?hero\//, "");
-  if (LOCAL_TO_CLOUDINARY_MAP[cleanKey]) {
-    return LOCAL_TO_CLOUDINARY_MAP[cleanKey];
-  }
-
-  return trimmed || fallback;
+  return fallback;
 }
 
 /**
- * Robust image error handler to prevent banners from ever disappearing or breaking.
- * Protects against infinite load loops by using dataset flags.
+ * Image error handler that prevents infinite loops and never swaps to hardcoded fallback assets.
  */
 export function handleBannerImageError(
   e: React.SyntheticEvent<HTMLImageElement>,
@@ -70,7 +65,10 @@ export function handleBannerImageError(
     return;
   }
 
-  // Fallback to guaranteed Cloudinary hero asset
   img.dataset['fallbackApplied'] = "final";
-  img.src = fallback;
+  if (fallback) {
+    img.src = fallback;
+  } else {
+    img.style.display = "none";
+  }
 }

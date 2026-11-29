@@ -1,5 +1,6 @@
 import { Link } from "@/lib/navigation";
 import { Heart, LogOut, Settings, User } from "lucide-react";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import type { User as UserProfile } from "@/types";
 
 interface MobileAccountSectionProps {
@@ -20,18 +21,13 @@ export function MobileAccountSection({
       {user ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2.5 pb-2 border-b border-border/50">
-            {user.avatar ? (
-              <img
-                src={user.avatar}
-                alt={user.name}
-                referrerPolicy="no-referrer"
-                className="h-8 w-8 rounded-full object-cover border border-border shrink-0"
-              />
-            ) : (
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shrink-0">
-                {user.name[0]?.toUpperCase()}
-              </span>
-            )}
+            <UserAvatar
+              src={user.avatar}
+              gender={user.gender}
+              name={user.name}
+              size="sm"
+              className="border border-border"
+            />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground truncate">{user.name}</p>
               <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>

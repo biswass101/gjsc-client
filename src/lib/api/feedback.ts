@@ -1,4 +1,5 @@
 import { apiClient } from '../api-client';
+import type { UserGender } from '@/types/user';
 
 export interface SubmitReviewPayload {
   productId?: number | undefined;
@@ -6,6 +7,7 @@ export interface SubmitReviewPayload {
   name: string;
   email?: string | undefined;
   userAvatar?: string | null | undefined;
+  userGender?: UserGender | null | undefined;
   rating: number;
   title: string;
   comment: string;
@@ -33,6 +35,7 @@ export const feedbackApi = {
     role?: string,
     userAvatar?: string | null,
     targetName?: string,
+    userGender?: UserGender | null,
   ): Promise<any> {
     return apiClient.post(`/reviews/${reviewId}/replies`, {
       comment,
@@ -40,6 +43,7 @@ export const feedbackApi = {
       role,
       userAvatar,
       targetName,
+      userGender,
     });
   },
 

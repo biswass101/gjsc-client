@@ -41,6 +41,9 @@ export interface BuyerOrder {
   id: string;
   date: string;
   status: FulfillmentStatus;
+  isPreOrder?: boolean | undefined;
+  preOrderStatus?: string | null | undefined;
+  preOrderHandedOverAt?: string | null | undefined;
   total: number;
   subtotal?: number | undefined;
   shippingFee?: number | undefined;

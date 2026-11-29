@@ -15,8 +15,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import type { UserGender } from "@/types/user";
 import { GoogleIcon } from "./GoogleIcon";
 import { FacebookIcon } from "./FacebookIcon";
+
+export type RegisterGenderOption = "" | "female" | "male" | "prefer_not_to_say";
 
 export interface AuthRegisterFormProps {
   regName: string;
@@ -25,6 +29,8 @@ export interface AuthRegisterFormProps {
   onRegEmailChange: (val: string) => void;
   regPhone: string;
   onRegPhoneChange: (val: string) => void;
+  regGender: RegisterGenderOption;
+  onRegGenderChange: (val: RegisterGenderOption) => void;
   regPass: string;
   onRegPassChange: (val: string) => void;
   showRegPass: boolean;
@@ -47,6 +53,8 @@ export function AuthRegisterForm({
   onRegEmailChange,
   regPhone,
   onRegPhoneChange,
+  regGender,
+  onRegGenderChange,
   regPass,
   onRegPassChange,
   showRegPass,
@@ -165,6 +173,41 @@ export function AuthRegisterForm({
           </div>
           <p className="mt-1 text-[10.5px] text-muted-foreground">
             Used for fast order tracking and courier dispatch alerts.
+          </p>
+        </div>
+
+        <div>
+          <Label className="text-xs font-semibold">
+            Gender <span className="font-normal text-muted-foreground">(Optional)</span>
+          </Label>
+          <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {(
+              [
+                { value: "female", label: "Female" },
+                { value: "male", label: "Male" },
+                { value: "prefer_not_to_say", label: "Neutral" },
+              ] as const
+            ).map((option) => {
+              const active = regGender === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => onRegGenderChange(active ? "" : option.value)}
+                  className={cn(
+                    "h-9 rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer",
+                    active
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1 text-[10.5px] text-muted-foreground">
+            Determines your default minimalist profile avatar if you don&apos;t upload a photo.
           </p>
         </div>
 

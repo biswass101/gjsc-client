@@ -44,6 +44,7 @@ export function useAuthForm() {
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPhone, setRegPhone] = useState("");
+  const [regGender, setRegGender] = useState<"" | "female" | "male" | "prefer_not_to_say">("");
   const [regPass, setRegPass] = useState("");
   const [showRegPass, setShowRegPass] = useState(false);
   const [newsletter, setNewsletter] = useState(true);
@@ -265,7 +266,13 @@ export function useAuthForm() {
     setIsLoading(true);
     try {
       const u = registerUser
-        ? await registerUser(regName, regEmail, regPass, cleanPhone)
+        ? await registerUser(
+            regName,
+            regEmail,
+            regPass,
+            cleanPhone,
+            regGender || undefined,
+          )
         : await login(regEmail, regPass);
       setIsLoading(false);
       toast.success(`Account created! Welcome, ${regName || u.name}`, {
@@ -337,6 +344,8 @@ export function useAuthForm() {
     setRegEmail,
     regPhone,
     setRegPhone,
+    regGender,
+    setRegGender,
     regPass,
     setRegPass,
     showRegPass,

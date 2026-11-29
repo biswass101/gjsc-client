@@ -20,7 +20,8 @@ export function DashboardWholeSiteRadarTab() {
     categories,
     collections,
     brands,
-    preOrders,
+    customerPreOrders,
+    customerPreOrderMetrics,
     banners,
     featuredVideos,
     pageMetas,
@@ -30,7 +31,14 @@ export function DashboardWholeSiteRadarTab() {
   const lowStockCount = products.filter((p) => p.stock <= p.lowStockThreshold).length;
   const subcatsCount = categories.reduce((s, c) => s + c.subcategories.length, 0);
   const featuredCollectionsCount = collections.filter((c) => c.featured).length;
-  const preOrdersBooked = preOrders.reduce((s, p) => s + p.slotsBooked, 0);
+  const activePreOrderOrdersCount =
+    customerPreOrderMetrics?.activePreOrdersCount ??
+    customerPreOrders.filter((o) => !o.preOrderHandedOverAt && o.preOrderStatus !== "Cancelled").length;
+  const activePreOrderUnits =
+    customerPreOrderMetrics?.activeUnitsAwaitingArrival ??
+    customerPreOrders
+      .filter((o) => !o.preOrderHandedOverAt && o.preOrderStatus !== "Cancelled")
+      .reduce((sum, o) => sum + o.items.reduce((s, i) => s + i.qty, 0), 0);
   const activeBannersCount = banners.filter((b) => b.active).length;
   const activeVideosCount = (featuredVideos || []).filter((v) => v.active !== false).length;
 
@@ -111,18 +119,18 @@ export function DashboardWholeSiteRadarTab() {
           </p>
         </Link>
 
-        {/* Box 5: Pre-Orders */}
+        {/* Box 5: Customer Pre-Orders */}
         <Link
           href="/admin/pre-orders"
           className="group p-4 rounded-xl border border-border/80 hover:border-primary/50 bg-secondary/15 transition-all hover:shadow-xs"
         >
           <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span>Air-Cargo Pre-Orders</span>
+            <span>Customer Pre-Orders</span>
             <Plane className="h-4 w-4 text-sky-500 group-hover:scale-110 transition-transform" />
           </div>
-          <p className="text-2xl font-bold text-foreground mt-2">{preOrders.length}</p>
+          <p className="text-2xl font-bold text-foreground mt-2">{activePreOrderOrdersCount}</p>
           <p className="text-[11px] text-muted-foreground mt-1 flex items-center justify-between">
-            <span>{preOrdersBooked} slots reserved</span>
+            <span>{activePreOrderUnits} units awaiting arrival</span>
             <ArrowRight className="h-3 w-3 text-primary group-hover:translate-x-1 transition-transform" />
           </p>
         </Link>

@@ -8,15 +8,15 @@ import { Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   resolveBannerGradient,
   resolveBannerImageUrl,
-  handleBannerImageError,
 } from "@/features/admin-banners";
+import { BannerLoadingState, DatabaseBannerMedia } from "@/components/common";
 
 interface CollectionHeroProps {
   meta: CollectionMeta;
 }
 
 export function CollectionHero({ meta }: CollectionHeroProps) {
-  const { banners, isLoadingBanners } = useAdmin();
+  const { banners, isLoadingBanners, isLoadingCatalog } = useAdmin();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const normalizedSlug = meta.slug.replace(/-/g, "_");
@@ -41,20 +41,26 @@ export function CollectionHero({ meta }: CollectionHeroProps) {
     return () => clearInterval(interval);
   }, [matchingBanners.length]);
 
-  if (isLoadingBanners) {
+  const activeBanner = matchingBanners[currentIndex] ?? matchingBanners[0];
+  const isWaitingForDb = Boolean(isLoadingBanners || (isLoadingCatalog && !activeBanner));
+
+  if (isWaitingForDb) {
     return (
       <section
         aria-label={`${meta.title} Banner Loading`}
-        className="container-lux pt-2 sm:pt-3 pb-2 sm:pb-3 animate-pulse"
+        className="container-lux pt-2 sm:pt-3 pb-2 sm:pb-3"
       >
-        <div className="relative w-full h-44 sm:h-64 md:h-80 lg:h-96 overflow-hidden rounded-md sm:rounded-xl border border-border/40 bg-muted/50" />
+        <BannerLoadingState
+          variant="hero"
+          title={meta.title}
+          subtitle="Loading live collection showcase banner directly from our database..."
+          className="h-44 sm:h-64 md:h-80 lg:h-96"
+        />
       </section>
     );
   }
 
-  const activeBanner = matchingBanners[currentIndex] ?? matchingBanners[0];
-
-  // If no database banners configured yet, fall back gracefully to the metadata image
+  // If no database banner row configured on pageKey, use DB collection bannerImage (no local fallback)
   if (!activeBanner || matchingBanners.length === 0) {
     return (
       <section
@@ -62,11 +68,27 @@ export function CollectionHero({ meta }: CollectionHeroProps) {
         className="container-lux pt-2 sm:pt-3 pb-2 sm:pb-3"
       >
         <div className="relative w-full h-44 sm:h-64 md:h-80 lg:h-96 overflow-hidden rounded-md sm:rounded-xl border border-border/40 bg-muted shadow-2xs">
-          <img
-            src={resolveBannerImageUrl(meta.bannerImage)}
+          <DatabaseBannerMedia
+            src={meta.bannerImage}
             alt={`${meta.title} Banner`}
-            onError={handleBannerImageError}
-            className="h-full w-full object-cover object-center"
+            loadingVariant="hero"
+            loadingTitle={meta.title}
+            loadingSubtitle="Downloading database collection artwork..."
+            emptyFallback={
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-cream via-background to-primary/10 px-6 text-center">
+                {meta.japaneseTitle && (
+                  <span className="eyebrow text-primary">{meta.japaneseTitle}</span>
+                )}
+                <h1 className="mt-1 font-display text-2xl sm:text-4xl font-semibold text-foreground">
+                  {meta.title}
+                </h1>
+                {meta.description && (
+                  <p className="mt-2 max-w-xl text-xs sm:text-sm text-muted-foreground line-clamp-2">
+                    {meta.description}
+                  </p>
+                )}
+              </div>
+            }
           />
         </div>
       </section>
@@ -86,26 +108,23 @@ export function CollectionHero({ meta }: CollectionHeroProps) {
       className="container-lux pt-2 sm:pt-3 pb-2 sm:pb-3"
     >
       <div className="relative w-full h-48 sm:h-64 md:h-80 lg:h-96 overflow-hidden rounded-md sm:rounded-xl border border-border/50 bg-muted shadow-md group">
-        {/* Banner Picture with Responsive Mobile Art-Direction */}
-        <picture>
-          {mobileImg && (
-            <source media="(max-width: 640px)" srcSet={mobileImg} />
-          )}
-          <img
-            src={bgImg}
-            alt={activeBanner.title || `${meta.title} Banner`}
-            onError={handleBannerImageError}
-            className="h-full w-full object-cover object-center"
-          />
-        </picture>
-
-        {/* Applied Gradient Atmosphere Overlay - ONLY when headline or subtitle is present! */}
-        {hasText && gradientCss !== "none" && (
-          <div
-            className="absolute inset-0 pointer-events-none transition-all duration-300"
-            style={{ background: gradientCss }}
-          />
-        )}
+        <DatabaseBannerMedia
+          src={bgImg}
+          mobileSrc={mobileImg}
+          alt={activeBanner.title || `${meta.title} Banner`}
+          loadingVariant="hero"
+          hideLoaderText={Boolean(activeBanner.title || activeBanner.subtitle || activeBanner.badge)}
+          loadingTitle={activeBanner.title || meta.title}
+          loadingSubtitle={activeBanner.subtitle ?? undefined}
+          overlay={
+            hasText && gradientCss !== "none" ? (
+              <div
+                className="absolute inset-0 pointer-events-none transition-all duration-300"
+                style={{ background: gradientCss }}
+              />
+            ) : undefined
+          }
+        />
 
         {/* Banner Content Overlay (when headline, subtitle or badge provided) - button removed */}
         {(activeBanner.title || activeBanner.subtitle || activeBanner.badge) && (

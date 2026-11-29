@@ -6,7 +6,8 @@ import { Sparkles, Truck, Gift, Flame, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAdmin } from "@/context/admin-context";
-import { resolveBannerImageUrl, handleBannerImageError } from "@/features/admin-banners";
+import { resolveBannerImageUrl } from "@/features/admin-banners";
+import { DatabaseBannerMedia } from "@/components/common";
 import { systemApi } from "@/lib/api/system";
 
 export const PROMO_CODES = [
@@ -96,36 +97,30 @@ export function OffersPromoHeader() {
     setTimeout(() => setCopiedCode(null), 3000);
   };
 
-  const { banners } = useAdmin();
+  const { banners, isLoadingBanners } = useAdmin();
   const offersBanner = (banners || [])
     .filter((b) => b.pageKey === "offers" && b.active !== false)
     .sort((a, b) => (a.order || 0) - (b.order || 0))[0];
 
-  const offersImgUrl = offersBanner?.imageUrl
+  const offersImgUrl = !isLoadingBanners && offersBanner?.imageUrl
     ? resolveBannerImageUrl(offersBanner.imageUrl)
     : undefined;
-  const mobileImgUrl = offersBanner?.mobileImageUrl
+  const mobileImgUrl = !isLoadingBanners && offersBanner?.mobileImageUrl
     ? resolveBannerImageUrl(offersBanner.mobileImageUrl)
     : undefined;
 
   return (
     <div className="relative overflow-hidden border-b border-border bg-linear-to-b from-rose-500/10 via-cream/40 to-background py-10 sm:py-14">
-      {offersImgUrl && (
-        <div className="absolute inset-0 z-0">
-          <picture>
-            {mobileImgUrl && (
-              <source media="(max-width: 640px)" srcSet={mobileImgUrl} />
-            )}
-            <img
-              src={offersImgUrl}
-              alt={offersBanner?.title || "Offers Banner"}
-              onError={handleBannerImageError}
-              className="w-full h-full object-cover"
-            />
-          </picture>
+      <DatabaseBannerMedia
+        src={offersImgUrl}
+        mobileSrc={mobileImgUrl}
+        alt={offersBanner?.title || "Offers Banner"}
+        isLoading={Boolean(isLoadingBanners)}
+        hideLoaderText
+        overlay={
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/40" />
-        </div>
-      )}
+        }
+      />
       <div className="container-lux relative z-10">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-4">

@@ -54,9 +54,14 @@ export function OrderDetailModal({
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <DialogTitle className="font-display text-xl flex items-center gap-2">
+            <DialogTitle className="font-display text-xl flex items-center gap-2 flex-wrap">
               <ShoppingBag className="h-5 w-5 text-primary" />
               Order #{order.id}
+              {order.isPreOrder && (
+                <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wide">
+                  Arrived from Pre-Order
+                </span>
+              )}
             </DialogTitle>
             <div className="flex items-center gap-2">
               <Button

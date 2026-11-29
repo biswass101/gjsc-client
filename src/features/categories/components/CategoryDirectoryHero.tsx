@@ -3,7 +3,8 @@
 import { Link } from "@/lib/navigation";
 import { Compass, Search } from "lucide-react";
 import { useAdmin } from "@/context/admin-context";
-import { resolveBannerImageUrl, handleBannerImageError } from "@/features/admin-banners";
+import { resolveBannerImageUrl } from "@/features/admin-banners";
+import { DatabaseBannerMedia } from "@/components/common";
 
 interface CategoryDirectoryHeroProps {
   searchQuery: string;
@@ -14,36 +15,30 @@ export function CategoryDirectoryHero({
   searchQuery,
   onSearchChange,
 }: CategoryDirectoryHeroProps) {
-  const { banners } = useAdmin();
+  const { banners, isLoadingBanners } = useAdmin();
   const catBanner = (banners || [])
     .filter((b) => b.pageKey === "categories" && b.active !== false)
     .sort((a, b) => (a.order || 0) - (b.order || 0))[0];
 
-  const catImgUrl = catBanner?.imageUrl
+  const catImgUrl = !isLoadingBanners && catBanner?.imageUrl
     ? resolveBannerImageUrl(catBanner.imageUrl)
     : undefined;
-  const mobileImgUrl = catBanner?.mobileImageUrl
+  const mobileImgUrl = !isLoadingBanners && catBanner?.mobileImageUrl
     ? resolveBannerImageUrl(catBanner.mobileImageUrl)
     : undefined;
 
   return (
     <div className="relative overflow-hidden border-b border-border bg-linear-to-b from-cream/60 via-cream/30 to-background py-10 sm:py-14">
-      {catImgUrl && (
-        <div className="absolute inset-0 z-0">
-          <picture>
-            {mobileImgUrl && (
-              <source media="(max-width: 640px)" srcSet={mobileImgUrl} />
-            )}
-            <img
-              src={catImgUrl}
-              alt={catBanner?.title || "Categories Banner"}
-              onError={handleBannerImageError}
-              className="w-full h-full object-cover"
-            />
-          </picture>
+      <DatabaseBannerMedia
+        src={catImgUrl}
+        mobileSrc={mobileImgUrl}
+        alt={catBanner?.title || "Categories Banner"}
+        isLoading={Boolean(isLoadingBanners)}
+        hideLoaderText
+        overlay={
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/40" />
-        </div>
-      )}
+        }
+      />
       <div className="container-lux relative z-10">
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-4">
           <Link to="/" className="hover:text-primary transition-colors">

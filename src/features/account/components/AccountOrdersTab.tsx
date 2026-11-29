@@ -121,7 +121,13 @@ export function AccountOrdersTab({
                     </button>
                   </div>
                   <span className="text-muted-foreground">• Placed: {order.date}</span>
-                  <span className="text-muted-foreground hidden md:inline">• Courier: {order.courier}</span>
+                  {order.isPreOrder && !order.preOrderHandedOverAt ? (
+                    <span className="text-amber-700 dark:text-amber-300 font-medium hidden md:inline">
+                      • Tokyo Pre-Order Pipeline
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground hidden md:inline">• Courier: {order.courier}</span>
+                  )}
                   {order.consignmentId && order.consignmentId !== "Pending Assignment" && (
                     <span className="text-muted-foreground font-mono text-[11px] hidden lg:inline">
                       • CN: {order.consignmentId}
@@ -129,19 +135,39 @@ export function AccountOrdersTab({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                      order.status === "Delivered"
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : order.status === "Cancelled"
-                        ? "bg-rose/10 text-rose"
-                        : "bg-primary/10 text-primary",
-                    )}
-                  >
-                    {order.status}
-                  </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {order.isPreOrder && !order.preOrderHandedOverAt ? (
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                        order.preOrderStatus === "Cancelled" || order.status === "Cancelled"
+                          ? "bg-rose/10 text-rose"
+                          : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25",
+                      )}
+                    >
+                      Pre-Order · {order.preOrderStatus || "Pre-Order Placed"}
+                    </span>
+                  ) : (
+                    <>
+                      {order.isPreOrder && order.preOrderHandedOverAt && (
+                        <span className="rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 px-2 py-0.5 text-[10px] font-semibold">
+                          Pre-Order Arrived
+                        </span>
+                      )}
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                          order.status === "Delivered"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            : order.status === "Cancelled"
+                            ? "bg-rose/10 text-rose"
+                            : "bg-primary/10 text-primary",
+                        )}
+                      >
+                        {order.status}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
 

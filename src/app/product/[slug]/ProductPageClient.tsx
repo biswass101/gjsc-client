@@ -57,6 +57,7 @@ export function ProductPageClient({ slug, initialProduct }: ProductPageClientPro
           const formatted: Product = {
             ...raw,
             id: String(raw.id),
+            type: raw.productType || raw.type || "in-stock",
             brand: raw.brandName || raw.brand?.name || raw.brand || "Authentic Japan",
             category: raw.categoryName || raw.category?.name || raw.category || "Skincare",
           };

@@ -40,12 +40,15 @@ export function BrandPageClient({ slug }: BrandPageClientProps) {
         description: adminBrand.description || staticMeta.description,
         category: adminBrand.category || staticMeta.category,
         image: adminBrand.logo || staticMeta.image,
-        bannerImage: adminBrand.bannerImage || staticMeta.bannerImage,
+        bannerImage: adminBrand.bannerImage || "",
         aliases: Array.from(new Set([normalized, ...(staticMeta.aliases || [])])),
       };
     }
 
-    return staticMeta;
+    return {
+      ...staticMeta,
+      bannerImage: "",
+    };
   }, [slug, adminBrands]);
   const {
     brandProducts,

@@ -54,11 +54,13 @@ export function ProductStickyMobileBar({
             isFlashSale &&
               "bg-red-600 hover:bg-red-700 text-white shadow-red-500/30",
           )}
-          disabled={product.stock === 0}
+          disabled={product.stock === 0 && product.type !== "pre-order-japan"}
           onClick={onAddToCart}
         >
-          {product.stock === 0 ? (
+          {product.stock === 0 && product.type !== "pre-order-japan" ? (
             "Sold Out"
+          ) : product.type === "pre-order-japan" ? (
+            "Pre-Order"
           ) : isFlashSale ? (
             <span className="flex items-center gap-1.5">
               <Flame className="h-3 w-3 fill-white" />

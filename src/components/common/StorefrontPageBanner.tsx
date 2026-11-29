@@ -5,7 +5,9 @@ import { Link } from "@/lib/navigation";
 import { Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAdmin } from "@/context/admin-context";
 import { AdminBanner } from "@/types";
-import { resolveBannerImageUrl, handleBannerImageError } from "@/features/admin-banners";
+import { resolveBannerImageUrl } from "@/features/admin-banners";
+import { BannerLoadingState } from "./BannerLoadingState";
+import { DatabaseBannerMedia } from "./DatabaseBannerMedia";
 
 interface StorefrontPageBannerProps {
   pageKey: AdminBanner["pageKey"];
@@ -58,24 +60,28 @@ export function StorefrontPageBanner({
     ? resolveBannerImageUrl(activeBanner.mobileImageUrl)
     : undefined;
 
+  if (isLoadingBanners) {
+    return (
+      <BannerLoadingState
+        variant="banner"
+        title={defaultTitle}
+        subtitle={defaultSubtitle || "Loading storefront banner directly from our database..."}
+        className="rounded-none border-x-0 border-t-0"
+      />
+    );
+  }
+
   return (
     <div className="relative overflow-hidden border-b border-border bg-linear-to-b from-primary/10 via-cream/40 to-background py-8 sm:py-12 group">
-      {imageUrl && (
-        <div className="absolute inset-0 z-0 transition-opacity duration-700">
-          <picture>
-            {mobileImageUrl && (
-              <source media="(max-width: 640px)" srcSet={mobileImageUrl} />
-            )}
-            <img
-              src={imageUrl}
-              alt={title}
-              onError={handleBannerImageError}
-              className="w-full h-full object-cover"
-            />
-          </picture>
+      <DatabaseBannerMedia
+        src={imageUrl}
+        mobileSrc={mobileImageUrl}
+        alt={title}
+        hideLoaderText
+        overlay={
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/40" />
-        </div>
-      )}
+        }
+      />
 
       <div className={`container-lux relative z-10 ${centered ? "text-center max-w-3xl mx-auto" : ""}`}>
         {breadcrumb && breadcrumb.length > 0 && (

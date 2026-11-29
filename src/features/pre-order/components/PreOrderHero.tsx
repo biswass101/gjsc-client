@@ -2,7 +2,8 @@
 
 import { Link } from "@/lib/navigation";
 import { useAdmin } from "@/context/admin-context";
-import { resolveBannerImageUrl, handleBannerImageError } from "@/features/admin-banners";
+import { resolveBannerImageUrl } from "@/features/admin-banners";
+import { DatabaseBannerMedia } from "@/components/common";
 import {
   Globe,
   Plane,
@@ -42,36 +43,30 @@ export const PRE_ORDER_STEPS = [
 ];
 
 export function PreOrderHero() {
-  const { banners } = useAdmin();
+  const { banners, isLoadingBanners } = useAdmin();
   const preOrderBanner = (banners || [])
     .filter((b) => b.pageKey === "pre_order" && b.active !== false)
     .sort((a, b) => (a.order || 0) - (b.order || 0))[0];
 
-  const preOrderImgUrl = preOrderBanner?.imageUrl
+  const preOrderImgUrl = !isLoadingBanners && preOrderBanner?.imageUrl
     ? resolveBannerImageUrl(preOrderBanner.imageUrl)
     : undefined;
-  const mobileImgUrl = preOrderBanner?.mobileImageUrl
+  const mobileImgUrl = !isLoadingBanners && preOrderBanner?.mobileImageUrl
     ? resolveBannerImageUrl(preOrderBanner.mobileImageUrl)
     : undefined;
 
   return (
     <div className="relative overflow-hidden border-b border-border bg-linear-to-b from-primary/10 via-cream/40 to-background py-10 sm:py-16">
-      {preOrderImgUrl && (
-        <div className="absolute inset-0 z-0">
-          <picture>
-            {mobileImgUrl && (
-              <source media="(max-width: 640px)" srcSet={mobileImgUrl} />
-            )}
-            <img
-              src={preOrderImgUrl}
-              alt={preOrderBanner?.title || "Pre-Order Banner"}
-              onError={handleBannerImageError}
-              className="w-full h-full object-cover"
-            />
-          </picture>
+      <DatabaseBannerMedia
+        src={preOrderImgUrl}
+        mobileSrc={mobileImgUrl}
+        alt={preOrderBanner?.title || "Pre-Order Banner"}
+        isLoading={Boolean(isLoadingBanners)}
+        hideLoaderText
+        overlay={
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/40" />
-        </div>
-      )}
+        }
+      />
       <div className="container-lux relative z-10">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-4">

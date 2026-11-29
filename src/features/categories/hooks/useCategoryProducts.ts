@@ -27,6 +27,7 @@ export function useCategoryProducts(meta: CategoryMeta) {
           const formatted = res.products.map((p: any) => ({
             ...p,
             id: String(p.id),
+            type: p.productType || p.type || "in-stock",
             brand: p.brandName || p.brand?.name || p.brand || "Authentic Japan",
             category: p.categoryName || p.category?.name || p.category || "Skincare",
           }));

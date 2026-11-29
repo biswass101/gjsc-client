@@ -296,6 +296,18 @@ export function ProductBuyBox({
               ⚡ Flash Deal Active: Only {flashDeal.stockLeft} units remaining in Tokyo flash quota!
             </span>
           </div>
+        ) : product.type === "pre-order-japan" ? (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="font-medium text-foreground">
+                Japan Air-Cargo Pre-Order · Ships to Store from Tokyo (10–14 Days)
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground pl-4">
+              Reserve in advance even while Dhaka stock is 0 — transfers automatically to normal delivery once arrived.
+            </p>
+          </div>
         ) : (
           <div className="flex items-center gap-2">
             <span
@@ -318,7 +330,7 @@ export function ProductBuyBox({
           </div>
         )}
 
-        {product.stock > 0 && (
+        {product.stock > 0 && product.type !== "pre-order-japan" && (
           <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground pl-4">
             <Clock className="h-3 w-3 text-primary" />
             Order within <strong>03h 24m</strong> for immediate priority dispatch.
@@ -335,7 +347,7 @@ export function ProductBuyBox({
               type="button"
               aria-label="Decrease quantity"
               onClick={() => setQty(Math.max(1, qty - 1))}
-              disabled={qty <= 1 || product.stock === 0}
+              disabled={qty <= 1 || (product.stock === 0 && product.type !== "pre-order-japan")}
               className="grid h-8 w-8 place-items-center rounded-full hover:bg-secondary disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Minus className="h-3.5 w-3.5" />
@@ -344,8 +356,18 @@ export function ProductBuyBox({
             <button
               type="button"
               aria-label="Increase quantity"
-              onClick={() => setQty(Math.min(product.stock, qty + 1))}
-              disabled={qty >= product.stock || product.stock === 0}
+              onClick={() =>
+                setQty(
+                  Math.min(
+                    product.type === "pre-order-japan" ? Math.max(product.stock, 10) : product.stock,
+                    qty + 1,
+                  ),
+                )
+              }
+              disabled={
+                qty >= (product.type === "pre-order-japan" ? Math.max(product.stock, 10) : product.stock) ||
+                (product.stock === 0 && product.type !== "pre-order-japan")
+              }
               className="grid h-8 w-8 place-items-center rounded-full hover:bg-secondary disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -359,11 +381,13 @@ export function ProductBuyBox({
               flashDeal &&
                 "bg-red-600 hover:bg-red-700 text-white shadow-red-500/25",
             )}
-            disabled={product.stock === 0}
+            disabled={product.stock === 0 && product.type !== "pre-order-japan"}
             onClick={onAddToCart}
           >
-            {product.stock === 0 ? (
+            {product.stock === 0 && product.type !== "pre-order-japan" ? (
               "Out of Stock"
+            ) : product.type === "pre-order-japan" ? (
+              "Reserve Pre-Order · Add to Bag"
             ) : flashDeal ? (
               <span className="flex items-center gap-2">
                 <Flame className="h-4 w-4 fill-white" />
@@ -376,7 +400,7 @@ export function ProductBuyBox({
         </div>
 
         {/* Direct "Buy Now" CTA for Instant Checkout */}
-        {product.stock > 0 && (
+        {(product.stock > 0 || product.type === "pre-order-japan") && (
           <Button
             variant="secondary"
             className={cn(
@@ -387,7 +411,11 @@ export function ProductBuyBox({
             )}
             onClick={onBuyNow}
           >
-            {flashDeal ? "Buy Now at Flash Price · Instant Checkout" : "Buy Now · Instant Checkout"}
+            {product.type === "pre-order-japan"
+              ? "Pre-Order Now · Instant Checkout"
+              : flashDeal
+                ? "Buy Now at Flash Price · Instant Checkout"
+                : "Buy Now · Instant Checkout"}
           </Button>
         )}
       </div>

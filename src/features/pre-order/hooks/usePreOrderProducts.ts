@@ -1,23 +1,51 @@
-import { useMemo, useState } from "react";
-import { PRODUCTS } from "@/lib/catalog";
+import { useEffect, useMemo, useState } from "react";
+import { mergeStorefrontProducts } from "@/lib/catalog";
+import { useAdmin } from "@/context/admin-context";
+import { catalogApi } from "@/lib/api";
+import type { Product } from "@/types";
 
 export function usePreOrderProducts() {
+  const { products: adminProducts } = useAdmin();
+  const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<string>("popular");
 
-  // Select all pre-order products + premium prestige Japanese imports
-  const preOrderProducts = useMemo(() => {
-    return PRODUCTS.filter(
-      (p) =>
-        p.type === "pre-order-japan" ||
-        p.price >= 8000 ||
-        p.brand === "SK-II" ||
-        p.brand === "Shiseido" ||
-        p.badge === "Best Seller",
-    );
+  useEffect(() => {
+    let isMounted = true;
+    catalogApi
+      .getProducts({ limit: 100 })
+      .then((res: any) => {
+        if (!isMounted) return;
+        if (res && Array.isArray(res.products)) {
+          const formatted: Product[] = res.products.map((p: any) => ({
+            ...p,
+            id: String(p.id),
+            type: p.productType || p.type || "in-stock",
+            brand: p.brandName || p.brand?.name || p.brand || "Authentic Japan",
+            category: p.categoryName || p.category?.name || p.category || "Skincare",
+          }));
+          setDbProducts(formatted);
+        }
+      })
+      .catch((err) => {
+        console.warn("Failed to load live pre-order products:", err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  // Only list active catalog products marked as Japanese Pre-Order (pre-order-japan)
+  const preOrderProducts = useMemo(() => {
+    const merged = mergeStorefrontProducts(adminProducts, dbProducts);
+    return merged.filter((p) => p.type === "pre-order-japan");
+  }, [adminProducts, dbProducts]);
 
   // Unique brands
   const brands = useMemo(() => {
@@ -70,6 +98,7 @@ export function usePreOrderProducts() {
     brands,
     categories,
     sortedProducts,
+    isLoading: isLoading && adminProducts.length === 0 && dbProducts.length === 0,
   };
 }
 

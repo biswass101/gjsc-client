@@ -41,7 +41,7 @@ export function CategoryPageClient({ slug }: CategoryPageClientProps) {
         tagline: adminCat.tagline || staticMeta.tagline,
         description: adminCat.description || staticMeta.description,
         image: adminCat.image || staticMeta.image,
-        bannerImage: adminCat.bannerImage || staticMeta.bannerImage,
+        bannerImage: adminCat.bannerImage || "",
         subcategories: mergedSubcats,
         matchedCategories: Array.from(
           new Set([
@@ -52,7 +52,10 @@ export function CategoryPageClient({ slug }: CategoryPageClientProps) {
         ),
       };
     }
-    return staticMeta;
+    return {
+      ...staticMeta,
+      bannerImage: "",
+    };
   }, [slug, adminCategories]);
 
   const {

@@ -1,10 +1,12 @@
 "use client";
 
 import { Camera, User as UserIcon } from "lucide-react";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PRESET_AVATARS } from "../data/accountConstants";
+import { cn } from "@/lib/utils";
+import type { UserGender } from "@/types/user";
 
 export interface AccountProfileSettingsProps {
   name: string;
@@ -15,9 +17,12 @@ export interface AccountProfileSettingsProps {
   onPhoneChange: (val: string) => void;
   address?: string | undefined;
   onAddressChange?: ((val: string) => void) | undefined;
+  gender?: UserGender | "" | undefined;
+  onGenderChange?: ((val: UserGender | "") => void) | undefined;
+  userGender?: UserGender | null | undefined;
   avatar?: string | undefined;
   tempAvatar?: string | undefined;
-  onSelectPresetAvatar: (url: string) => void;
+  onSelectPresetAvatar?: ((url: string) => void) | undefined;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onPhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemovePhoto: () => void;
@@ -37,9 +42,11 @@ export function AccountProfileSettings({
   onPhoneChange,
   address,
   onAddressChange,
+  gender,
+  onGenderChange,
+  userGender,
   avatar,
   tempAvatar,
-  onSelectPresetAvatar,
   fileInputRef,
   onPhotoUpload,
   onRemovePhoto,
@@ -50,6 +57,7 @@ export function AccountProfileSettings({
   onSaveProfile,
 }: AccountProfileSettingsProps) {
   const displayAvatar = isEditingProfile ? tempAvatar : avatar;
+  const displayGender = isEditingProfile ? (gender || undefined) : userGender;
   return (
     <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-5">
       <div className="flex items-center justify-between border-b border-border/40 pb-3">
@@ -69,21 +77,16 @@ export function AccountProfileSettings({
         )}
       </div>
 
-      {/* Avatar Uploader & Preset Badges */}
+      {/* Avatar Uploader & Gender Default */}
       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
         <div className="relative group shrink-0">
-          {displayAvatar ? (
-            <img
-              src={displayAvatar}
-              alt={name}
-              referrerPolicy="no-referrer"
-              className="h-20 w-20 rounded-full object-cover border-2 border-primary/40 shadow-xs"
-            />
-          ) : (
-            <div className="grid h-20 w-20 place-items-center rounded-full border-2 border-primary/30 bg-primary/10 text-primary font-display text-2xl font-bold shadow-xs">
-              {name[0] || "U"}
-            </div>
-          )}
+          <UserAvatar
+            src={displayAvatar}
+            gender={displayGender}
+            name={name}
+            size="xl"
+            className="border-2 border-primary/40 shadow-xs"
+          />
 
           {isEditingProfile && (
             <label
@@ -107,7 +110,7 @@ export function AccountProfileSettings({
         <div className="space-y-2 text-center sm:text-left flex-1">
           <p className="text-xs font-semibold text-foreground">Profile Picture</p>
           <p className="text-[11px] text-muted-foreground">
-            Upload a square photo (PNG, JPG, max 5MB) or select from our curated J-Beauty avatars.
+            Upload a square photo (PNG, JPG, max 5MB) or use your default generalized silhouette avatar by gender.
           </p>
 
           {isEditingProfile && (
@@ -131,23 +134,9 @@ export function AccountProfileSettings({
                   onClick={onRemovePhoto}
                   className="rounded-full text-xs h-7 text-rose hover:bg-rose/10 cursor-pointer"
                 >
-                  Remove
+                  Remove Photo
                 </Button>
               )}
-
-              <div className="flex items-center gap-1.5 pl-2 border-l border-border/50">
-                {PRESET_AVATARS.map((av) => (
-                  <button
-                    key={av.id}
-                    type="button"
-                    title={av.label}
-                    onClick={() => onSelectPresetAvatar(av.url)}
-                    className="h-6 w-6 rounded-full overflow-hidden border border-border hover:ring-2 hover:ring-primary transition-all cursor-pointer"
-                  >
-                    <img src={av.url} alt={av.label} className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
             </div>
           )}
         </div>
@@ -212,6 +201,42 @@ export function AccountProfileSettings({
                 placeholder="Street, area, city (auto-filled when shared by Google/Facebook)"
                 className="mt-1.5 rounded-full text-xs"
               />
+            </div>
+          )}
+
+          {onGenderChange && (
+            <div className="sm:col-span-2">
+              <Label className="text-xs font-semibold">
+                Gender <span className="font-normal text-muted-foreground">(Default avatar silhouette)</span>
+              </Label>
+              <div className="mt-1.5 grid grid-cols-3 gap-2 max-w-md">
+                {(
+                  [
+                    { value: "female", label: "Female" },
+                    { value: "male", label: "Male" },
+                    { value: "prefer_not_to_say", label: "Neutral" },
+                  ] as const
+                ).map((option) => {
+                  const active = (gender || "") === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      disabled={!isEditingProfile}
+                      onClick={() => onGenderChange(active ? "" : option.value)}
+                      className={cn(
+                        "h-9 rounded-full border px-3 text-xs font-medium transition-colors",
+                        isEditingProfile ? "cursor-pointer" : "cursor-default opacity-80",
+                        active
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border bg-background text-muted-foreground hover:border-primary/40",
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

@@ -171,7 +171,6 @@ function getStatusTheme(title = "", description = ""): StatusTheme {
   const text = `${title} ${description}`.toLowerCase();
 
   if (text.includes("cancel")) return THEMES.cancelled;
-  if (text.includes("deliver")) return THEMES.delivered;
   if (
     text.includes("out for delivery") ||
     text.includes("rider en route") ||
@@ -181,6 +180,17 @@ function getStatusTheme(title = "", description = ""): StatusTheme {
     return THEMES.out_for_delivery;
   }
   if (
+    text.includes("ready for delivery") ||
+    text.includes("arrived at dhaka") ||
+    text.includes("normal order")
+  ) {
+    return THEMES.dispatched;
+  }
+  if (text.includes("delivered")) return THEMES.delivered;
+  if (
+    text.includes("air-freight") ||
+    text.includes("air freight") ||
+    text.includes("customs cleared") ||
     text.includes("in transit") ||
     text.includes("regional hub") ||
     text.includes("sorting center") ||
@@ -198,6 +208,8 @@ function getStatusTheme(title = "", description = ""): StatusTheme {
     return THEMES.dispatched;
   }
   if (
+    text.includes("tokyo sourcing") ||
+    text.includes("sourcing") ||
     text.includes("pack") ||
     text.includes("quality") ||
     text.includes("inspect") ||
@@ -217,6 +229,7 @@ function getStatusTheme(title = "", description = ""): StatusTheme {
     return THEMES.payment;
   }
   if (
+    text.includes("pre-order") ||
     text.includes("placed") ||
     text.includes("confirmed") ||
     text.includes("received") ||

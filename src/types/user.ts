@@ -1,4 +1,5 @@
 export type AuthProviderName = "email" | "google" | "facebook";
+export type UserGender = "female" | "male" | "other" | "prefer_not_to_say";
 
 export interface User {
   id?: string | number | undefined;
@@ -6,6 +7,7 @@ export interface User {
   email: string;
   role: "customer" | "admin";
   avatar?: string | undefined;
+  gender?: UserGender | null | undefined;
   phone?: string | undefined;
   address?: string | undefined;
   authProvider?: AuthProviderName | undefined;

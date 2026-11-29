@@ -43,7 +43,7 @@ export function CollectionPageClient({ slug }: CollectionPageClientProps) {
         tagline: adminCol.tagline || staticMeta.tagline,
         description: adminCol.description || staticMeta.description,
         badgeText: adminCol.badgeText || staticMeta.badgeText,
-        bannerImage: adminCol.bannerImage || staticMeta.bannerImage,
+        bannerImage: adminCol.bannerImage || "",
         frequentlySearched,
         aliases: Array.from(new Set([normalized, ...(staticMeta.aliases || [])])),
         filterPredicate: (p: any) => {
@@ -65,7 +65,10 @@ export function CollectionPageClient({ slug }: CollectionPageClientProps) {
       };
     }
 
-    return staticMeta;
+    return {
+      ...staticMeta,
+      bannerImage: "",
+    };
   }, [slug, adminCollections]);
   const {
     priceBounds,

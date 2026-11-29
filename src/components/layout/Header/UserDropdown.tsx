@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState } from "react";
 import { Link } from "@/lib/navigation";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { User as UserIcon, Settings, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import type { User } from "@/types";
@@ -47,18 +48,13 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
         className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-secondary"
       >
         {user ? (
-          user.avatar ? (
-            <img
-              src={user.avatar}
-              alt={user.name}
-              referrerPolicy="no-referrer"
-              className="h-7 w-7 rounded-full object-cover border border-border"
-            />
-          ) : (
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-              {user.name[0]?.toUpperCase()}
-            </span>
-          )
+          <UserAvatar
+            src={user.avatar}
+            gender={user.gender}
+            name={user.name}
+            size="sm"
+            className="h-7 w-7 border border-border"
+          />
         ) : (
           <UserIcon className="h-[18px] w-[18px]" strokeWidth={1.5} />
         )}

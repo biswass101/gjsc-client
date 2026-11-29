@@ -42,17 +42,23 @@ export function BannerCard({ banner, onEdit, onDelete, onToggleActive }: BannerC
     >
       {/* Live Preview Container (Simulating Desktop/Mobile Banner) */}
       <div className="relative h-56 w-full overflow-hidden bg-muted">
-        <img
-          src={displayImageUrl}
-          alt={banner.title || "Banner"}
-          className={`w-full h-full ${
-            viewDevice === "mobile" && banner.mobileImageUrl
-              ? "object-contain bg-neutral-900"
-              : "object-cover"
-          }`}
-          loading="lazy"
-          onError={handleBannerImageError}
-        />
+        {displayImageUrl ? (
+          <img
+            src={displayImageUrl}
+            alt={banner.title || "Banner"}
+            className={`w-full h-full ${
+              viewDevice === "mobile" && banner.mobileImageUrl
+                ? "object-contain bg-neutral-900"
+                : "object-cover"
+            }`}
+            loading="lazy"
+            onError={handleBannerImageError}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+            No banner image URL set
+          </div>
+        )}
 
         {/* Status & Page Badge in preview top-left */}
         <div className="absolute top-3 left-3 flex items-center gap-2">

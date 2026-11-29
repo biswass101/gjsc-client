@@ -4,13 +4,9 @@ import { Link } from "@/lib/navigation";
 import { Sparkles } from "lucide-react";
 import {
   resolveBannerGradient,
-  handleBannerImageError,
   resolveBannerImageUrl,
-  DEFAULT_FALLBACK_BANNER,
 } from "@/features/admin-banners";
-import { pujaSale, heroSpring, heroWhip } from "@/lib/cloudinaryAssets";
-
-const HERO_IMAGES = [pujaSale, heroSpring, heroWhip];
+import { DatabaseBannerMedia } from "@/components/common/DatabaseBannerMedia";
 
 export interface HeroSlide {
   src: string;
@@ -38,7 +34,7 @@ export function BackgroundSlider({ currentIndex, slides }: BackgroundSliderProps
           src: resolveBannerImageUrl(s.src),
           mobileSrc: s.mobileSrc ? resolveBannerImageUrl(s.mobileSrc) : undefined,
         }))
-      : HERO_IMAGES.map((img) => ({ src: img.src }));
+      : [];
 
   const [indexes, setIndexes] = useState({
     current: currentIndex,
@@ -60,8 +56,6 @@ export function BackgroundSlider({ currentIndex, slides }: BackgroundSliderProps
         const hasText = Boolean(slide.title?.trim() || slide.subtitle?.trim());
         const hasOverlayContent = Boolean(slide.title || slide.subtitle || slide.badge);
         const gradientCss = hasText ? resolveBannerGradient(slide.gradient) : "none";
-        const fallbackImg =
-          HERO_IMAGES[index % HERO_IMAGES.length]?.src || DEFAULT_FALLBACK_BANNER;
 
         const content = (
           <div
@@ -74,34 +68,29 @@ export function BackgroundSlider({ currentIndex, slides }: BackgroundSliderProps
                 isCurrent || isPrev ? `transform ${SLIDE_DURATION_MS}ms ease-in-out` : "none",
             }}
           >
-            {/* Picture element supporting mobileImageUrl when provided */}
-            <picture>
-              {slide.mobileSrc && (
-                <source media="(max-width: 640px)" srcSet={slide.mobileSrc} />
-              )}
-              <img
-                src={slide.src}
-                alt={slide.title || "Japanese Skincare Banner"}
-                aria-hidden={!isCurrent}
-                loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "low"}
-                decoding={index === 0 ? "sync" : "async"}
-                onError={(e) => handleBannerImageError(e, fallbackImg)}
-                className="absolute inset-0 h-full w-full object-cover object-center"
-              />
-            </picture>
+            <DatabaseBannerMedia
+              src={slide.src}
+              mobileSrc={slide.mobileSrc}
+              alt={slide.title || "Japanese Skincare Banner"}
+              loadingVariant="hero"
+              loadingTitle={slide.title || "Curating Your Japanese Rituals"}
+              loadingSubtitle={slide.subtitle || "Loading seasonal showcase artwork from database..."}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "low"}
+              decoding={index === 0 ? "sync" : "async"}
+              overlay={
+                hasText && gradientCss !== "none" ? (
+                  <div
+                    className="absolute inset-0 pointer-events-none transition-all duration-300"
+                    style={{ background: gradientCss }}
+                  />
+                ) : undefined
+              }
+            />
 
-            {/* Gradient Atmosphere Overlay - ONLY when headline or subtitle is present! */}
-            {hasText && gradientCss !== "none" && (
-              <div
-                className="absolute inset-0 pointer-events-none transition-all duration-300"
-                style={{ background: gradientCss }}
-              />
-            )}
-
-            {/* Banner Content Overlay (Headline, Subtitle, Badge) - button removed as requested */}
+            {/* Banner Content Overlay (Headline, Subtitle, Badge) */}
             {hasOverlayContent && (
-              <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 md:p-12 max-w-2xl text-white z-10 pointer-events-none">
+              <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 md:p-12 max-w-2xl text-white z-20 pointer-events-none">
                 {slide.badge && (
                   <div className="inline-flex items-center gap-1.5 w-fit px-2.5 py-1 rounded-full bg-primary/90 text-primary-foreground text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-2 drop-shadow-sm">
                     <Sparkles className="h-3 w-3" />
@@ -136,6 +125,4 @@ export function BackgroundSlider({ currentIndex, slides }: BackgroundSliderProps
     </div>
   );
 }
-
-export { HERO_IMAGES };
 

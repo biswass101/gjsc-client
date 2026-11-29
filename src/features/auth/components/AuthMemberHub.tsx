@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LogOut, MapPin, Package, Sparkles, Star } from "lucide-react";
 import { Link } from "@/lib/navigation";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
@@ -36,13 +37,6 @@ export function AuthMemberHub({ user, wishlistCount, onLogout }: AuthMemberHubPr
     };
   }, [user.email]);
 
-  const initials = user.name
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   const availablePoints = dashboard?.points.availablePoints;
   const bdtValue = dashboard?.points.bdtValue ?? 0;
   const activeOrders = dashboard?.stats.activeOrders;
@@ -60,18 +54,13 @@ export function AuthMemberHub({ user, wishlistCount, onLogout }: AuthMemberHubPr
     <div className="container-lux py-12 sm:py-20">
       <div className="mx-auto max-w-2xl rounded-xl border border-border/80 bg-card p-6 sm:p-10 shadow-sm text-center">
         {/* User Avatar */}
-        {user.avatar ? (
-          <img
-            src={user.avatar}
-            alt={user.name}
-            referrerPolicy="no-referrer"
-            className="mx-auto h-20 w-20 rounded-full object-cover border-2 border-primary/30 shadow-xs"
-          />
-        ) : (
-          <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border-2 border-primary/30 bg-primary/10 text-primary font-display text-2xl font-bold shadow-xs">
-            {initials || "GJ"}
-          </div>
-        )}
+        <UserAvatar
+          src={user.avatar}
+          gender={user.gender}
+          name={user.name}
+          size="xl"
+          className="mx-auto border-2 border-primary/30 shadow-xs"
+        />
 
         <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
           <span className="eyebrow text-primary">Member Portal</span>

@@ -4,7 +4,8 @@ import { useAdmin } from "@/context/admin-context";
 import { BrandBreadcrumb } from "./BrandBreadcrumb";
 import type { BrandMeta } from "../data/brandMetadata";
 import { ShieldCheck, MapPin, Sparkles, Building2 } from "lucide-react";
-import { resolveBannerImageUrl, handleBannerImageError } from "@/features/admin-banners";
+import { resolveBannerImageUrl } from "@/features/admin-banners";
+import { DatabaseBannerMedia } from "@/components/common";
 
 interface BrandHeroProps {
   meta: BrandMeta;
@@ -12,7 +13,7 @@ interface BrandHeroProps {
 }
 
 export function BrandHero({ meta, totalProducts }: BrandHeroProps) {
-  const { banners, isLoadingBanners } = useAdmin();
+  const { banners, isLoadingBanners, isLoadingCatalog } = useAdmin();
   const normalizedSlug = meta.slug.replace(/-/g, "_");
   const matchingBanners = (banners || [])
     .filter(
@@ -25,9 +26,10 @@ export function BrandHero({ meta, totalProducts }: BrandHeroProps) {
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const activeBanner = matchingBanners[0];
-  const rawBg = !isLoadingBanners ? (activeBanner?.imageUrl || meta.bannerImage) : meta.bannerImage;
+  const isWaitingForDb = Boolean(isLoadingBanners || (isLoadingCatalog && !activeBanner));
+  const rawBg = !isWaitingForDb ? (activeBanner?.imageUrl || meta.bannerImage) : undefined;
   const bgImage = resolveBannerImageUrl(rawBg);
-  const mobileBgImage = !isLoadingBanners && activeBanner?.mobileImageUrl
+  const mobileBgImage = !isWaitingForDb && activeBanner?.mobileImageUrl
     ? resolveBannerImageUrl(activeBanner.mobileImageUrl)
     : undefined;
 
@@ -43,23 +45,21 @@ export function BrandHero({ meta, totalProducts }: BrandHeroProps) {
         <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm">
           {/* Background Banner with Gradient */}
           <div className="relative h-44 sm:h-56 md:h-64 w-full overflow-hidden">
-            <picture>
-              {mobileBgImage && (
-                <source media="(max-width: 640px)" srcSet={mobileBgImage} />
-              )}
-              {bgImage ? (
-                <img
-                  src={bgImage}
-                  alt={activeBanner?.title || meta.name}
-                  onError={handleBannerImageError}
-                  className="h-full w-full object-cover object-center"
-                />
-              ) : (
-                <div className="h-full w-full bg-muted/40 animate-pulse" />
-              )}
-            </picture>
-            <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-transparent" />
-            <div className="absolute inset-0 bg-linear-to-r from-background/90 via-background/40 to-transparent" />
+            <DatabaseBannerMedia
+              src={bgImage}
+              mobileSrc={mobileBgImage}
+              alt={activeBanner?.title || meta.name}
+              isLoading={isWaitingForDb}
+              loadingVariant="compact"
+              loadingTitle={meta.name}
+              loadingSubtitle="Fetching official brand showcase banner from database..."
+              overlay={
+                <>
+                  <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-r from-background/90 via-background/40 to-transparent" />
+                </>
+              }
+            />
           </div>
 
           {/* Floating Brand Info Content */}

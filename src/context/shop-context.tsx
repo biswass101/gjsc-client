@@ -13,8 +13,11 @@ import {
 import { toast } from "sonner";
 import { PRODUCTS } from "@/lib/catalog";
 import type { Product, CartLine, User, Notification } from "@/types";
+import type { UserGender } from "@/types/user";
+import { resolveCustomAvatarUrl } from "@/lib/avatar";
 import { DEMO_NOTIFICATIONS, ShopContextType, type ProfileUpdateInput } from "./shop-types";
 import { authApi, catalogApi, customerApi, systemApi, tokenStorage } from "@/lib/api";
+import { AUTH_EXPIRED_EVENT } from "@/lib/api-client";
 import type { GoogleAuthPayload, FacebookAuthPayload } from "@/lib/api/auth";
 import type { BackendCartResponse } from "@/lib/api/customer";
 
@@ -29,10 +32,12 @@ function normalizeAuthUser(raw: any): User {
     ? (raw.linkedProviders as ("email" | "google" | "facebook")[])
     : [provider];
   return {
+    id: raw.id ?? undefined,
     name: raw.name,
     email: raw.email,
     role: raw.role,
-    avatar: raw.avatar ?? undefined,
+    avatar: resolveCustomAvatarUrl(raw.avatar) ?? undefined,
+    gender: (raw.gender ?? null) as UserGender | null,
     phone: raw.phone ?? undefined,
     address: raw.address ?? undefined,
     authProvider: provider,
@@ -296,7 +301,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         }
         setWishlist(Array.isArray(d.wishlist) ? d.wishlist : []);
         setRecent(Array.isArray(d.recent) ? d.recent : []);
-        if (d.user && token) {
+        if (d.user && token && (!tokenStorage.isExpired(token, 0) || tokenStorage.getRefresh())) {
           setUser(d.user);
         }
       }
@@ -338,6 +343,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       setIsAuthLoading(false);
     }
   }, [syncWishlistFromBackend, applyBackendCart]);
+
+  // Clear cached user state immediately if token refresh fails anywhere mid-session
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setUser(null);
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    return () => {
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    };
+  }, []);
 
   // 2. Persist local cache
   useEffect(() => {
@@ -519,13 +535,26 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   );
 
   const registerUser = useCallback(
-    async (name: string, email: string, pass: string, phone?: string): Promise<User> => {
-      const payload: { name: string; email: string; password: string; phone?: string | undefined } = {
+    async (
+      name: string,
+      email: string,
+      pass: string,
+      phone?: string,
+      gender?: UserGender,
+    ): Promise<User> => {
+      const payload: {
+        name: string;
+        email: string;
+        password: string;
+        phone?: string | undefined;
+        gender?: UserGender | undefined;
+      } = {
         name,
         email,
         password: pass,
       };
       if (phone) payload.phone = phone;
+      if (gender) payload.gender = gender;
       const res = await authApi.register(payload);
       const newUser = normalizeAuthUser(res.user);
       setUser(newUser);

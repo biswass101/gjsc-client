@@ -15,6 +15,18 @@ export interface CouponRule {
   label: string;
 }
 
+export interface SplitOrderConfirmationSummary {
+  id: number;
+  orderNumber: string;
+  isPreOrder: boolean;
+  preOrderStatus?: string | null | undefined;
+  fulfillmentStatus: string;
+  total: number;
+  deliveryFee: number;
+  paymentStatus: string;
+  paymentAccessToken?: string | undefined;
+}
+
 export interface OrderConfirmationData {
   orderId: string;
   total: number;
@@ -26,10 +38,13 @@ export interface OrderConfirmationData {
   payment: PaymentMethod;
   date: string;
   items: CheckoutCartItem[];
-  trxId?: string;
-  paymentStatus?: "Paid" | "Pending";
-  cardBrand?: string;
-  cardLast4?: string;
-  selectedBank?: string;
-  cardPaymentType?: "card" | "netbanking";
+  isPreOrder?: boolean | undefined;
+  isSplitOrder?: boolean | undefined;
+  splitOrders?: SplitOrderConfirmationSummary[] | undefined;
+  trxId?: string | undefined;
+  paymentStatus?: "Paid" | "Pending" | undefined;
+  cardBrand?: string | undefined;
+  cardLast4?: string | undefined;
+  selectedBank?: string | undefined;
+  cardPaymentType?: "card" | "netbanking" | undefined;
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import type { User } from "@/types";
+import type { UserGender } from "@/types/user";
 import { apiClient, tokenStorage } from "@/lib/api";
 import type { ProfileUpdateInput } from "@/context/shop-types";
 
@@ -42,6 +43,7 @@ export function useAccountProfile(
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [address, setAddress] = useState(user?.address || "");
+  const [gender, setGender] = useState<UserGender | "">(user?.gender || "");
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const [tempAvatar, setTempAvatar] = useState<string | undefined>(user?.avatar);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +56,7 @@ export function useAccountProfile(
       setEmail(user.email || "");
       setPhone(user.phone || "");
       setAddress(user.address || "");
+      setGender(user.gender || "");
       setAvatar(user.avatar);
       setTempAvatar(user.avatar);
     } else {
@@ -61,6 +64,7 @@ export function useAccountProfile(
       setEmail("");
       setPhone("");
       setAddress("");
+      setGender("");
       setAvatar(undefined);
       setTempAvatar(undefined);
     }
@@ -119,6 +123,7 @@ export function useAccountProfile(
     setEmail(user?.email || "");
     setPhone(user?.phone || "");
     setAddress(user?.address || "");
+    setGender(user?.gender || "");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -132,6 +137,7 @@ export function useAccountProfile(
         name,
         phone: phone.trim() ? phone.trim() : null,
         address: address.trim() ? address.trim() : null,
+        gender: gender ? gender : null,
         avatar: tempAvatar ?? null,
       });
       setAvatar(tempAvatar);
@@ -156,6 +162,8 @@ export function useAccountProfile(
     setPhone,
     address,
     setAddress,
+    gender,
+    setGender,
     avatar,
     tempAvatar,
     setTempAvatar,

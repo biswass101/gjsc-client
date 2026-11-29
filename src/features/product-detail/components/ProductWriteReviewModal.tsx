@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, Check, ImagePlus, Loader2, Lock, LogIn, ShieldCheck, Star, X } from "lucide-react";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -112,17 +113,13 @@ export function ProductWriteReviewModal({
             {/* Authenticated Reviewer Profile Badge */}
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                {currentUser.avatar ? (
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="h-10 w-10 rounded-full object-cover border border-primary/30 shrink-0"
-                  />
-                ) : (
-                  <div className="h-10 w-10 rounded-full bg-primary/15 border border-primary/30 text-primary font-bold flex items-center justify-center text-sm shrink-0">
-                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
-                  </div>
-                )}
+                <UserAvatar
+                  src={currentUser.avatar}
+                  gender={currentUser.gender}
+                  name={currentUser.name}
+                  size="md"
+                  className="border border-primary/30"
+                />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="font-semibold text-xs text-foreground truncate">

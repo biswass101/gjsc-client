@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Store, ShieldCheck, RefreshCw, LogOut, ExternalLink } from "lucide-react";
 import { useAdmin } from "@/context/admin-context";
 import { useShop } from "@/context/shop-context";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +22,6 @@ export function AdminProfileDropdown() {
 
   const adminName = user?.name || "Administrator";
   const adminEmail = user?.email || "admin@gloriousjapan.com";
-  const initials = adminName.slice(0, 1).toUpperCase();
 
   const handleSignOut = async () => {
     await logout();
@@ -47,13 +47,13 @@ export function AdminProfileDropdown() {
           type="button"
           className="flex items-center gap-2 rounded-full border border-border/80 bg-secondary/30 p-1 pr-2 hover:bg-secondary transition-colors"
         >
-          <div className="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground font-bold text-xs shadow-2xs overflow-hidden">
-            {user?.avatar ? (
-              <img src={user.avatar} alt={adminName} className="h-full w-full object-cover" />
-            ) : (
-              initials
-            )}
-          </div>
+          <UserAvatar
+            src={user?.avatar}
+            gender={user?.gender}
+            name={adminName}
+            size="sm"
+            className="h-7 w-7 border border-primary/30 shadow-2xs"
+          />
           <span className="hidden md:inline text-xs font-semibold text-foreground truncate max-w-[120px]">
             {adminName}
           </span>

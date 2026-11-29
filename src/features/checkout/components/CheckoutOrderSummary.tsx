@@ -47,6 +47,10 @@ export function CheckoutOrderSummary({
   const freeShippingProgress = Math.min(100, Math.round((subtotal / 5000) * 100));
   const amountToFreeShipping = Math.max(0, 5000 - subtotal);
   const totalItemCount = lines.reduce((acc, l) => acc + l.qty, 0);
+  const preOrderCount = lines.filter((l) => l.product.type === "pre-order-japan").reduce((acc, l) => acc + l.qty, 0);
+  const inStockCount = lines.filter((l) => l.product.type !== "pre-order-japan").reduce((acc, l) => acc + l.qty, 0);
+  const isMixedCart = preOrderCount > 0 && inStockCount > 0;
+  const isPreOrderOnly = preOrderCount > 0 && inStockCount === 0;
 
   const zoneLabel =
     zone === "dhaka_metro"
@@ -114,6 +118,11 @@ export function CheckoutOrderSummary({
                   <p className="text-[11px] text-muted-foreground">
                     {size} • Qty: {qty}
                   </p>
+                  {product.type === "pre-order-japan" && (
+                    <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 text-[9px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                      Pre-Order · Japan
+                    </span>
+                  )}
                   {product.badge === "Flash Sale" && (
                     <span className="rounded bg-rose-500/10 px-1 py-0.2 text-[9px] font-bold text-rose-600 uppercase tracking-wider">
                       ⚡ Flash Deal
@@ -135,6 +144,22 @@ export function CheckoutOrderSummary({
             </div>
           ))}
         </div>
+
+        {(isMixedCart || isPreOrderOnly) && (
+          <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
+            {isMixedCart ? (
+              <>
+                <strong className="font-semibold">Automatic Order Split Notice:</strong> Your bag includes both{" "}
+                <span className="font-semibold">{inStockCount} in-stock</span> and{" "}
+                <span className="font-semibold">{preOrderCount} Tokyo pre-order</span> item(s). Checkout will create two separate tracking IDs so ready items ship immediately while pre-orders are sourced from Japan and moved to delivery upon arrival.
+              </>
+            ) : (
+              <>
+                <strong className="font-semibold">Tokyo Air-Cargo Pre-Order:</strong> Sourced directly from Japan (est. 10–14 days). You can track sourcing and air-freight stages live; once arrived at our store, your order moves automatically to normal courier delivery.
+              </>
+            )}
+          </div>
+        )}
 
         <Separator className="my-4" />
 

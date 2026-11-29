@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Flame, Zap, ShieldCheck, Plane, Clock } from "lucide-react";
+import { DatabaseBannerMedia } from "@/components/common";
 
 interface FlashSaleHeroProps {
   title: string;
@@ -28,14 +29,18 @@ export function FlashSaleHero({
     <div className="relative overflow-hidden bg-gradient-to-b from-stone-950 via-zinc-900 to-stone-950 text-white border-b border-rose-500/20">
       {/* Background Banner Image or Ambient Gradient */}
       {bannerUrl ? (
-        <div className="absolute inset-0 z-0">
-          <img
-            src={bannerUrl}
-            alt={title}
-            className="h-full w-full object-cover object-center opacity-30 blur-xs scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/80 to-transparent" />
-        </div>
+        <DatabaseBannerMedia
+          src={bannerUrl}
+          alt={title}
+          hideLoaderText
+          imgClassName="opacity-30 blur-xs scale-105"
+          overlay={
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/80 to-transparent" />
+          }
+          emptyFallback={
+            <div className="absolute inset-0 z-0 opacity-20 bg-[radial-gradient(#e11d48_1px,transparent_1px)] [background-size:16px_16px]" />
+          }
+        />
       ) : (
         <div className="absolute inset-0 z-0 opacity-20 bg-[radial-gradient(#e11d48_1px,transparent_1px)] [background-size:16px_16px]" />
       )}

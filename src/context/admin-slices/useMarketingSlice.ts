@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import type { AdminDiscount, AdminBanner, AdminFeaturedVideo } from "@/types";
 import { INITIAL_DISCOUNTS, INITIAL_BANNERS, INITIAL_FEATURED_VIDEOS } from "../admin-seed";
 import type { AddActivityLogFn } from "./types";
-import { adminApi, systemApi } from "@/lib/api";
+import { adminApi, systemApi, tokenStorage } from "@/lib/api";
 import { STORAGE_KEY } from "./useAdminStorage";
 import { resolveBannerImageUrl } from "@/features/admin-banners";
 
@@ -127,47 +127,36 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
     };
   }, []);
 
-  // Sync banners from localStorage on client mount, then from backend MySQL database
+  // Sync banners strictly from backend MySQL database (never hydrate stale/fallback banners from localStorage)
   useEffect(() => {
     let isMounted = true;
 
-    // 1. Immediately hydrate from localStorage after mount (client-side only, avoiding SSR hydration mismatch)
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed.banners) && parsed.banners.length > 0) {
-          setBanners(parsed.banners.map(formatApiBanner));
-        }
-      }
-    } catch {}
-
-    // 2. Fetch fresh data from backend MySQL database
     const fetchBanners = async () => {
+      if (isMounted) setIsLoadingBanners(true);
       try {
+        const isAdminArea =
+          typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+        const hasToken = Boolean(tokenStorage.get());
+
         let data: any[] | null = null;
-        try {
-          data = await adminApi.getBanners();
-        } catch {
+        if (isAdminArea && hasToken) {
+          try {
+            data = await adminApi.getBanners();
+          } catch {
+            data = await systemApi.getBanners();
+          }
+        } else {
           data = await systemApi.getBanners();
         }
+
         if (!isMounted) return;
         if (Array.isArray(data)) {
-          const formatted = data.map(formatApiBanner);
-          setBanners(formatted);
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            const current = raw ? JSON.parse(raw) : {};
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, banners: formatted }));
-          } catch (e) {
-            console.warn("Could not cache banners to storage:", e);
-          }
+          setBanners(data.map(formatApiBanner));
+        } else {
+          setBanners([]);
         }
       } catch (err) {
-        console.warn(
-          "Could not fetch banners from backend:",
-          err,
-        );
+        console.warn("Could not fetch banners from backend:", err);
       } finally {
         if (isMounted) {
           setIsLoadingBanners(false);
@@ -596,13 +585,21 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
 
 
   const resetDiscounts = useCallback(() => setDiscounts(INITIAL_DISCOUNTS), []);
-  const resetBanners = useCallback(() => setBanners(INITIAL_BANNERS), []);
   const resetFeaturedVideos = useCallback(() => setFeaturedVideos(INITIAL_FEATURED_VIDEOS), []);
 
   const syncBannersFromDatabase = useCallback(async (): Promise<AdminBanner[] | null> => {
+    setIsLoadingBanners(true);
     try {
-      const data = await adminApi.getBanners().catch(() => systemApi.getBanners());
-      if (Array.isArray(data) && data.length > 0) {
+      const isAdminArea =
+        typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+      const hasToken = Boolean(tokenStorage.get());
+
+      const data =
+        isAdminArea && hasToken
+          ? await adminApi.getBanners().catch(() => systemApi.getBanners())
+          : await systemApi.getBanners();
+
+      if (Array.isArray(data)) {
         const formatted = data.map(formatApiBanner);
         setBanners(formatted);
         return formatted;
@@ -611,13 +608,14 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
     } catch (err: any) {
       console.warn("Could not sync banners from database:", err?.message || err);
       return null;
+    } finally {
+      setIsLoadingBanners(false);
     }
   }, []);
 
-  // Auto-sync banners from MySQL database on initial mount
-  useEffect(() => {
-    syncBannersFromDatabase();
-  }, [syncBannersFromDatabase]);
+  const resetBanners = useCallback(() => {
+    setBanners(INITIAL_BANNERS);
+  }, []);
 
   return {
     discounts,

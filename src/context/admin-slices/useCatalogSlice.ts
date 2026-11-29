@@ -147,57 +147,71 @@ export function formatApiPreOrder(po: any): AdminPreOrder {
 
 export function useCatalogSlice(addActivityLog: AddActivityLogFn) {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
-  const [collections, setCollections] = useState<AdminCollection[]>(INITIAL_COLLECTIONS);
-  const [brands, setBrands] = useState<AdminBrand[]>(INITIAL_BRANDS);
+  const [collections, setCollections] = useState<AdminCollection[]>([]);
+  const [brands, setBrands] = useState<AdminBrand[]>([]);
   const [preOrders, setPreOrders] = useState<AdminPreOrder[]>(INITIAL_PREORDERS);
+  const [isLoadingCatalog, setIsLoadingCatalog] = useState<boolean>(true);
 
   useEffect(() => {
-    adminApi
-      .getCategories()
-      .then((res) => {
-        if (Array.isArray(res)) {
-          setCategories(res.map(formatApiCategory));
-        } else {
-          setCategories([]);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch categories from API:", err);
-        setCategories([]);
-      });
+    let isMounted = true;
+    Promise.allSettled([
+      adminApi
+        .getCategories()
+        .then((res) => {
+          if (!isMounted) return;
+          if (Array.isArray(res)) {
+            setCategories(res.map(formatApiCategory));
+          } else {
+            setCategories([]);
+          }
+        })
+        .catch((err) => {
+          console.warn("Could not fetch categories from API:", err);
+          if (isMounted) setCategories([]);
+        }),
 
-    adminApi
-      .getCollections()
-      .then((res) => {
-        if (Array.isArray(res) && res.length > 0) {
-          setCollections(res.map(formatApiCollection));
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch collections from API:", err);
-      });
+      adminApi
+        .getCollections()
+        .then((res) => {
+          if (!isMounted) return;
+          if (Array.isArray(res)) {
+            setCollections(res.map(formatApiCollection));
+          }
+        })
+        .catch((err) => {
+          console.warn("Could not fetch collections from API:", err);
+        }),
 
-    adminApi
-      .getBrands()
-      .then((res) => {
-        if (Array.isArray(res) && res.length > 0) {
-          setBrands(res.map(formatApiBrand));
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch brands from API:", err);
-      });
+      adminApi
+        .getBrands()
+        .then((res) => {
+          if (!isMounted) return;
+          if (Array.isArray(res)) {
+            setBrands(res.map(formatApiBrand));
+          }
+        })
+        .catch((err) => {
+          console.warn("Could not fetch brands from API:", err);
+        }),
 
-    adminApi
-      .getPreOrders()
-      .then((res) => {
-        if (Array.isArray(res) && res.length > 0) {
-          setPreOrders(res.map(formatApiPreOrder));
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch pre-orders from API:", err);
-      });
+      adminApi
+        .getPreOrders()
+        .then((res) => {
+          if (!isMounted) return;
+          if (Array.isArray(res) && res.length > 0) {
+            setPreOrders(res.map(formatApiPreOrder));
+          }
+        })
+        .catch((err) => {
+          console.warn("Could not fetch pre-orders from API:", err);
+        }),
+    ]).finally(() => {
+      if (isMounted) setIsLoadingCatalog(false);
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // CATEGORIES ACTIONS
@@ -579,6 +593,7 @@ export function useCatalogSlice(addActivityLog: AddActivityLogFn) {
     setBrands,
     preOrders,
     setPreOrders,
+    isLoadingCatalog,
     addCategory,
     updateCategory,
     deleteCategory,

@@ -39,6 +39,9 @@ export function AccountSettingsTab(props: AccountSettingsTabProps) {
     onPhoneChange,
     address,
     onAddressChange,
+    gender,
+    onGenderChange,
+    userGender,
     avatar,
     tempAvatar,
     onSelectPresetAvatar,
@@ -98,6 +101,9 @@ export function AccountSettingsTab(props: AccountSettingsTabProps) {
         onPhoneChange={onPhoneChange}
         address={address}
         onAddressChange={onAddressChange}
+        gender={gender}
+        onGenderChange={onGenderChange}
+        userGender={userGender}
         avatar={avatar}
         tempAvatar={tempAvatar}
         onSelectPresetAvatar={onSelectPresetAvatar}

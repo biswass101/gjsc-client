@@ -28,6 +28,16 @@ function formatApiTrackingData(liveData: any): OrderTrackingData {
 
   return {
     orderId: String(liveData.orderId || ""),
+    isPreOrder: Boolean(liveData.isPreOrder),
+    preOrderStatus: liveData.preOrderStatus ?? null,
+    handedOverToOrders: Boolean(liveData.handedOverToOrders),
+    handedOverAt: liveData.handedOverAt ?? null,
+    trackingPhase:
+      liveData.trackingPhase === "pre_order" || liveData.trackingPhase === "fulfillment"
+        ? liveData.trackingPhase
+        : liveData.isPreOrder && !liveData.handedOverToOrders
+          ? "pre_order"
+          : "fulfillment",
     customerName: String(liveData.customerName || "Customer"),
     phone: String(liveData.phone || ""),
     destination: String(liveData.destination || "Dhaka"),

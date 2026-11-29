@@ -9,6 +9,9 @@ import type {
   AdminCollection,
   AdminBrand,
   AdminPreOrder,
+  PreOrderPipelineStatus,
+  AdminPreOrderProductDemand,
+  AdminCustomerPreOrderMetrics,
   AdminBanner,
   AdminFeaturedVideo,
   AdminPageMeta,
@@ -27,12 +30,16 @@ export interface AdminContextType {
   products: AdminProduct[];
   isLoadingProducts?: boolean;
   orders: AdminOrder[];
+  customerPreOrders: AdminOrder[];
+  customerPreOrderMetrics: AdminCustomerPreOrderMetrics | null;
+  isLoadingCustomerPreOrders?: boolean;
   customers: AdminCustomer[];
   discounts: AdminDiscount[];
   categories: AdminCategory[];
   collections: AdminCollection[];
   brands: AdminBrand[];
   preOrders: AdminPreOrder[];
+  isLoadingCatalog?: boolean;
   banners: AdminBanner[];
   isLoadingBanners?: boolean;
   featuredVideos: AdminFeaturedVideo[];
@@ -73,6 +80,12 @@ export interface AdminContextType {
   assignCourier: (orderId: string, courier: AdminOrder["courier"], consignmentId?: string) => void;
   addOrderNote: (orderId: string, note: string) => void;
   deleteOrder: (orderId: string) => void;
+  refreshCustomerPreOrders: () => Promise<void>;
+  updateCustomerPreOrderStatus: (
+    orderId: string,
+    preOrderStatus: PreOrderPipelineStatus,
+    notes?: string,
+  ) => Promise<{ handedOverToOrders: boolean }>;
 
   // Customer Operations
   addCustomer: (

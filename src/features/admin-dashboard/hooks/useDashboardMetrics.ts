@@ -7,7 +7,7 @@ import { adminApi } from "@/lib/api";
 
 export function useDashboardMetrics() {
   const adminState = useAdmin();
-  const { orders, products, preOrders, reviews } = adminState;
+  const { orders, products, customerPreOrders, customerPreOrderMetrics, reviews } = adminState;
 
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
   const [backendAnalytics, setBackendAnalytics] = useState<any | null>(null);
@@ -103,11 +103,36 @@ export function useDashboardMetrics() {
   );
 
   const preOrderRevenue = useMemo(() => {
-    return preOrders.reduce((sum, po) => {
-      const deposit = po.price * (po.depositPercent / 100) * po.slotsBooked;
-      return sum + deposit;
-    }, 0);
-  }, [preOrders]);
+    if (backendAnalytics?.metrics?.preOrderRevenue !== undefined) {
+      return Number(backendAnalytics.metrics.preOrderRevenue);
+    }
+    if (customerPreOrderMetrics) {
+      return Number(customerPreOrderMetrics.activePipelineRevenue || 0);
+    }
+    return customerPreOrders
+      .filter(
+        (o) =>
+          !o.preOrderHandedOverAt &&
+          o.preOrderStatus !== "Cancelled" &&
+          o.fulfillmentStatus !== "Cancelled",
+      )
+      .reduce((sum, o) => sum + o.total, 0);
+  }, [backendAnalytics, customerPreOrderMetrics, customerPreOrders]);
+
+  const activePreOrdersCount = useMemo(() => {
+    if (backendAnalytics?.metrics?.activePreOrdersCount !== undefined) {
+      return Number(backendAnalytics.metrics.activePreOrdersCount);
+    }
+    if (customerPreOrderMetrics) {
+      return Number(customerPreOrderMetrics.activePreOrdersCount || 0);
+    }
+    return customerPreOrders.filter(
+      (o) =>
+        !o.preOrderHandedOverAt &&
+        o.preOrderStatus !== "Cancelled" &&
+        o.fulfillmentStatus !== "Cancelled",
+    ).length;
+  }, [backendAnalytics, customerPreOrderMetrics, customerPreOrders]);
 
   const avgStoreRating = useMemo(() => {
     if (reviews.length === 0) return "4.9";
@@ -204,6 +229,7 @@ export function useDashboardMetrics() {
     lowStockProducts,
     pendingReviewsCount,
     preOrderRevenue,
+    activePreOrdersCount,
     avgStoreRating,
     revenueChartData,
     funnelData,

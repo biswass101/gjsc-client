@@ -2,6 +2,7 @@
 
 import { Sparkles } from "lucide-react";
 import { Link } from "@/lib/navigation";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { Button } from "@/components/ui/button";
 import type { User } from "@/types";
 
@@ -20,32 +21,19 @@ export function AccountHeroBanner({
   tierLabel,
   availablePoints,
 }: AccountHeroBannerProps) {
-  const initials =
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "GJ";
-
   return (
     <div className="border-b border-border/50 bg-gradient-to-b from-cream to-background">
       <div className="container-lux py-8 sm:py-12">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
-              {avatar ? (
-                <img
-                  src={avatar}
-                  alt={name}
-                  referrerPolicy="no-referrer"
-                  className="h-16 w-16 rounded-full object-cover border-2 border-primary/40 shadow-xs"
-                />
-              ) : (
-                <div className="grid h-16 w-16 place-items-center rounded-full border-2 border-primary/30 bg-primary/10 text-primary font-display text-2xl font-bold shadow-xs">
-                  {initials}
-                </div>
-              )}
+              <UserAvatar
+                src={avatar}
+                gender={user?.gender}
+                name={name}
+                size="lg"
+                className="h-16 w-16 border-2 border-primary/40 shadow-xs"
+              />
               {(user?.linkedProviders?.includes("google") || user?.authProvider === "google") && (
                 <div
                   title="Google Verified Account"

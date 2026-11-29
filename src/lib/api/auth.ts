@@ -25,8 +25,9 @@ export interface FacebookAuthPayload {
   accessToken?: string | undefined;
 }
 
-export type UserProfileUpdatePayload = Omit<Partial<User>, 'avatar' | 'phone' | 'address'> & {
+export type UserProfileUpdatePayload = Omit<Partial<User>, 'avatar' | 'phone' | 'address' | 'gender'> & {
   avatar?: string | null | undefined;
+  gender?: User['gender'];
   phone?: string | null | undefined;
   address?: string | null | undefined;
 };
@@ -35,6 +36,10 @@ function saveAuthToken(res: AuthResponse | undefined | null): void {
   const token = res?.tokens?.accessToken || res?.token;
   if (token) {
     tokenStorage.set(token);
+  }
+  const refresh = res?.tokens?.refreshToken;
+  if (refresh) {
+    tokenStorage.setRefresh(refresh);
   }
 }
 
@@ -53,6 +58,7 @@ export const authApi = {
     email: string;
     password: string;
     phone?: string | undefined;
+    gender?: User['gender'];
   }): Promise<AuthResponse> {
     const res = await apiClient.post<AuthResponse>('/auth/register', data);
     saveAuthToken(res);

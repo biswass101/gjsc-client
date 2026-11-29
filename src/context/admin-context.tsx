@@ -12,6 +12,9 @@ import type {
   AdminCollection,
   AdminBrand,
   AdminPreOrder,
+  PreOrderPipelineStatus,
+  AdminPreOrderProductDemand,
+  AdminCustomerPreOrderMetrics,
   AdminBanner,
   AdminFeaturedVideo,
   AdminPageMeta,
@@ -45,6 +48,9 @@ export type {
   AdminCollection,
   AdminBrand,
   AdminPreOrder,
+  PreOrderPipelineStatus,
+  AdminPreOrderProductDemand,
+  AdminCustomerPreOrderMetrics,
   AdminBanner,
   AdminFeaturedVideo,
   AdminPageMeta,
@@ -150,8 +156,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         bulkDeleteProducts: productSlice.bulkDeleteProducts,
         adjustStock: productSlice.adjustStock,
 
-        // Orders & Customers
+        // Orders, Customer Pre-Orders & Customers
         orders: orderSlice.orders,
+        customerPreOrders: orderSlice.customerPreOrders,
+        customerPreOrderMetrics: orderSlice.customerPreOrderMetrics,
+        isLoadingCustomerPreOrders: orderSlice.isLoadingCustomerPreOrders,
         customers: orderSlice.customers,
         addOrder: orderSlice.addOrder,
         updateOrderStatus: orderSlice.updateOrderStatus,
@@ -159,6 +168,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         assignCourier: orderSlice.assignCourier,
         addOrderNote: orderSlice.addOrderNote,
         deleteOrder: orderSlice.deleteOrder,
+        refreshCustomerPreOrders: orderSlice.refreshCustomerPreOrders,
+        updateCustomerPreOrderStatus: orderSlice.updateCustomerPreOrderStatus,
         addCustomer: orderSlice.addCustomer,
         updateCustomer: orderSlice.updateCustomer,
         deleteCustomer: orderSlice.deleteCustomer,
@@ -180,6 +191,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         addPreOrder: catalogSlice.addPreOrder,
         updatePreOrder: catalogSlice.updatePreOrder,
         deletePreOrder: catalogSlice.deletePreOrder,
+        isLoadingCatalog: catalogSlice.isLoadingCatalog,
 
         // Marketing (Discounts, Banners, Videos)
         discounts: marketingSlice.discounts,

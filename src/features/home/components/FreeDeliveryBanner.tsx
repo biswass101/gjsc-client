@@ -6,14 +6,28 @@ import { useAdmin } from "@/context/admin-context";
 import {
   resolveBannerGradient,
   resolveBannerImageUrl,
-  handleBannerImageError,
 } from "@/features/admin-banners";
+import { BannerLoadingState, DatabaseBannerMedia } from "@/components/common";
 
 export function FreeDeliveryBanner() {
-  const { banners } = useAdmin();
+  const { banners, isLoadingBanners } = useAdmin();
   const midBanner = (banners || [])
     .filter((b) => b.pageKey === "home_middle" && b.active !== false)
     .sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+
+  if (isLoadingBanners) {
+    return (
+      <section className="bg-background py-4 sm:py-6">
+        <div className="container-lux">
+          <BannerLoadingState
+            variant="banner"
+            title="Seasonal Member Offer"
+            subtitle="Loading live promotional banner imagery directly from our database..."
+          />
+        </div>
+      </section>
+    );
+  }
 
   if (midBanner) {
     const hasText = Boolean(midBanner.title?.trim() || midBanner.subtitle?.trim());
@@ -26,29 +40,24 @@ export function FreeDeliveryBanner() {
     return (
       <section className="bg-background py-4 sm:py-6">
         <div className="container-lux">
-          <div className="relative overflow-hidden rounded-md sm:rounded-xl border border-primary/25 bg-muted/30 shadow-xs">
-            {/* Background image container - clean full color, no blackish gradient veil */}
-            <div className="absolute inset-0 z-0">
-              <picture>
-                {mobileBgUrl && (
-                  <source media="(max-width: 640px)" srcSet={mobileBgUrl} />
-                )}
-                <img
-                  src={bgUrl}
-                  alt={midBanner.title || "Promotion Banner"}
-                  onError={handleBannerImageError}
-                  className="w-full h-full object-cover"
-                />
-              </picture>
-
-              {/* Applied Gradient Atmosphere Overlay - ONLY when headline or subtitle is present! */}
-              {hasText && gradientCss !== "none" && (
-                <div
-                  className="absolute inset-0 pointer-events-none transition-all duration-300"
-                  style={{ background: gradientCss }}
-                />
-              )}
-            </div>
+          <div className="relative overflow-hidden rounded-md sm:rounded-xl border border-primary/25 bg-muted/30 shadow-xs min-h-[180px] sm:min-h-[240px]">
+            <DatabaseBannerMedia
+              src={bgUrl}
+              mobileSrc={mobileBgUrl}
+              alt={midBanner.title || "Promotion Banner"}
+              loadingVariant="banner"
+              hideLoaderText={Boolean(midBanner.title || midBanner.subtitle || midBanner.badge)}
+              loadingTitle={midBanner.title || "Preparing Promotional Showcase"}
+              loadingSubtitle={midBanner.subtitle || "Downloading database banner artwork..."}
+              overlay={
+                hasText && gradientCss !== "none" ? (
+                  <div
+                    className="absolute inset-0 pointer-events-none transition-all duration-300"
+                    style={{ background: gradientCss }}
+                  />
+                ) : undefined
+              }
+            />
 
             {/* Banner Text Overlay (when headline, subtitle or badge provided) - button removed */}
             {(midBanner.title || midBanner.subtitle || midBanner.badge) && (

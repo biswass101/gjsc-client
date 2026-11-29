@@ -58,6 +58,11 @@ export function CartDrawer() {
                     </Link>
                     <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                       <p className="text-xs text-muted-foreground">{size}</p>
+                      {product.type === "pre-order-japan" && (
+                        <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 text-[9px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                          Pre-Order · Japan
+                        </span>
+                      )}
                       {product.badge === "Flash Sale" && (
                         <span className="rounded bg-rose-500/10 px-1.5 py-0.2 text-[9px] font-bold text-rose-600 uppercase tracking-wider">
                           ⚡ Flash Deal

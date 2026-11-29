@@ -1,5 +1,12 @@
 import { useState, useCallback, useEffect } from "react";
-import type { AdminOrder, AdminCustomer, AdminOrderItem, AdminOrderTimelineEvent } from "@/types";
+import type {
+  AdminOrder,
+  AdminCustomer,
+  AdminOrderItem,
+  AdminOrderTimelineEvent,
+  PreOrderPipelineStatus,
+  AdminCustomerPreOrderMetrics,
+} from "@/types";
 import { INITIAL_ORDERS, INITIAL_CUSTOMERS } from "../admin-seed";
 import type { AddActivityLogFn } from "./types";
 import { adminApi } from "@/lib/api";
@@ -62,6 +69,15 @@ function formatApiOrderToAdminOrder(o: any): AdminOrder {
 
   return {
     id: o.orderNumber || String(o.id),
+    isPreOrder: Boolean(o.isPreOrder),
+    preOrderStatus: (o.preOrderStatus ?? null) as PreOrderPipelineStatus | null,
+    preOrderHandedOverAt: o.preOrderHandedOverAt ? String(o.preOrderHandedOverAt) : null,
+    trackingPhase:
+      o.trackingPhase === "pre_order" || o.trackingPhase === "fulfillment"
+        ? o.trackingPhase
+        : o.isPreOrder && !o.preOrderHandedOverAt
+          ? "pre_order"
+          : "fulfillment",
     customerName: o.customerName || "Customer",
     customerEmail: o.customerEmail || "",
     customerPhone: o.customerPhone || "",
@@ -90,22 +106,45 @@ function formatApiOrderToAdminOrder(o: any): AdminOrder {
 
 export function useOrderSlice(addActivityLog: AddActivityLogFn) {
   const [orders, setOrders] = useState<AdminOrder[]>(INITIAL_ORDERS);
+  const [customerPreOrders, setCustomerPreOrders] = useState<AdminOrder[]>([]);
+  const [customerPreOrderMetrics, setCustomerPreOrderMetrics] =
+    useState<AdminCustomerPreOrderMetrics | null>(null);
+  const [isLoadingCustomerPreOrders, setIsLoadingCustomerPreOrders] = useState<boolean>(false);
   const [customers, setCustomers] = useState<AdminCustomer[]>(INITIAL_CUSTOMERS);
 
-  // Sync orders & customers with backend MySQL database on mount
+  const refreshOrders = useCallback(async () => {
+    try {
+      const res = await adminApi.getOrders({ limit: 100 });
+      const orderList = Array.isArray(res) ? res : res?.orders;
+      if (Array.isArray(orderList)) {
+        setOrders(orderList.map(formatApiOrderToAdminOrder));
+      }
+    } catch (err) {
+      console.warn("Could not sync orders from backend API:", err);
+    }
+  }, []);
+
+  const refreshCustomerPreOrders = useCallback(async () => {
+    try {
+      setIsLoadingCustomerPreOrders(true);
+      const res = await adminApi.getCustomerPreOrders({ limit: 200 });
+      if (Array.isArray(res?.preOrders)) {
+        setCustomerPreOrders(res.preOrders.map(formatApiOrderToAdminOrder));
+      }
+      if (res?.metrics) {
+        setCustomerPreOrderMetrics(res.metrics as AdminCustomerPreOrderMetrics);
+      }
+    } catch (err) {
+      console.warn("Could not sync customer pre-orders from backend API:", err);
+    } finally {
+      setIsLoadingCustomerPreOrders(false);
+    }
+  }, []);
+
+  // Sync orders, customer pre-orders & customers with backend MySQL database on mount
   useEffect(() => {
-    adminApi
-      .getOrders({ limit: 100 })
-      .then((res) => {
-        const orderList = Array.isArray(res) ? res : res?.orders;
-        if (Array.isArray(orderList)) {
-          const formatted: AdminOrder[] = orderList.map(formatApiOrderToAdminOrder);
-          setOrders(formatted);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not sync orders from backend API:", err);
-      });
+    void refreshOrders();
+    void refreshCustomerPreOrders();
 
     adminApi
       .getCustomers()
@@ -117,7 +156,7 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
       .catch((err) => {
         console.warn("Could not sync customers from backend API:", err);
       });
-  }, []);
+  }, [refreshOrders, refreshCustomerPreOrders]);
 
   const addOrder = useCallback(
     async (input: Omit<AdminOrder, "id" | "timeline" | "date" | "dateFormatted">): Promise<AdminOrder> => {
@@ -204,18 +243,19 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
 
   const updateOrderPayment = useCallback(
     (orderId: string, status: AdminOrder["paymentStatus"], trxId?: string) => {
-      setOrders((prev) =>
-        prev.map((o) => {
-          if (o.id === orderId) {
-            return { ...o, paymentStatus: status, ...(trxId ? { trxId } : {}) };
-          }
-          return o;
-        }),
-      );
+      const applyPayment = (list: AdminOrder[]) =>
+        list.map((o) =>
+          o.id === orderId ? { ...o, paymentStatus: status, ...(trxId ? { trxId } : {}) } : o,
+        );
+      setOrders(applyPayment);
+      setCustomerPreOrders(applyPayment);
       addActivityLog("Updated Payment Status", orderId, `Status set to ${status}`);
-      adminApi.updateOrderPayment(orderId, { paymentStatus: status, trxId }).catch(() => {});
+      adminApi
+        .updateOrderPayment(orderId, { paymentStatus: status, trxId })
+        .then(() => refreshCustomerPreOrders())
+        .catch(() => {});
     },
-    [addActivityLog],
+    [addActivityLog, refreshCustomerPreOrders],
   );
 
   const assignCourier = useCallback(
@@ -250,7 +290,10 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
 
   const addOrderNote = useCallback(
     (orderId: string, note: string) => {
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, notes: note } : o)));
+      const applyNote = (list: AdminOrder[]) =>
+        list.map((o) => (o.id === orderId ? { ...o, notes: note } : o));
+      setOrders(applyNote);
+      setCustomerPreOrders(applyNote);
       addActivityLog("Added Order Note", orderId, note);
       adminApi.addOrderNote(orderId, note).catch(() => {});
     },
@@ -260,10 +303,49 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
   const deleteOrder = useCallback(
     (orderId: string) => {
       setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      setCustomerPreOrders((prev) => prev.filter((o) => o.id !== orderId));
       addActivityLog("Deleted Order", orderId);
-      adminApi.deleteOrder(orderId).catch(() => {});
+      adminApi
+        .deleteOrder(orderId)
+        .then(() => refreshCustomerPreOrders())
+        .catch(() => {});
     },
-    [addActivityLog],
+    [addActivityLog, refreshCustomerPreOrders],
+  );
+
+  const updateCustomerPreOrderStatus = useCallback(
+    async (
+      orderId: string,
+      preOrderStatus: PreOrderPipelineStatus,
+      notes?: string,
+    ): Promise<{ handedOverToOrders: boolean }> => {
+      const res = await adminApi.updateCustomerPreOrderStatus(orderId, {
+        preOrderStatus,
+        ...(notes !== undefined ? { notes } : {}),
+      });
+      const updatedRaw = res?.order;
+      const handedOver = Boolean(res?.handedOverToOrders);
+
+      if (updatedRaw) {
+        const formatted = formatApiOrderToAdminOrder(updatedRaw);
+        setCustomerPreOrders((prev) =>
+          prev.map((o) => (o.id === orderId || o.id === formatted.id ? formatted : o)),
+        );
+        if (handedOver) {
+          setOrders((prev) => [formatted, ...prev.filter((o) => o.id !== formatted.id)]);
+        }
+      }
+
+      addActivityLog(
+        handedOver ? "Pre-Order Arrived · Transferred to Orders" : "Updated Pre-Order Stage",
+        orderId,
+        `Stage: ${preOrderStatus}`,
+      );
+
+      await Promise.all([refreshCustomerPreOrders(), ...(handedOver ? [refreshOrders()] : [])]);
+      return { handedOverToOrders: handedOver };
+    },
+    [addActivityLog, refreshCustomerPreOrders, refreshOrders],
   );
 
   const addCustomer = useCallback(
@@ -317,6 +399,12 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
   return {
     orders,
     setOrders,
+    customerPreOrders,
+    customerPreOrderMetrics,
+    isLoadingCustomerPreOrders,
+    refreshOrders,
+    refreshCustomerPreOrders,
+    updateCustomerPreOrderStatus,
     customers,
     setCustomers,
     addOrder,

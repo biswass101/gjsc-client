@@ -1,4 +1,5 @@
 import type { Product, CartLine, User, Notification } from "@/types";
+import type { UserGender } from "@/types/user";
 import type {
   GoogleAuthPayload,
   FacebookAuthPayload,
@@ -20,7 +21,13 @@ export interface ShopContextType {
   toggleWishlist: (slug: string) => void;
   addRecent: (slug: string) => void;
   login: (email: string, password: string) => Promise<User>;
-  registerUser?: (name: string, email: string, password: string, phone?: string) => Promise<User>;
+  registerUser?: (
+    name: string,
+    email: string,
+    password: string,
+    phone?: string,
+    gender?: UserGender,
+  ) => Promise<User>;
   loginWithGoogle: (payload: GoogleAuthPayload) => Promise<User>;
   loginWithFacebook: (payload: FacebookAuthPayload) => Promise<User>;
   updateUserProfile: (updates: ProfileUpdateInput) => Promise<void> | void;

@@ -16,7 +16,7 @@ import {
 } from "@/features/admin-dashboard";
 
 export default function AdminDashboard() {
-  const { orders, products, customers, preOrders, reviews, updateOrderStatus } = useAdmin();
+  const { orders, products, customers, reviews, updateOrderStatus } = useAdmin();
 
   const {
     timeRange,
@@ -30,6 +30,7 @@ export default function AdminDashboard() {
     lowStockProducts,
     pendingReviewsCount,
     preOrderRevenue,
+    activePreOrdersCount,
     avgStoreRating,
     revenueChartData,
     funnelData,
@@ -71,7 +72,7 @@ export default function AdminDashboard() {
         grossMarginPercent={grossMarginPercent}
         avgOrderValue={avgOrderValue}
         preOrderRevenue={preOrderRevenue}
-        preOrdersCount={preOrders.length}
+        preOrdersCount={activePreOrdersCount}
         totalOrdersCount={orders.length}
         activeOrdersCount={orders.filter((o) => o.fulfillmentStatus !== "Cancelled").length}
         customersCount={customers.length}

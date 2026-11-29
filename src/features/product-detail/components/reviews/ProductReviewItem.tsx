@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, ChevronUp, CornerDownRight, Loader2, MessageSquare, Send, X } from "lucide-react";
-import { Rating } from "@/components/common";
+import { Rating, UserAvatar } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -78,17 +78,13 @@ export function ProductReviewItem({
     <div className="rounded-xl border border-border/70 bg-card p-6 shadow-xs space-y-3">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">
-          {review.userAvatar ? (
-            <img
-              src={review.userAvatar}
-              alt={review.name}
-              className="h-9 w-9 rounded-full object-cover border border-primary/25 shrink-0 mt-0.5 shadow-xs"
-            />
-          ) : (
-            <div className="h-9 w-9 rounded-full bg-primary/10 border border-primary/25 text-primary font-bold flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
-              {review.name ? review.name.charAt(0).toUpperCase() : "U"}
-            </div>
-          )}
+          <UserAvatar
+            src={review.userAvatar}
+            gender={review.userGender}
+            name={review.name}
+            size="md"
+            className="h-9 w-9 border border-primary/25 mt-0.5 shadow-xs"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <Rating value={review.rating} />
@@ -276,17 +272,13 @@ export function ProductReviewItem({
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         {/* Replier Profile Image */}
-                        {reply.userAvatar ? (
-                          <img
-                            src={reply.userAvatar}
-                            alt={reply.name}
-                            className="h-6 w-6 rounded-full object-cover border border-primary/25 shrink-0 shadow-2xs"
-                          />
-                        ) : (
-                          <div className="h-6 w-6 rounded-full bg-primary/10 border border-primary/25 text-primary font-bold flex items-center justify-center text-[10px] shrink-0">
-                            {reply.name ? reply.name.charAt(0).toUpperCase() : "U"}
-                          </div>
-                        )}
+                        <UserAvatar
+                          src={reply.userAvatar}
+                          gender={reply.userGender}
+                          name={reply.name}
+                          size="xs"
+                          className="border border-primary/25 shadow-2xs"
+                        />
                         <span className="font-semibold text-foreground">{reply.name}</span>
                         {isOwnReply && (
                           <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[9px] text-muted-foreground font-medium">

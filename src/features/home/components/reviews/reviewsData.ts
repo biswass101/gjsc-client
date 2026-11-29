@@ -1,8 +1,11 @@
+import type { UserGender } from "@/types/user";
+
 export interface ReviewItem {
   id: string;
   name: string;
   city: string;
-  avatar: string;
+  avatar?: string | undefined;
+  gender?: UserGender | undefined;
   rating: number;
   date: string;
   verified: boolean;
@@ -19,8 +22,7 @@ export const REVIEWS: ReviewItem[] = [
     id: "rev-1",
     name: "Nusrat Ahmed",
     city: "Gulshan 2, Dhaka",
-    avatar:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    gender: "female",
     rating: 5,
     date: "3 days ago",
     verified: true,
@@ -36,8 +38,7 @@ export const REVIEWS: ReviewItem[] = [
     id: "rev-2",
     name: "Farhana Karim",
     city: "Panchlaish, Chattogram",
-    avatar:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    gender: "female",
     rating: 5,
     date: "1 week ago",
     verified: true,
@@ -53,8 +54,7 @@ export const REVIEWS: ReviewItem[] = [
     id: "rev-3",
     name: "Tasnim Rahman",
     city: "Kumarpara, Sylhet",
-    avatar:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    gender: "female",
     rating: 5,
     date: "2 weeks ago",
     verified: true,
@@ -70,8 +70,7 @@ export const REVIEWS: ReviewItem[] = [
     id: "rev-4",
     name: "Raisa Mahbub",
     city: "Uttara, Dhaka",
-    avatar:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    gender: "female",
     rating: 5,
     date: "3 weeks ago",
     verified: true,

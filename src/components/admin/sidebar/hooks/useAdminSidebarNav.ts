@@ -21,7 +21,15 @@ import { useAdmin } from "@/context/admin-context";
 import { SidebarNavGroup } from "../types";
 
 export function useAdminSidebarNav(): SidebarNavGroup[] {
-  const { orders, products, discounts, preOrders, reviews, featuredVideos } = useAdmin();
+  const {
+    orders,
+    products,
+    discounts,
+    customerPreOrders,
+    customerPreOrderMetrics,
+    reviews,
+    featuredVideos,
+  } = useAdmin();
 
   const pendingOrdersCount = orders.filter(
     (o) => o.fulfillmentStatus === "Pending" || o.fulfillmentStatus === "Processing",
@@ -31,7 +39,14 @@ export function useAdminSidebarNav(): SidebarNavGroup[] {
 
   const activeDiscountsCount = discounts.filter((d) => d.status === "active").length;
 
-  const activePreOrdersCount = preOrders.filter((p) => p.active).length;
+  const activePreOrdersCount =
+    customerPreOrderMetrics?.activePreOrdersCount ??
+    customerPreOrders.filter(
+      (o) =>
+        !o.preOrderHandedOverAt &&
+        o.preOrderStatus !== "Cancelled" &&
+        o.fulfillmentStatus !== "Cancelled",
+    ).length;
 
   const pendingReviewsCount = reviews.filter((r) => r.status === "pending").length;
 

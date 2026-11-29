@@ -20,6 +20,7 @@ export function PreOrderPageClient() {
     brands,
     categories,
     sortedProducts,
+    isLoading,
   } = usePreOrderProducts();
 
   return (
@@ -43,31 +44,51 @@ export function PreOrderPageClient() {
 
       {/* 3. Pre-Order Catalog */}
       <main className="container-lux py-10 sm:py-16">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs sm:text-sm text-muted-foreground">
             Showing <span className="font-semibold text-foreground">{sortedProducts.length}</span>{" "}
             Japanese pre-order formulations available for reservation
           </p>
 
-          <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
-            Next Tokyo Shipment Departs in 3 Days
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full">
+            Pre-Order Now · Auto-Transfers to Normal Delivery Upon Store Arrival
           </span>
         </div>
 
-        <div
-          className={cn(
-            "grid gap-3 sm:gap-4 lg:gap-5",
-            view === "grid"
-              ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
-              : "grid-cols-1 max-w-2xl",
-          )}
-        >
-          {sortedProducts.map((product) => (
-            <div key={product.id} className="relative group">
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-72 rounded-xl border border-border/50 bg-secondary/40 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : sortedProducts.length === 0 ? (
+          <div className="surface-card rounded-2xl border border-border/60 p-10 text-center">
+            <p className="font-display text-lg text-foreground">
+              No active pre-order products match your filters
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              All currently active Japanese pre-order catalog formulations appear here as soon as they are published.
+            </p>
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "grid gap-3 sm:gap-4 lg:gap-5",
+              view === "grid"
+                ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+                : "grid-cols-1 max-w-2xl",
+            )}
+          >
+            {sortedProducts.map((product) => (
+              <div key={product.id} className="relative group">
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
+        )}
       </main>
 
       <GoToTop />

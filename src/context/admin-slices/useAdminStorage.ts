@@ -153,13 +153,7 @@ export function useAdminStorage(params: StorageParams) {
         if (parsed.collections) setCollections(parsed.collections);
         if (parsed.brands) setBrands(parsed.brands);
         if (parsed.preOrders) setPreOrders(parsed.preOrders);
-        if (
-          parsed.banners &&
-          Array.isArray(parsed.banners) &&
-          parsed.banners.length > 0
-        ) {
-          setBanners(parsed.banners);
-        }
+        // Note: Banners always load live from database API to avoid stale or fallback banner flashes.
         if (
           parsed.featuredVideos &&
           Array.isArray(parsed.featuredVideos) &&

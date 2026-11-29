@@ -77,6 +77,18 @@ export const adminApi = {
     return apiClient.delete(`/admin/orders/${id}`);
   },
 
+  // Customer Pre-Orders Management
+  getCustomerPreOrders(params?: Record<string, any>): Promise<any> {
+    return apiClient.get('/admin/customer-pre-orders', params);
+  },
+
+  updateCustomerPreOrderStatus(
+    id: number | string,
+    data: { preOrderStatus: string; notes?: string | null },
+  ): Promise<any> {
+    return apiClient.patch(`/admin/customer-pre-orders/${id}/status`, data);
+  },
+
   // Discounts
   getDiscounts(): Promise<any[]> {
     return apiClient.get('/admin/discounts');

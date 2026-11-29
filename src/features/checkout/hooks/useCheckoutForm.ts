@@ -407,9 +407,11 @@ export function useCheckoutForm() {
       if (combinedNotes) backendPayload.notes = combinedNotes;
 
       const res = await ordersApi.createOrder(backendPayload);
+      const splitList = Array.isArray(res?.splitOrders) ? res.splitOrders : [];
+      const isSplitOrder = Boolean(res?.isSplitOrder && splitList.length > 1);
 
-      // If customer selected bKash without manual TrxID, initiate live gateway redirect
-      if (payment === "bkash" && !bkashTrxId.trim()) {
+      // If single-order bKash checkout without manual TrxID, initiate live gateway redirect
+      if (payment === "bkash" && !bkashTrxId.trim() && !isSplitOrder) {
         try {
           toast.loading("Connecting to bKash Secure Gateway...", { id: "bkash-gw" });
           const session = await paymentApi.initiateBkash(res.id, res.paymentAccessToken);
@@ -426,11 +428,27 @@ export function useCheckoutForm() {
         }
       }
 
+      const aggregatedTotal = isSplitOrder
+        ? splitList.reduce((acc: number, s: any) => acc + Number(s.total || 0), 0)
+        : res.total
+          ? Number(res.total)
+          : grandTotal;
+      const aggregatedShipping = isSplitOrder
+        ? splitList.reduce((acc: number, s: any) => acc + Number(s.deliveryFee || 0), 0)
+        : res.deliveryFee
+          ? Number(res.deliveryFee)
+          : baseShippingFee;
+      const aggregatedDiscount = isSplitOrder
+        ? splitList.reduce((acc: number, s: any) => acc + Number(s.discountAmount || 0), 0)
+        : res.discountAmount
+          ? Number(res.discountAmount)
+          : couponDiscount;
+
       setOrderSummaryData({
         orderId: res.orderNumber || `GJ-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        total: res.total ? Number(res.total) : grandTotal,
-        shippingFee: res.deliveryFee ? Number(res.deliveryFee) : baseShippingFee,
-        discount: res.discountAmount ? Number(res.discountAmount) : couponDiscount,
+        total: aggregatedTotal,
+        shippingFee: aggregatedShipping,
+        discount: aggregatedDiscount,
         zone,
         address: `${streetAddress}, ${area ? area + ", " : ""}${cityDistrict}, ${division}`,
         phone: cleanPhone,
@@ -441,6 +459,21 @@ export function useCheckoutForm() {
           year: "numeric",
         }),
         items: [...lines],
+        isPreOrder: Boolean(res.isPreOrder),
+        isSplitOrder,
+        splitOrders: isSplitOrder
+          ? splitList.map((s: any) => ({
+              id: Number(s.id),
+              orderNumber: String(s.orderNumber || ""),
+              isPreOrder: Boolean(s.isPreOrder),
+              preOrderStatus: s.preOrderStatus ?? null,
+              fulfillmentStatus: String(s.fulfillmentStatus || "Pending"),
+              total: Number(s.total || 0),
+              deliveryFee: Number(s.deliveryFee || 0),
+              paymentStatus: String(s.paymentStatus || "Pending"),
+              paymentAccessToken: s.paymentAccessToken ? String(s.paymentAccessToken) : undefined,
+            }))
+          : undefined,
         trxId: finalTrxId,
         paymentStatus: payment === "card" ? "Paid" : "Pending",
         cardBrand: detectedBrand,
@@ -452,9 +485,15 @@ export function useCheckoutForm() {
       clearCart();
       setIsSubmitting(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      toast.success("Order Placed Successfully!", {
-        description: `Order #${res.orderNumber} confirmed. Payment Method: ${backendPaymentMethod}.`,
-      });
+      if (isSplitOrder) {
+        toast.success("Mixed Bag Split into 2 Orders!", {
+          description: `Created ${splitList.map((s: any) => `#${s.orderNumber}`).join(" & ")}.`,
+        });
+      } else {
+        toast.success(res.isPreOrder ? "Pre-Order Reserved Successfully!" : "Order Placed Successfully!", {
+          description: `Order #${res.orderNumber} confirmed. Payment Method: ${backendPaymentMethod}.`,
+        });
+      }
     } catch (err: any) {
       setIsSubmitting(false);
       toast.error(err?.message || "Failed to place order. Please review your details and try again.");

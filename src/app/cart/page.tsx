@@ -126,8 +126,13 @@ export default function CartPage() {
                     <Link to="/product/$slug" params={{ slug: product.slug }} className="font-display text-xl transition-colors hover:text-primary">
                       {product.name}
                     </Link>
-                    <div className="flex items-center gap-2 mt-0.5">
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <p className="text-xs text-muted-foreground">{size}</p>
+                      {product.type === "pre-order-japan" && (
+                        <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                          Japan Pre-Order
+                        </span>
+                      )}
                       {product.badge === "Flash Sale" && (
                         <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-600 uppercase tracking-wider">
                           ⚡ Flash Deal Applied
