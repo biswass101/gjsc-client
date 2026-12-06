@@ -49,6 +49,13 @@ export const ordersApi = {
     return apiClient.get(`/customer/orders/${encodeURIComponent(String(id))}`);
   },
 
+  cancelMyOrder(id: number | string, paymentAccessToken?: string): Promise<any> {
+    return apiClient.post(
+      `/customer/orders/${encodeURIComponent(String(id))}/cancel`,
+      paymentAccessToken ? { paymentAccessToken } : {},
+    );
+  },
+
   validateCoupon(code: string, subtotal: number, items?: any[]): Promise<CouponValidationResult> {
     return apiClient.post('/discounts/validate', { code, subtotal, items });
   },

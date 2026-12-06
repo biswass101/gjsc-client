@@ -8,6 +8,12 @@ import type { DeliveryZone, PaymentMethod, OrderConfirmationData } from "../type
 import { VALID_COUPONS } from "../data/checkoutConstants";
 import { customerApi, ordersApi, paymentApi, tokenStorage } from "@/lib/api";
 import type { CouponValidationResult } from "@/lib/api/orders";
+import {
+  clearPendingBkashOrder,
+  loadPendingBkashOrder,
+  savePendingBkashOrder,
+  type PendingBkashOrder,
+} from "../utils/pendingBkashCheckout";
 
 export function useCheckoutForm() {
   const { lines, subtotal, clearCart, user } = useShop();
@@ -133,8 +139,33 @@ export function useCheckoutForm() {
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRetryingBkash, setIsRetryingBkash] = useState(false);
+  const [pendingBkashOrder, setPendingBkashOrder] = useState<PendingBkashOrder | null>(null);
   const [orderSummaryData, setOrderSummaryData] = useState<OrderConfirmationData | null>(null);
   const [appliedCouponData, setAppliedCouponData] = useState<CouponValidationResult | null>(null);
+
+  // Restore draft checkout details & unpaid pending bKash order when returning from gateway cancel/failure
+  useEffect(() => {
+    const saved = loadPendingBkashOrder();
+    if (!saved) return;
+    setPendingBkashOrder(saved);
+    const d = saved.formDraft;
+    if (!d) return;
+    if (d.fullName) setFullName((prev) => prev || d.fullName);
+    if (d.phone) setPhone((prev) => prev || d.phone);
+    if (d.altPhone) setAltPhone((prev) => prev || d.altPhone);
+    if (d.email) setEmail((prev) => prev || d.email);
+    if (d.zone) setZone(d.zone);
+    if (d.division) setDivision(d.division);
+    if (d.cityDistrict) setCityDistrict(d.cityDistrict);
+    if (d.area) setArea((prev) => prev || d.area);
+    if (d.streetAddress) setStreetAddress((prev) => prev || d.streetAddress);
+    if (d.deliveryNote) setDeliveryNote((prev) => prev || d.deliveryNote);
+    if (d.giftWrap) setGiftWrap(true);
+    if (d.giftMessage) setGiftMessage((prev) => prev || d.giftMessage);
+    if (d.appliedCoupon) setAppliedCoupon((prev) => prev || d.appliedCoupon);
+    setPayment("bkash");
+  }, []);
 
   // Dynamic Shipping Calculation based on admin settings
   const baseShippingFee = useMemo(() => {
@@ -410,19 +441,50 @@ export function useCheckoutForm() {
       const splitList = Array.isArray(res?.splitOrders) ? res.splitOrders : [];
       const isSplitOrder = Boolean(res?.isSplitOrder && splitList.length > 1);
 
+      // Clear cart immediately after order creation (cart must be empty while order awaits payment)
+      clearCart();
+
       // If single-order bKash checkout without manual TrxID, initiate live gateway redirect
       if (payment === "bkash" && !bkashTrxId.trim() && !isSplitOrder) {
         try {
           toast.loading("Connecting to bKash Secure Gateway...", { id: "bkash-gw" });
           const session = await paymentApi.initiateBkash(res.id, res.paymentAccessToken);
           if (session?.bkashURL) {
-            clearCart();
+            savePendingBkashOrder({
+              orderId: res.id,
+              orderNumber: res.orderNumber,
+              paymentAccessToken: res.paymentAccessToken,
+              total: Number(res.total || grandTotal),
+              createdAt: Date.now(),
+              formDraft: {
+                fullName,
+                phone,
+                altPhone,
+                email,
+                zone,
+                division,
+                cityDistrict,
+                area,
+                streetAddress,
+                deliveryNote,
+                giftWrap,
+                giftMessage,
+                appliedCoupon,
+              },
+            });
             window.location.href = session.bkashURL;
             return;
           }
         } catch (gwErr: any) {
           toast.dismiss("bkash-gw");
-          toast.error("bKash gateway initiation failed: " + (gwErr?.message || "Please retry or select another payment method."));
+          savePendingBkashOrder({
+            orderId: res.id,
+            orderNumber: res.orderNumber,
+            paymentAccessToken: res.paymentAccessToken,
+            total: Number(res.total || grandTotal),
+            createdAt: Date.now(),
+          });
+          toast.error("Order created, but bKash initiation failed: " + (gwErr?.message || "Please retry payment from the banner or your Orders page."));
           setIsSubmitting(false);
           return;
         }
@@ -483,6 +545,8 @@ export function useCheckoutForm() {
       });
 
       clearCart();
+      clearPendingBkashOrder();
+      setPendingBkashOrder(null);
       setIsSubmitting(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (isSplitOrder) {
@@ -498,6 +562,44 @@ export function useCheckoutForm() {
       setIsSubmitting(false);
       toast.error(err?.message || "Failed to place order. Please review your details and try again.");
     }
+  };
+
+  const handleRetryPendingBkash = async () => {
+    if (!pendingBkashOrder) return;
+    setIsRetryingBkash(true);
+    try {
+      toast.loading("Reconnecting to bKash Secure Gateway...", { id: "bkash-retry" });
+      const session = await paymentApi.initiateBkash(
+        pendingBkashOrder.orderId,
+        pendingBkashOrder.paymentAccessToken,
+      );
+      if (session?.bkashURL) {
+        window.location.href = session.bkashURL;
+        return;
+      }
+      toast.dismiss("bkash-retry");
+      toast.error("Unable to start bKash session. Please try again.");
+    } catch (err: any) {
+      toast.dismiss("bkash-retry");
+      const code = err?.code;
+      if (
+        code === "ORDER_NOT_FOUND" ||
+        code === "ORDER_EXPIRED" ||
+        code === "ORDER_CANCELLED" ||
+        code === "ORDER_ALREADY_PAID"
+      ) {
+        clearPendingBkashOrder();
+        setPendingBkashOrder(null);
+      }
+      toast.error(err?.message || "Failed to retry bKash payment.");
+    } finally {
+      setIsRetryingBkash(false);
+    }
+  };
+
+  const handleDismissPendingBkash = () => {
+    clearPendingBkashOrder();
+    setPendingBkashOrder(null);
   };
 
   return {
@@ -563,6 +665,8 @@ export function useCheckoutForm() {
             : "Free Nationwide Shipping"
         : VALID_COUPONS[appliedCoupon || ""]?.label || (appliedCoupon ? `${appliedCoupon} Applied` : undefined)),
     isSubmitting,
+    isRetryingBkash,
+    pendingBkashOrder,
     orderSummaryData,
     baseShippingFee,
     couponDiscount,
@@ -570,5 +674,7 @@ export function useCheckoutForm() {
     handleApplyCoupon,
     handleRemoveCoupon,
     handlePlaceOrder,
+    handleRetryPendingBkash,
+    handleDismissPendingBkash,
   };
 }

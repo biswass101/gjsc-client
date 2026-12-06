@@ -35,21 +35,25 @@ export type FulfillmentStatus =
   | "Dispatched"
   | "In Transit"
   | "Delivered"
-  | "Cancelled";
+  | "Cancelled"
+  | "Expired";
 
 export interface BuyerOrder {
   id: string;
+  numericId?: number | undefined;
   date: string;
   status: FulfillmentStatus;
   isPreOrder?: boolean | undefined;
   preOrderStatus?: string | null | undefined;
   preOrderHandedOverAt?: string | null | undefined;
+  reservationExpiresAt?: string | null | undefined;
   total: number;
   subtotal?: number | undefined;
   shippingFee?: number | undefined;
   discountAmount?: number | undefined;
   paymentMethod: string;
   paymentStatus?: string | undefined;
+  gatewayStatus?: string | undefined;
   courier: string;
   consignmentId: string;
   customerName?: string | undefined;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckCircle2, Copy, Download, ExternalLink, Package, Truck } from "lucide-react";
+import { AlertTriangle, Check, Copy, CreditCard, Download, ExternalLink, Package, Truck, XCircle } from "lucide-react";
 import { Link } from "@/lib/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,21 +15,40 @@ import {
 } from "@/components/ui/dialog";
 import { formatBDT } from "@/lib/catalog";
 import type { BuyerOrder } from "../types";
+import {
+  getCustomerOrderStatusLabel,
+  getCustomerPaymentLabel,
+  getPaymentDeadlineLabel,
+  isOrderAwaitingPayment,
+} from "./orderStatusUtils";
 
 export interface AccountOrderDetailModalProps {
   order: BuyerOrder | null;
   onClose: () => void;
   onDownloadInvoice: (orderId: string) => void;
+  onPayOrder?: (order: BuyerOrder) => void;
+  onCancelOrder?: (order: BuyerOrder) => void;
+  isPaying?: boolean;
+  isCancelling?: boolean;
 }
 
 export function AccountOrderDetailModal({
   order,
   onClose,
   onDownloadInvoice,
+  onPayOrder,
+  onCancelOrder,
+  isPaying,
+  isCancelling,
 }: AccountOrderDetailModalProps) {
   const [copied, setCopied] = useState(false);
 
   if (!order) return null;
+
+  const awaitingPay = isOrderAwaitingPayment(order);
+  const statusLabel = getCustomerOrderStatusLabel(order);
+  const paymentLabel = getCustomerPaymentLabel(order);
+  const deadlineLabel = getPaymentDeadlineLabel(order);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(order.id);
@@ -70,20 +89,60 @@ export function AccountOrderDetailModal({
               </DialogDescription>
             </div>
 
-            {order.isPreOrder && !order.preOrderHandedOverAt ? (
-              <span className="rounded-full bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold">
-                Pre-Order · {order.preOrderStatus || "Pre-Order Placed"}
-              </span>
-            ) : (
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-semibold">
-                {order.status}
+                {statusLabel}
               </span>
-            )}
+              <span className="rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                Payment: {paymentLabel}
+              </span>
+            </div>
           </div>
         </DialogHeader>
 
         {/* Order Details Body */}
         <div className="space-y-4 py-2 text-xs">
+          {/* What happens next? Payment action banner for unpaid orders */}
+          {awaitingPay && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-2.5">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-foreground">What happens next?</p>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Your order is saved, but payment is {paymentLabel.toLowerCase()}.
+                    {deadlineLabel ? ` (${deadlineLabel})` : ""}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {order.paymentMethod === "bKash" && onPayOrder && (
+                  <Button
+                    size="sm"
+                    disabled={isPaying || isCancelling}
+                    onClick={() => onPayOrder(order)}
+                    className="rounded-full text-xs gap-1.5 bg-[#E2136E] text-white hover:bg-[#E2136E]/90 cursor-pointer"
+                  >
+                    <CreditCard className="h-3.5 w-3.5" />
+                    {isPaying ? "Connecting..." : "Retry bKash payment"}
+                  </Button>
+                )}
+                {onCancelOrder && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isCancelling || isPaying}
+                    onClick={() => onCancelOrder(order)}
+                    className="rounded-full text-xs gap-1.5 cursor-pointer"
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    {isCancelling ? "Cancelling..." : "Cancel order"}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Tracking Bar */}
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 flex items-center justify-between gap-2">
             <div>
@@ -151,8 +210,7 @@ export function AccountOrderDetailModal({
             <div className="flex justify-between">
               <span>Payment Method</span>
               <span className="font-medium text-foreground">
-                {order.paymentMethod}
-                {order.paymentStatus ? ` (${order.paymentStatus})` : ""}
+                {order.paymentMethod} ({paymentLabel})
               </span>
             </div>
             <div className="flex justify-between">

@@ -109,6 +109,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const fetchedSlugsRef = useRef<Set<string>>(new Set());
   // Keep latest cart ref for async handlers (setQty/removeFromCart)
   const cartRef = useRef<CartLine[]>(cart);
+  // Prevent initial hydration getCart() from overwriting an explicit mutation/clearCart
+  const cartMutatedRef = useRef(false);
   useEffect(() => {
     cartRef.current = cart;
   }, [cart]);
@@ -296,7 +298,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const d = JSON.parse(raw);
-        if (Array.isArray(d.cart)) {
+        if (!token && Array.isArray(d.cart)) {
           setCart(d.cart);
         }
         setWishlist(Array.isArray(d.wishlist) ? d.wishlist : []);
@@ -320,7 +322,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
             customerApi
               .getCart()
               .then((res) => {
-                applyBackendCart(res);
+                if (!cartMutatedRef.current) {
+                  applyBackendCart(res);
+                }
               })
               .catch(() => {
                 /* fallback to local cart if offline */
@@ -355,10 +359,19 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // 2. Persist local cache
+  // 2. Persist local cache (cart lives in DB for logged-in users, localStorage for guests)
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart, wishlist, recent, user }));
+      const isAuthenticated = Boolean(user || tokenStorage.get());
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          cart: isAuthenticated ? [] : cart,
+          wishlist,
+          recent,
+          user,
+        }),
+      );
     } catch {
       /* ignore */
     }
@@ -366,6 +379,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(
     (slug: string, qty = 1, size?: string, productSnapshot?: Product) => {
+      cartMutatedRef.current = true;
       const cleanSlug = slug.trim();
       if (!cleanSlug) return;
 
@@ -414,6 +428,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const setQty = useCallback(
     (slug: string, qty: number, size?: string) => {
+      cartMutatedRef.current = true;
       const slugLower = slug.toLowerCase();
       const target = cartRef.current.find(
         (l) => l.slug.toLowerCase() === slugLower && (size ? l.size === size : true),
@@ -447,6 +462,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback(
     (slug: string, size?: string) => {
+      cartMutatedRef.current = true;
       const slugLower = slug.toLowerCase();
       const targets = cartRef.current.filter(
         (l) => l.slug.toLowerCase() === slugLower && (size ? l.size === size : true),
@@ -469,6 +485,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(() => {
+    cartMutatedRef.current = true;
     setCart([]);
     if (tokenStorage.get()) {
       customerApi.clearCart().catch(() => {});

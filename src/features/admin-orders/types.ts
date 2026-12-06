@@ -6,7 +6,8 @@ export type PipelineStage =
   | "Dispatched"
   | "In Transit"
   | "Delivered"
-  | "Cancelled";
+  | "Cancelled"
+  | "Expired";
 
 export type CourierOption =
   "Pathao Express" | "Steadfast" | "RedX" | "Paperfly" | "In-House" | "None";

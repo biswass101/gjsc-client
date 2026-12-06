@@ -6,4 +6,5 @@ export const STATUS_STYLES: Record<string, string> = {
   "Quality Checked": "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300",
   Pending: "bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300",
   Cancelled: "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
+  Expired: "bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300",
 };

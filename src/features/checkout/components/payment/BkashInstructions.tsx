@@ -54,7 +54,7 @@ export function BkashInstructions({ grandTotal }: BkashInstructionsProps) {
       <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-[11px] space-y-2">
         <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
           <FlaskConical className="h-4 w-4 text-amber-600" />
-          <span>bKash Sandbox Simulation Demo Credentials:</span>
+          <span>bKash Sandbox Test Credentials:</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px]">
           <div className="bg-background/90 p-2 rounded-lg border border-amber-500/20 shadow-2xs">

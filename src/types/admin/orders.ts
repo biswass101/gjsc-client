@@ -84,7 +84,8 @@ export interface AdminOrder {
     | "Dispatched"
     | "In Transit"
     | "Delivered"
-    | "Cancelled";
+    | "Cancelled"
+    | "Expired";
   courier: "Pathao Express" | "Steadfast" | "RedX" | "Paperfly" | "In-House" | "None";
   consignmentId?: string | undefined;
   trackingUrl?: string | undefined;

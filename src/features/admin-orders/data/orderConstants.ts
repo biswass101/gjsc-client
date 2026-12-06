@@ -9,6 +9,7 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
   "In Transit",
   "Delivered",
   "Cancelled",
+  "Expired",
 ] as const;
 
 export const STATUS_STYLES: Record<string, string> = {
@@ -24,6 +25,7 @@ export const STATUS_STYLES: Record<string, string> = {
   Pending:
     "bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border-orange-300",
   Cancelled: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300 border-red-300",
+  Expired: "bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300 border-slate-300",
 };
 
 export const COURIER_OPTIONS: readonly CourierOption[] = [

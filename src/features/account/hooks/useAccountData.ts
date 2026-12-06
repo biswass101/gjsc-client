@@ -12,13 +12,21 @@ import {
   authApi,
   customerApi,
   ordersApi,
+  paymentApi,
   tokenStorage,
   type CustomerDashboardResponse,
 } from "@/lib/api";
 import { useAccountAddresses } from "./useAccountAddresses";
 import { useAccountProfile } from "./useAccountProfile";
 
-export type OrderFilterValue = "all" | "Active" | "Delivered" | "Cancelled";
+export type OrderFilterValue =
+  | "all"
+  | "pending_payment"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "expired";
 
 const ACCOUNT_TAB_VALUES = [
   "overview",
@@ -61,17 +69,20 @@ function mapBackendOrder(raw: any): BuyerOrder {
 
   return {
     id: String(raw.orderNumber || raw.id || ""),
+    numericId: typeof raw.id === "number" ? raw.id : Number(raw.id) || undefined,
     date: formatOrderDate(raw.createdAt),
     status: (raw.fulfillmentStatus || "Pending") as FulfillmentStatus,
     isPreOrder: Boolean(raw.isPreOrder),
     preOrderStatus: raw.preOrderStatus ?? null,
     preOrderHandedOverAt: raw.preOrderHandedOverAt ?? null,
+    reservationExpiresAt: raw.reservationExpiresAt ? String(raw.reservationExpiresAt) : null,
     total: Number(raw.total || 0),
     subtotal: raw.subtotal !== undefined ? Number(raw.subtotal) : undefined,
     shippingFee: raw.shippingFee !== undefined ? Number(raw.shippingFee) : undefined,
     discountAmount: raw.discountAmount !== undefined ? Number(raw.discountAmount) : undefined,
     paymentMethod: String(raw.paymentMethod || "COD"),
     paymentStatus: raw.paymentStatus ? String(raw.paymentStatus) : undefined,
+    gatewayStatus: raw.payment?.status ? String(raw.payment.status) : undefined,
     courier: raw.courier && raw.courier !== "None" ? String(raw.courier) : "Pending Assignment",
     consignmentId: raw.consignmentId ? String(raw.consignmentId) : "Pending Assignment",
     customerName: raw.customerName ? String(raw.customerName) : undefined,
@@ -142,6 +153,8 @@ export function useAccountData() {
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [orderFilter, setOrderFilter] = useState<OrderFilterValue>("all");
   const [selectedOrderReceipt, setSelectedOrderReceipt] = useState<BuyerOrder | null>(null);
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
 
   // Wishlist DB Products State
   const [dbWishlistProducts, setDbWishlistProducts] = useState<Product[]>([]);
@@ -299,6 +312,49 @@ export function useAccountData() {
         onClick: () => navigate({ to: "/cart" }),
       },
     });
+  };
+
+  const handlePayPendingOrder = async (order: BuyerOrder) => {
+    const targetId = order.numericId;
+    if (!targetId) {
+      toast.error("Order reference missing for payment retry.");
+      return;
+    }
+    setPayingOrderId(order.id);
+    try {
+      toast.loading("Connecting to bKash Secure Gateway...", { id: "bkash-retry-account" });
+      const session = await paymentApi.initiateBkash(targetId);
+      if (session?.bkashURL) {
+        window.location.href = session.bkashURL;
+        return;
+      }
+      toast.dismiss("bkash-retry-account");
+      toast.error("Unable to start bKash session. Please try again.");
+    } catch (err: any) {
+      toast.dismiss("bkash-retry-account");
+      toast.error(err?.message || "Could not initiate payment for this order.");
+      await loadAccountData();
+    } finally {
+      setPayingOrderId(null);
+    }
+  };
+
+  const handleCancelOrder = async (order: BuyerOrder) => {
+    const targetId = order.numericId ?? order.id;
+    setCancellingOrderId(order.id);
+    try {
+      await ordersApi.cancelMyOrder(targetId);
+      toast.success(`Order #${order.id} has been cancelled.`);
+      setSelectedOrderReceipt((prev) =>
+        prev && prev.id === order.id ? { ...prev, status: "Cancelled" } : prev,
+      );
+      await loadAccountData();
+    } catch (err: any) {
+      toast.error(err?.message || "Unable to cancel this order.");
+      await loadAccountData();
+    } finally {
+      setCancellingOrderId(null);
+    }
   };
 
   const handleToggleConcern = (concern: string) => {
@@ -546,6 +602,10 @@ export function useAccountData() {
     setOrderFilter,
     selectedOrderReceipt,
     setSelectedOrderReceipt,
+    payingOrderId,
+    cancellingOrderId,
+    handlePayPendingOrder,
+    handleCancelOrder,
     skinType,
     setSkinType,
     concerns,

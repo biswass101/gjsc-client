@@ -77,6 +77,10 @@ export default function AccountPage() {
     setOrderFilter,
     selectedOrderReceipt,
     setSelectedOrderReceipt,
+    payingOrderId,
+    cancellingOrderId,
+    handlePayPendingOrder,
+    handleCancelOrder,
     skinType,
     setSkinType,
     concerns,
@@ -199,6 +203,10 @@ export default function AccountPage() {
                 onOrderFilterChange={setOrderFilter}
                 onViewReceipt={setSelectedOrderReceipt}
                 onBuyAgain={handleBuyAgain}
+                onPayOrder={handlePayPendingOrder}
+                onCancelOrder={handleCancelOrder}
+                payingOrderId={payingOrderId}
+                cancellingOrderId={cancellingOrderId}
               />
             </TabsContent>
 
@@ -287,6 +295,10 @@ export default function AccountPage() {
         order={selectedOrderReceipt}
         onClose={() => setSelectedOrderReceipt(null)}
         onDownloadInvoice={handleDownloadInvoice}
+        onPayOrder={handlePayPendingOrder}
+        onCancelOrder={handleCancelOrder}
+        isPaying={Boolean(selectedOrderReceipt && payingOrderId === selectedOrderReceipt.id)}
+        isCancelling={Boolean(selectedOrderReceipt && cancellingOrderId === selectedOrderReceipt.id)}
       />
 
       {/* Add / Edit Address Modal */}
