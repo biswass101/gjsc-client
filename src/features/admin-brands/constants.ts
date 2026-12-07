@@ -17,8 +17,8 @@ export const BRAND_CATEGORIES = [
 ];
 
 export const DEFAULT_LOGOS = [
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760860/glorious_japan_skin_care/brands/shiseido.jpg",
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760856/glorious_japan_skin_care/brands/hada-labo.jpg",
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760860/glorious_japan_skin_care/brands/sk-ii.jpg",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546396/glorious_japan_skin_care/products/prod_shiseido_collagen.jpg",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546308/glorious_japan_skin_care/products/prod_aroma_essence.webp",
 ];
 

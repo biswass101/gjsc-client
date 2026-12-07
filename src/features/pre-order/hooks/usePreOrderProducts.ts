@@ -1,33 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
-import { mergeStorefrontProducts } from "@/lib/catalog";
-import { useAdmin } from "@/context/admin-context";
-import { catalogApi } from "@/lib/api";
+import { adminProductToStorefront } from "@/lib/catalog";
+import { catalogApi } from "@/lib/api/catalog";
 import type { Product } from "@/types";
 
+export const PRE_ORDER_PER_PAGE = 12;
+
 export function usePreOrderProducts() {
-  const { products: adminProducts } = useAdmin();
-  const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  const [preOrderProducts, setPreOrderProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<string>("popular");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   useEffect(() => {
     let isMounted = true;
+    setIsLoading(true);
     catalogApi
-      .getProducts({ limit: 100 })
+      .getProducts({ productType: "pre-order-japan", limit: 100 })
       .then((res: any) => {
         if (!isMounted) return;
         if (res && Array.isArray(res.products)) {
-          const formatted: Product[] = res.products.map((p: any) => ({
-            ...p,
-            id: String(p.id),
-            type: p.productType || p.type || "in-stock",
-            brand: p.brandName || p.brand?.name || p.brand || "Authentic Japan",
-            category: p.categoryName || p.category?.name || p.category || "Skincare",
-          }));
-          setDbProducts(formatted);
+          setPreOrderProducts(res.products.map(adminProductToStorefront));
         }
       })
       .catch((err) => {
@@ -40,12 +35,6 @@ export function usePreOrderProducts() {
       isMounted = false;
     };
   }, []);
-
-  // Only list active catalog products marked as Japanese Pre-Order (pre-order-japan)
-  const preOrderProducts = useMemo(() => {
-    const merged = mergeStorefrontProducts(adminProducts, dbProducts);
-    return merged.filter((p) => p.type === "pre-order-japan");
-  }, [adminProducts, dbProducts]);
 
   // Unique brands
   const brands = useMemo(() => {
@@ -86,19 +75,39 @@ export function usePreOrderProducts() {
     }
   }, [filteredProducts, sortBy]);
 
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / PRE_ORDER_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * PRE_ORDER_PER_PAGE;
+    return sortedProducts.slice(start, start + PRE_ORDER_PER_PAGE);
+  }, [sortedProducts, safePage]);
+
   return {
     selectedBrand,
-    setSelectedBrand,
+    setSelectedBrand: (b: string) => {
+      setSelectedBrand(b);
+      setCurrentPage(1);
+    },
     selectedCategory,
-    setSelectedCategory,
+    setSelectedCategory: (c: string) => {
+      setSelectedCategory(c);
+      setCurrentPage(1);
+    },
     view,
     setView,
     sortBy,
-    setSortBy,
+    setSortBy: (s: string) => {
+      setSortBy(s);
+      setCurrentPage(1);
+    },
     brands,
     categories,
     sortedProducts,
-    isLoading: isLoading && adminProducts.length === 0 && dbProducts.length === 0,
+    paginatedProducts,
+    currentPage: safePage,
+    totalPages,
+    setCurrentPage,
+    isLoading,
   };
 }
 

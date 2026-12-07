@@ -11,9 +11,9 @@ export const THEME_COLORS: ThemeColorOption[] = [
 ];
 
 export const DEFAULT_BANNERS = [
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
-  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
+  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
 ];
 

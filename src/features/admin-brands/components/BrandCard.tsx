@@ -26,7 +26,7 @@ export function BrandCard({ brand, onEdit, onDelete, onToggleFeatured }: BrandCa
               loading="lazy"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src =
-                  "https://res.cloudinary.com/soakj9w7/image/upload/v1794760860/glorious_japan_skin_care/brands/shiseido.jpg";
+                  "https://res.cloudinary.com/soakj9w7/image/upload/v1796546396/glorious_japan_skin_care/products/prod_shiseido_collagen.jpg";
               }}
             />
           </div>

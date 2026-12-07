@@ -9,21 +9,11 @@ import {
   ShopFilterDrawer,
   ShopActiveFilters,
 } from "@/features/shop";
-import { useShopFacets } from "@/features/shop/hooks/useShopFacets";
 import { useShopCatalog, PER_PAGE } from "@/features/shop/hooks/useShopCatalog";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { ShopHeader } from "@/features/shop/components/ShopHeader";
 
 export function ShopClient() {
-  const {
-    priceBounds,
-    availableCategories,
-    availableBrands,
-    availableConcerns,
-    availableSkinTypes,
-    availableBadges,
-  } = useShopFacets();
-
   const {
     filters,
     handleFilterChange,
@@ -42,7 +32,17 @@ export function ShopClient() {
     headerTitle,
     isLoading,
     totalLiveProducts,
-  } = useShopCatalog(priceBounds);
+    facets,
+  } = useShopCatalog();
+
+  const {
+    priceBounds,
+    availableCategories,
+    availableBrands,
+    availableConcerns,
+    availableSkinTypes,
+    availableBadges,
+  } = facets;
 
   const filterProps = {
     filters,

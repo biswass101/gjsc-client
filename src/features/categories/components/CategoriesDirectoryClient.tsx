@@ -1,98 +1,131 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/lib/navigation";
 import { Layout, GoToTop } from "@/components/layout";
-import { useAdmin } from "@/context/admin-context";
-import { CATEGORIES, PRODUCTS } from "@/lib/catalog";
-import { Search, ArrowRight } from "lucide-react";
+import { catalogApi } from "@/lib/api/catalog";
+import { Search, ArrowRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CATEGORY_DIRECTORY } from "../data/categoryDirectoryData";
+import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { CategoryDirectoryHero } from "./CategoryDirectoryHero";
 import { LayeringRitualRibbon } from "./LayeringRitualRibbon";
 import { CategoryDirectoryCard, type UnifiedCategoryCardItem } from "./CategoryDirectoryCard";
 import { CategoryAssuranceBanner } from "./CategoryAssuranceBanner";
 
+const CATEGORIES_PER_PAGE = 12;
+
 export function CategoriesDirectoryClient() {
-  const { categories: adminCategories } = useAdmin();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [allCategories, setAllCategories] = useState<any[]>([]);
+  const [pagedCategories, setPagedCategories] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const displayCategories: UnifiedCategoryCardItem[] = useMemo(() => {
-    if (adminCategories && adminCategories.length > 0) {
-      return adminCategories.map((c) => ({
-        id: c.id,
-        name: c.title,
-        title: c.title,
-        slug: c.slug,
-        kanji: c.japaneseTitle || "",
-        japaneseTitle: c.japaneseTitle || "",
-        department: c.parentCategory || "Skincare",
-        parentCategory: c.parentCategory || "Skincare",
-        tagline: c.tagline || c.description || "",
-        description: c.description || "",
-        icon: c.icon || "Sparkles",
-        image: c.image || "",
-        bannerImage: c.bannerImage || "",
-        popularTags: c.popularTags || [],
-        ritualStep: c.ritualStep || null,
-        featured: c.featured,
-        itemCount: c.itemCount,
-      }));
-    }
-    return [];
-  }, [adminCategories]);
+  useEffect(() => {
+    let mounted = true;
+    catalogApi
+      .getCategories()
+      .then((res) => {
+        if (!mounted) return;
+        const list = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
+        setAllCategories(list);
+      })
+      .catch(() => {
+        if (mounted) setAllCategories([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {};
-    CATEGORIES.forEach((cat) => {
-      map[cat] = PRODUCTS.filter((p) => p.category.toLowerCase() === cat.toLowerCase()).length;
-    });
-    displayCategories.forEach((c) => {
-      const name = c.name || c.title || "";
-      if (!map[name]) {
-        map[name] = (c as any).itemCount || 4;
-      }
+  useEffect(() => {
+    let mounted = true;
+    setIsLoading(true);
+    catalogApi
+      .getCategories({
+        page: currentPage,
+        limit: CATEGORIES_PER_PAGE,
+        search: searchQuery.trim() || undefined,
+        parent: selectedDepartment !== "All" ? selectedDepartment : undefined,
+      })
+      .then((res) => {
+        if (!mounted) return;
+        if (res && Array.isArray(res.items)) {
+          setPagedCategories(res.items);
+          setTotalCount(res.pagination?.total ?? res.items.length);
+          setTotalPages(Math.max(1, res.pagination?.totalPages ?? 1));
+        } else if (Array.isArray(res)) {
+          setPagedCategories(res);
+          setTotalCount(res.length);
+          setTotalPages(1);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setPagedCategories([]);
+          setTotalCount(0);
+          setTotalPages(1);
+        }
+      })
+      .finally(() => {
+        if (mounted) setIsLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [currentPage, searchQuery, selectedDepartment]);
+
+  const mapCategoryCard = (c: any): UnifiedCategoryCardItem => ({
+    name: c.title,
+    title: c.title,
+    slug: c.slug,
+    kanji: c.japaneseTitle || "",
+    japaneseTitle: c.japaneseTitle || "",
+    department: c.parentCategory || "Skincare",
+    parentCategory: c.parentCategory || "Skincare",
+    tagline: c.tagline || c.description || "",
+    description: c.description || "",
+    icon: c.icon || "Sparkles",
+    image: c.image || c.bannerImage || "",
+    popularTags: Array.isArray(c.popularTags) ? c.popularTags : [],
+    ritualStep: c.ritualStep || null,
+  });
+
+  const displayCategories = useMemo(
+    () => pagedCategories.map(mapCategoryCard),
+    [pagedCategories]
+  );
+
+  const departmentCounts = useMemo(() => {
+    const map: Record<string, number> = { All: allCategories.length };
+    allCategories.forEach((c) => {
+      const dept = c.parentCategory || "Skincare";
+      map[dept] = (map[dept] ?? 0) + 1;
     });
     return map;
-  }, [displayCategories]);
-
-  const filteredCategories = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return displayCategories.filter((item) => {
-      const dept = item.department || (item as any).parentCategory || "";
-      if (selectedDepartment !== "All" && dept !== selectedDepartment) {
-        return false;
-      }
-
-      if (query) {
-        const name = (item.name || item.title || "").toLowerCase();
-        const kanji = (item.kanji || item.japaneseTitle || "").toLowerCase();
-        const tagline = (item.tagline || item.description || "").toLowerCase();
-        const matchesTags = (item.popularTags || []).some((t) => t.toLowerCase().includes(query));
-        const matchesDept = dept.toLowerCase().includes(query);
-        if (!name.includes(query) && !kanji.includes(query) && !tagline.includes(query) && !matchesTags && !matchesDept) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [searchQuery, selectedDepartment, displayCategories]);
+  }, [allCategories]);
 
   const departments = useMemo(() => {
-    const set = new Set<string>();
-    displayCategories.forEach((c) => {
-      const dept = c.department || (c as any).parentCategory;
-      if (dept) set.add(dept);
-    });
-    return ["All", ...Array.from(set)];
-  }, [displayCategories]);
+    return Object.keys(departmentCounts);
+  }, [departmentCounts]);
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    setCurrentPage(1);
+  };
+
+  const handleDepartmentChange = (dept: string) => {
+    setSelectedDepartment(dept);
+    setCurrentPage(1);
+  };
 
   return (
     <Layout>
-      <CategoryDirectoryHero searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <CategoryDirectoryHero searchQuery={searchQuery} onSearchChange={handleSearchChange} />
 
       <LayeringRitualRibbon />
 
@@ -106,16 +139,13 @@ export function CategoriesDirectoryClient() {
 
             {departments.map((dept) => {
               const active = selectedDepartment === dept;
-              const deptCount =
-                dept === "All"
-                  ? CATEGORY_DIRECTORY.length
-                  : CATEGORY_DIRECTORY.filter((c) => c.department === dept).length;
+              const deptCount = departmentCounts[dept] ?? 0;
 
               return (
                 <button
                   key={dept}
                   type="button"
-                  onClick={() => setSelectedDepartment(dept)}
+                  onClick={() => handleDepartmentChange(dept)}
                   className={cn(
                     "px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer",
                     active
@@ -144,8 +174,8 @@ export function CategoriesDirectoryClient() {
         <div className="mb-6 sm:mb-8 flex items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-muted-foreground">
             Showing{" "}
-            <span className="font-semibold text-foreground">{filteredCategories.length}</span>{" "}
-            Japanese categories
+            <span className="font-semibold text-foreground">{displayCategories.length}</span>{" "}
+            of <span className="font-semibold text-foreground">{totalCount}</span> Japanese categories
           </p>
 
           <Link
@@ -157,7 +187,11 @@ export function CategoriesDirectoryClient() {
           </Link>
         </div>
 
-        {filteredCategories.length === 0 ? (
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          </div>
+        ) : displayCategories.length === 0 ? (
           <div className="text-center py-20 bg-card rounded-xl border border-border p-8">
             <Search className="mx-auto h-12 w-12 text-muted-foreground/60" />
             <h3 className="mt-4 font-display text-xl font-semibold">No Categories Found</h3>
@@ -170,6 +204,7 @@ export function CategoriesDirectoryClient() {
               onClick={() => {
                 setSearchQuery("");
                 setSelectedDepartment("All");
+                setCurrentPage(1);
               }}
               className="mt-4 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-xs"
             >
@@ -177,18 +212,30 @@ export function CategoriesDirectoryClient() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {filteredCategories.map((item) => {
-              const catKey = item.name || item.title || "Category";
-              return (
-                <CategoryDirectoryCard
-                  key={item.slug || catKey}
-                  item={item}
-                  count={counts[catKey] ?? 4}
-                />
-              );
-            })}
-          </div>
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              {displayCategories.map((item, idx) => {
+                const raw = pagedCategories[idx];
+                const catKey = item.name || item.title || "Category";
+                return (
+                  <CategoryDirectoryCard
+                    key={item.slug || catKey}
+                    item={item}
+                    count={Number(raw?.itemCount ?? 0)}
+                  />
+                );
+              })}
+            </div>
+
+            <ShopPagination
+              safePage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 320, behavior: "smooth" });
+              }}
+            />
+          </>
         )}
 
         <CategoryAssuranceBanner />

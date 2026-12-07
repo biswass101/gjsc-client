@@ -1,87 +1,51 @@
 "use client";
 
+import { useMemo } from "react";
 import { useShop } from "@/context";
 import { formatBDT } from "@/lib/catalog";
 import { Link } from "@/lib/navigation";
 import { toast } from "sonner";
-import { ArrowRight, Gift, Heart, Plus, Sparkles, Star } from "lucide-react";
-import {
-  i10 as p1Img,
-  i7 as p2Img,
-  i8 as p3Img,
-  i12 as p4Img,
-} from "@/lib/cloudinaryAssets";
+import { ArrowRight, Gift, Heart, Plus, Star } from "lucide-react";
+import type { Product } from "@/types";
 import { cn } from "@/lib/utils";
 
-interface BogoItem {
-  id: string;
-  slug: string;
-  name: string;
-  brand: string;
-  price: number;
-  rating: number;
-  reviews: number;
-  image: string;
-  freeGift: string;
-  giftValue: number;
-}
-
-const BOGO_ITEMS: BogoItem[] = [
-  {
-    id: "bogo-1",
-    slug: "gold-infusion-face-mask",
-    name: "Gold Infusion Face Mask",
-    brand: "Glorious Japan",
-    price: 1290,
-    rating: 4.7,
-    reviews: 64,
-    image: p1Img.src,
-    freeGift: "Free Sakura Petal Lip Balm",
-    giftValue: 950,
-  },
-  {
-    id: "bogo-2",
-    slug: "camellia-hydra-face-wash",
-    name: "Camellia Hydra Face Wash",
-    brand: "Sakura Lab",
-    price: 1750,
-    rating: 4.8,
-    reviews: 89,
-    image: p2Img.src,
-    freeGift: "Free Micro-Foam Cleansing Net",
-    giftValue: 650,
-  },
-  {
-    id: "bogo-3",
-    slug: "pearl-bright-eye-cream",
-    name: "Pearl Bright Eye Cream",
-    brand: "Kyoto Botanicals",
-    price: 3290,
-    rating: 4.9,
-    reviews: 132,
-    image: p3Img.src,
-    freeGift: "Free Japanese Silk Sleep Mask",
-    giftValue: 1100,
-  },
-  {
-    id: "bogo-4",
-    slug: "hinoki-body-milk",
-    name: "Hinoki Body Milk (250ml)",
-    brand: "Yuzu No Mori",
-    price: 2650,
-    rating: 4.6,
-    reviews: 51,
-    image: p4Img.src,
-    freeGift: "Free Travel Size Rice Cleanser",
-    giftValue: 850,
-  },
+const COMPLIMENTARY_GIFTS = [
+  "Free Sakura Petal Lip Balm",
+  "Free Micro-Foam Cleansing Net",
+  "Free Japanese Silk Sleep Mask",
+  "Free Travel Size Rice Cleanser",
 ];
 
-export function BogoSection() {
+interface BogoSectionProps {
+  products?: Product[];
+}
+
+export function BogoSection({ products = [] }: BogoSectionProps) {
   const { addToCart, toggleWishlist, wishlist } = useShop();
 
-  const handleClaim = (item: BogoItem) => {
-    addToCart(item.slug);
+  const bogoItems = useMemo(() => {
+    return products.slice(0, 4).map((p, idx) => {
+      const giftValue = p.compareAt && p.compareAt > p.price ? p.compareAt - p.price : Math.round(p.price * 0.25);
+      return {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        brand: p.brand,
+        price: p.price,
+        rating: p.rating || 4.8,
+        reviews: p.reviews || 0,
+        image: p.image,
+        freeGift: COMPLIMENTARY_GIFTS[idx % COMPLIMENTARY_GIFTS.length]!,
+        giftValue,
+        product: p,
+      };
+    });
+  }, [products]);
+
+  if (bogoItems.length === 0) return null;
+
+  const handleClaim = (item: (typeof bogoItems)[number]) => {
+    addToCart(item.slug, 1, item.product.sizes?.[0] || "Standard", item.product);
     toast.success(`Claimed BOGO Offer for ${item.name}!`, {
       description: `${item.freeGift} (Valued at ${formatBDT(item.giftValue)}) will be included in your package.`,
     });
@@ -120,7 +84,7 @@ export function BogoSection() {
 
         {/* 4 Cards Grid / Mobile Horizontal Swipe Track */}
         <div className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {BOGO_ITEMS.map((item) => {
+          {bogoItems.map((item) => {
             const saved = wishlist.includes(item.slug);
 
             return (

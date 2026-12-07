@@ -1,19 +1,7 @@
 import { useMemo } from "react";
-import { PRODUCTS, adminProductToStorefront } from "@/lib/catalog";
-import { useAdmin } from "@/context/admin-context";
 import type { Product } from "@/types";
 
-export function useShopFacets(customProducts?: Product[]) {
-  const { products: adminProducts } = useAdmin();
-
-  const targetProducts = useMemo(() => {
-    if (customProducts && customProducts.length > 0) return customProducts;
-    if (adminProducts && adminProducts.length > 0) {
-      return adminProducts.map(adminProductToStorefront);
-    }
-    return PRODUCTS;
-  }, [customProducts, adminProducts]);
-
+export function useShopFacets(targetProducts: Product[] = []) {
   const priceBounds = useMemo(() => {
     if (targetProducts.length === 0) return { min: 0, max: 15000 };
     const prices = targetProducts.map((p) => p.price);

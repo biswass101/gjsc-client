@@ -1,36 +1,27 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { mergeStorefrontProducts } from "@/lib/catalog";
-import { useAdmin } from "@/context/admin-context";
-import { catalogApi } from "@/lib/api";
+import { adminProductToStorefront } from "@/lib/catalog";
+import { catalogApi } from "@/lib/api/catalog";
 import type { ShopFilterState, ShopSortOption } from "../types";
 import type { Product } from "@/types";
+import { useShopFacets } from "./useShopFacets";
 
 export const PER_PAGE = 12;
 
-export function useShopCatalog(priceBounds: { min: number; max: number }) {
+export function useShopCatalog() {
   const searchParams = useSearchParams();
-  const { products: adminProducts } = useAdmin();
-
-  const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Fetch pure database catalog products on mount
   useEffect(() => {
     let isMounted = true;
+    setIsLoading(true);
     catalogApi
-      .getProducts({ limit: 50 })
+      .getProducts({ limit: 100 })
       .then((res: any) => {
         if (!isMounted) return;
         if (res && Array.isArray(res.products)) {
-          const formatted = res.products.map((p: any) => ({
-            ...p,
-            id: String(p.id),
-            type: p.productType || p.type || "in-stock",
-            brand: p.brandName || p.brand?.name || p.brand || "Authentic Japan",
-            category: p.categoryName || p.category?.name || p.category || "Skincare",
-          }));
-          setDbProducts(formatted);
+          setLiveProducts(res.products.map(adminProductToStorefront));
         }
       })
       .catch((err) => {
@@ -45,10 +36,8 @@ export function useShopCatalog(priceBounds: { min: number; max: number }) {
     };
   }, []);
 
-  // Dynamically synchronize database products with Admin panel CRUD
-  const liveProducts = useMemo<Product[]>(() => {
-    return mergeStorefrontProducts(adminProducts, dbProducts);
-  }, [adminProducts, dbProducts]);
+  const facets = useShopFacets(liveProducts);
+  const { priceBounds } = facets;
 
   const [filters, setFilters] = useState<ShopFilterState>(() => {
     const paramCategory = searchParams?.get("category");
@@ -66,13 +55,21 @@ export function useShopCatalog(priceBounds: { min: number; max: number }) {
       selectedConcerns: paramConcern ? [paramConcern] : [],
       selectedSkinTypes: paramSkinType ? [paramSkinType] : [],
       selectedBadges: paramBadge ? [paramBadge] : [],
-      minPrice: priceBounds.min,
-      maxPrice: priceBounds.max,
+      minPrice: 0,
+      maxPrice: 15000,
       minRating: 0,
       inStockOnly: false,
       onSaleOnly: paramOnSale,
     };
   });
+
+  useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      minPrice: priceBounds.min,
+      maxPrice: priceBounds.max,
+    }));
+  }, [priceBounds.min, priceBounds.max]);
 
   useEffect(() => {
     const paramCategory = searchParams?.get("category");
@@ -290,5 +287,6 @@ export function useShopCatalog(priceBounds: { min: number; max: number }) {
     headerTitle,
     isLoading,
     totalLiveProducts: liveProducts.length,
+    facets,
   };
 }

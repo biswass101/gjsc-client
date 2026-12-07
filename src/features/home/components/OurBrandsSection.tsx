@@ -1,96 +1,29 @@
 "use client";
 
 import { Link } from "@/lib/navigation";
-import { ArrowRight, Compass, Sparkles } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import { slugify } from "@/lib/catalog";
-import {
-  bGlorious,
-  bSakura,
-  bKyoto,
-  bYuzu,
-  bHikari,
-  bShiseido,
-  bSkii,
-  bHada,
-} from "@/lib/cloudinaryAssets";
 
-interface BrandItem {
+export interface HomeBrandItem {
+  id?: number | string;
   name: string;
-  kanji: string;
-  origin: string;
-  tagline: string;
-  category: string;
-  image: string;
+  slug?: string;
+  kanji?: string | null;
+  origin?: string | null;
+  tagline?: string | null;
+  description?: string | null;
+  category?: string | null;
+  logo?: string | null;
+  bannerImage?: string | null;
 }
 
-const BRANDS_LIST: BrandItem[] = [
-  {
-    name: "Glorious Japan",
-    kanji: "栄光日本",
-    origin: "Tokyo",
-    tagline: "Slow-fermented rice and sakura botanicals crafted for daily calm.",
-    category: "Signature House",
-    image: bGlorious.src,
-  },
-  {
-    name: "Sakura Lab",
-    kanji: "桜ラボ",
-    origin: "Yokohama",
-    tagline: "Bio-engineered cherry blossom actives and gentle peptide brightening.",
-    category: "Clinical Botanicals",
-    image: bSakura.src,
-  },
-  {
-    name: "Kyoto Botanicals",
-    kanji: "京都本舗",
-    origin: "Kyoto",
-    tagline: "Time-honoured Uji matcha, sake koji ferment, and camellia seed oils.",
-    category: "Heritage Care",
-    image: bKyoto.src,
-  },
-  {
-    name: "Yuzu No Mori",
-    kanji: "柚子の森",
-    origin: "Kochi",
-    tagline: "Cold-pressed citrus vitamin C and antioxidant mountain honey.",
-    category: "Radiance Essentials",
-    image: bYuzu.src,
-  },
-  {
-    name: "Hikari Beauty",
-    kanji: "光美研",
-    origin: "Osaka",
-    tagline: "Featherlight sun shields and modern multi-barrier repair toners.",
-    category: "Sun & Barrier",
-    image: bHikari.src,
-  },
-  {
-    name: "Shiseido",
-    kanji: "資生堂",
-    origin: "Ginza, Tokyo",
-    tagline: "150 years of world-leading dermatological science and prestige formulas.",
-    category: "Prestige Science",
-    image: bShiseido.src,
-  },
-  {
-    name: "SK-II",
-    kanji: "エスケーツー",
-    origin: "Shiga",
-    tagline: "Cult-favourite Pitera fermentation for crystal clear, resilient skin.",
-    category: "Bio-Ferment",
-    image: bSkii.src,
-  },
-  {
-    name: "Hada Labo",
-    kanji: "肌ラボ",
-    origin: "Osaka",
-    tagline: "Gold-standard multi-molecular hyaluronic acid hydration for all skin.",
-    category: "Hydration Pioneer",
-    image: bHada.src,
-  },
-];
+interface OurBrandsSectionProps {
+  brands?: HomeBrandItem[];
+}
 
-export function OurBrandsSection() {
+export function OurBrandsSection({ brands = [] }: OurBrandsSectionProps) {
+  if (brands.length === 0) return null;
+
   return (
     <section className="bg-background py-8 sm:py-12 lg:py-16">
       <div className="container-lux">
@@ -120,67 +53,75 @@ export function OurBrandsSection() {
           </Link>
         </div>
 
-        {/* 8 Brands Grid with Photos */}
+        {/* Brands Grid with Photos */}
         <div className="grid gap-3.5 sm:gap-4 grid-cols-2 md:grid-cols-4">
-          {BRANDS_LIST.map((brand) => (
-            <Link
-              key={brand.name}
-              to={`/brands/${slugify(brand.name)}`}
-              className="group flex flex-col justify-between overflow-hidden rounded-md sm:rounded-lg border border-border bg-card shadow-xs transition-all duration-500 hover:-translate-y-1.5 hover:border-primary/60 hover:shadow-[var(--shadow-lift)]"
-            >
-              <div>
-                {/* Brand Visual Header Image */}
-                <div className="relative aspect-16/10 w-full overflow-hidden bg-cream">
-                  <img
-                    src={brand.image}
-                    alt={brand.name}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+          {brands.slice(0, 8).map((brand) => {
+            const img = brand.logo || brand.bannerImage || "";
+            const targetSlug = brand.slug || slugify(brand.name);
+            return (
+              <Link
+                key={targetSlug}
+                to={`/brands/${targetSlug}`}
+                className="group flex flex-col justify-between overflow-hidden rounded-md sm:rounded-lg border border-border bg-card shadow-xs transition-all duration-500 hover:-translate-y-1.5 hover:border-primary/60 hover:shadow-[var(--shadow-lift)]"
+              >
+                <div>
+                  {/* Brand Visual Header Image */}
+                  <div className="relative aspect-16/10 w-full overflow-hidden bg-cream">
+                    {img && (
+                      <img
+                        src={img}
+                        alt={brand.name}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
-                  {/* Badges on Image */}
-                  <div className="absolute top-2.5 left-2.5 z-10">
-                    <span className="rounded-full bg-background/90 px-2 py-0.5 text-[9px] font-medium text-foreground backdrop-blur-xs border border-border/40">
-                      {brand.origin}
-                    </span>
+                    {/* Badges on Image */}
+                    <div className="absolute top-2.5 left-2.5 z-10">
+                      <span className="rounded-full bg-background/90 px-2 py-0.5 text-[9px] font-medium text-foreground backdrop-blur-xs border border-border/40">
+                        {brand.origin || "Tokyo, Japan"}
+                      </span>
+                    </div>
+
+                    {brand.kanji && (
+                      <div className="absolute top-2.5 right-2.5 z-10">
+                        <span className="rounded-full bg-black/60 px-2 py-0.5 font-mono text-[9px] font-semibold text-white/90 backdrop-blur-xs">
+                          {brand.kanji}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Brand Category Tag */}
+                    <div className="absolute bottom-2 left-2.5 z-10">
+                      <span className="rounded-md bg-primary/90 px-2 py-0.5 text-[8px] sm:text-[9px] uppercase tracking-wider font-semibold text-primary-foreground backdrop-blur-xs">
+                        {brand.category || "J-Beauty"}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="absolute top-2.5 right-2.5 z-10">
-                    <span className="rounded-full bg-black/60 px-2 py-0.5 font-mono text-[9px] font-semibold text-white/90 backdrop-blur-xs">
-                      {brand.kanji}
-                    </span>
-                  </div>
+                  {/* Brand Details */}
+                  <div className="p-3 sm:p-3">
+                    <h3 className="font-display text-base sm:text-base font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                      {brand.name}
+                    </h3>
 
-                  {/* Brand Category Tag */}
-                  <div className="absolute bottom-2 left-2.5 z-10">
-                    <span className="rounded-md bg-primary/90 px-2 py-0.5 text-[8px] sm:text-[9px] uppercase tracking-wider font-semibold text-primary-foreground backdrop-blur-xs">
-                      {brand.category}
-                    </span>
+                    <p className="mt-1 text-[11px] sm:text-[11.5px] text-muted-foreground leading-relaxed line-clamp-2">
+                      {brand.tagline || brand.description}
+                    </p>
                   </div>
                 </div>
 
-                {/* Brand Details */}
-                <div className="p-3 sm:p-3">
-                  <h3 className="font-display text-base sm:text-base font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
-                    {brand.name}
-                  </h3>
-
-                  <p className="mt-1 text-[11px] sm:text-[11.5px] text-muted-foreground leading-relaxed line-clamp-2">
-                    {brand.tagline}
-                  </p>
+                {/* Action Link Footer */}
+                <div className="p-3 sm:p-3 pt-0">
+                  <div className="pt-2 border-t border-border/50 flex items-center justify-between text-[11px] font-semibold text-primary">
+                    <span>Explore Collection</span>
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                  </div>
                 </div>
-              </div>
-
-              {/* Action Link Footer */}
-              <div className="p-3 sm:p-3 pt-0">
-                <div className="pt-2 border-t border-border/50 flex items-center justify-between text-[11px] font-semibold text-primary">
-                  <span>Explore Collection</span>
-                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

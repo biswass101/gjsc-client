@@ -182,30 +182,58 @@ export const bySlug = (slug: string, source: Product[] = PRODUCTS): Product | un
   );
 };
 
+function parseStringArrayField(val: unknown, fallback: string[] = []): string[] {
+  if (Array.isArray(val)) return val.filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+  if (typeof val === "string") {
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+      }
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
 export function adminProductToStorefront(ap: any): Product {
+  const resolvedBrand =
+    (typeof ap.brand === "object" && ap.brand?.name) ||
+    ap.brandName ||
+    (typeof ap.brand === "string" ? ap.brand : "") ||
+    "Authentic Japan";
+  const resolvedCategory =
+    (typeof ap.category === "object" && (ap.category?.title || ap.category?.name)) ||
+    ap.categoryName ||
+    (typeof ap.category === "string" ? ap.category : "") ||
+    "Skincare";
+  const parsedImages = parseStringArrayField(ap.images);
+  const primaryImage = ap.image || parsedImages[0] || "";
+
   return {
     id: String(ap.id),
     slug: ap.slug,
     name: ap.name,
     japaneseName: ap.japaneseName || undefined,
-    brand: ap.brand || ap.brandName || "Authentic Japan",
-    category: ap.category || ap.categoryName || "Skincare",
+    brand: resolvedBrand,
+    category: resolvedCategory,
     price: Number(ap.price || 0),
     compareAt: ap.compareAt ? Number(ap.compareAt) : undefined,
     rating: Number(ap.rating || 5),
     reviews: Number(ap.reviewsCount ?? ap.reviews ?? 0),
-    image: ap.image || (ap.images && ap.images[0]) || "",
-    images: Array.isArray(ap.images) && ap.images.length > 0 ? ap.images : [ap.image || ""],
+    image: primaryImage,
+    images: parsedImages.length > 0 ? parsedImages : primaryImage ? [primaryImage] : [],
     short: ap.short || "",
     description: ap.description || "",
-    ingredients: Array.isArray(ap.ingredients) ? ap.ingredients : [],
-    benefits: Array.isArray(ap.benefits) ? ap.benefits : [],
+    ingredients: parseStringArrayField(ap.ingredients),
+    benefits: parseStringArrayField(ap.benefits),
     howTo: ap.howTo || "",
-    skinTypes: Array.isArray(ap.skinTypes) ? ap.skinTypes : [],
-    concerns: Array.isArray(ap.concerns) ? ap.concerns : [],
+    skinTypes: parseStringArrayField(ap.skinTypes),
+    concerns: parseStringArrayField(ap.concerns),
     stock: Number(ap.stock || 0),
     badge: ap.badge || undefined,
-    sizes: Array.isArray(ap.sizes) ? ap.sizes : ["Standard"],
+    sizes: parseStringArrayField(ap.sizes, ["Standard"]),
     type: ap.productType || ap.type || "in-stock",
     origin: ap.origin || "Tokyo, Japan",
     texture: ap.texture || undefined,

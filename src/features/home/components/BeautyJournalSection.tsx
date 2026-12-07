@@ -1,61 +1,28 @@
 "use client";
 
 import { Link } from "@/lib/navigation";
-import { ArrowRight, BookOpen, Calendar, Clock, Sparkles } from "lucide-react";
-import {
-  cozyRoutine as a1Img,
-  heroSpa as a2Img,
-  sakuraSpa as a3Img,
-} from "@/lib/cloudinaryAssets";
+import { ArrowRight, BookOpen, Calendar, Clock } from "lucide-react";
 
-interface JournalArticle {
+export interface HomeJournalArticle {
+  id?: number | string;
   slug: string;
   title: string;
   category: string;
   excerpt: string;
-  date: string;
-  read: string;
-  author: string;
-  image: string;
+  publishedAt?: string | null;
+  createdAt?: string | null;
+  readTime?: string | null;
+  authorName?: string | null;
+  author?: string | null;
+  coverImage?: string | null;
 }
 
-const ARTICLES: JournalArticle[] = [
-  {
-    slug: "japanese-layering-ritual",
-    title: "The Japanese Layering Ritual, Explained",
-    category: "Ritual Guide",
-    excerpt:
-      "Why the precise molecular order of application matters far more than the number of steps in your routine. How to layer water-weight essences with bio-ferment lipids.",
-    date: "July 18, 2026",
-    read: "6 min read",
-    author: "Dr. Sayuri Tanaka, Tokyo Chemist",
-    image: a1Img.src,
-  },
-  {
-    slug: "double-cleansing",
-    title: "Double Cleansing Without Stripping Your Skin Barrier",
-    category: "Barrier Health",
-    excerpt:
-      "A gentle two-step method using low-pH rice oils and cloud-like micro-foam. How to melt away sunscreen and pollution in humid weather without triggering rebound sebum.",
-    date: "June 30, 2026",
-    read: "4 min read",
-    author: "Editorial Team, Glorious Japan",
-    image: a2Img.src,
-  },
-  {
-    slug: "sakura-science",
-    title: "Sakura Extract: The Ancient Science Behind the Petal",
-    category: "Botanical Actives",
-    excerpt:
-      "How cherry blossom polyphenols help inhibit oxidative stress, calm summer flushing, and impart that signature translucent glow prized across Kyoto.",
-    date: "June 02, 2026",
-    read: "5 min read",
-    author: "Kenji Sato, Botanical Researcher",
-    image: a3Img.src,
-  },
-];
+interface BeautyJournalSectionProps {
+  articles?: HomeJournalArticle[];
+}
 
-export function BeautyJournalSection() {
+export function BeautyJournalSection({ articles = [] }: BeautyJournalSectionProps) {
+  if (articles.length === 0) return null;
   return (
     <section className="bg-background py-8 sm:py-12 lg:py-16">
       <div className="container-lux">
@@ -87,7 +54,7 @@ export function BeautyJournalSection() {
 
         {/* Responsive Grid: swipe carousel with snap on mobile, 3-col grid on md */}
         <div className="flex gap-4 md:grid md:grid-cols-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
-          {ARTICLES.map((art) => (
+          {articles.slice(0, 3).map((art) => (
             <Link
               key={art.slug}
               to="/blog"
@@ -96,12 +63,14 @@ export function BeautyJournalSection() {
               <div>
                 {/* Article Image Cover */}
                 <div className="relative aspect-16/10 w-full overflow-hidden bg-cream">
-                  <img
-                    src={art.image}
-                    alt={art.title}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
-                    loading="lazy"
-                  />
+                  {art.coverImage && (
+                    <img
+                      src={art.coverImage}
+                      alt={art.title}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                      loading="lazy"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
                   {/* Category Pill */}
@@ -117,12 +86,19 @@ export function BeautyJournalSection() {
                   <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      {art.date}
+                      {art.publishedAt ||
+                        (art.createdAt
+                          ? new Date(art.createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })
+                          : "Tokyo Edition")}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {art.read}
+                      {art.readTime || "4 min read"}
                     </span>
                   </div>
 
@@ -140,7 +116,7 @@ export function BeautyJournalSection() {
               <div className="p-3 sm:p-3 pt-0">
                 <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs">
                   <span className="text-[10px] text-muted-foreground font-medium truncate max-w-[150px]">
-                    {art.author}
+                    {art.authorName || art.author || "Glorious Japan Editorial"}
                   </span>
                   <div className="flex items-center gap-1 font-semibold text-primary text-[10px] sm:text-xs">
                     <span>Read Guide</span>

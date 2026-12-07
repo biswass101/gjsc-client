@@ -1,70 +1,70 @@
 export const AVATAR_PRESETS = [
   {
     name: "Tasnim",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
   {
     name: "Meghla",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
   {
     name: "Dr. Sultana",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
   {
     name: "Nafisa",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
   {
     name: "Anika",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
   {
     name: "Samira",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
 ];
 
 export const THUMBNAIL_PRESETS = [
   {
     label: "Tokyo Girl Routine",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
   },
   {
     label: "Spa Commercial",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
   },
   {
     label: "Sakura Spa Trio",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
   },
   {
     label: "Foaming Cleanser",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
   },
   {
     label: "Serenity Trio",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760837/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio_1.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546420/glorious_japan_skin_care/banners/banner_sakura_canopy.webp",
   },
   {
     label: "Cozy Night Ritual",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
   },
   {
     label: "Spring Glow",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
   },
   {
     label: "Glass Skin Essence",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760872/glorious_japan_skin_care/new_products_images/i1.jpg",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546298/glorious_japan_skin_care/products/prod_dropper_retro.webp",
   },
   {
     label: "Tokyo Sunscreen Milk",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760878/glorious_japan_skin_care/new_products_images/i2.jpg",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp",
   },
   {
     label: "Luxury Care Ritual",
-    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1794760879/glorious_japan_skin_care/new_products_images/i3.jpg",
+    url: "https://res.cloudinary.com/soakj9w7/image/upload/v1796546309/glorious_japan_skin_care/products/prod_botanical_dropper.webp",
   },
 ];
 

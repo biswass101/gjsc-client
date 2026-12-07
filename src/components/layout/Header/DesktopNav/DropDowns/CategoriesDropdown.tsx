@@ -1,10 +1,13 @@
-import {
-  DropdownColumn,
-} from "../shared/DropdownColumn";
-import { categories, featured } from "../data";
-import { slugify } from "@/lib/catalog";
+"use client";
+
+import { DropdownColumn } from "../shared/DropdownColumn";
+import { DropdownLink } from "../shared/DropdownLink";
+import { useNavCatalog } from "../../hooks/useNavCatalog";
+import { Grid } from "lucide-react";
 
 export function CategoriesDropdown() {
+  const { categories, featuredCategories } = useNavCatalog();
+
   return (
     <div className="z-50 container-lux">
       <div className="rounded-xl border border-border bg-background p-4 shadow-2xl">
@@ -14,18 +17,26 @@ export function CategoriesDropdown() {
             items={categories}
             to="/shop"
             searchParam="category"
-            getHref={(item) => `/category/${slugify(item.category)}`}
-            imageOffset={0}
+            getHref={(item) => `/category/${item.category}`}
           />
 
-          <DropdownColumn
-            title="Featured"
-            items={featured}
-            to="/shop"
-            searchParam="category"
-            getHref={(item) => `/category/${slugify(item.category)}`}
-            imageOffset={6}
-          />
+          <div className="col-span-12 px-2 lg:col-span-6 flex flex-col justify-between">
+            <DropdownColumn
+              title="Featured"
+              items={featuredCategories}
+              to="/shop"
+              searchParam="category"
+              getHref={(item) => `/category/${item.category}`}
+            />
+            <div className="mt-2 pt-2 border-t border-border/40 px-2">
+              <DropdownLink
+                label="View All Categories"
+                category="all-categories"
+                icon={Grid}
+                href="/categories"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Gem,
   Sparkles,
@@ -15,22 +15,106 @@ import {
   Home,
   Gift,
   Truck,
-  Grid,
   type LucideIcon,
 } from "lucide-react";
-import { useAdmin } from "@/context/admin-context";
+import { catalogApi } from "@/lib/api/catalog";
 import type { DropdownItem } from "../DesktopNav/shared/DropdownColumn";
-import {
-  categories as fallbackCategories,
-  featured as fallbackFeatured,
-  brands as fallbackBrands,
-  featuredBrands as fallbackFeaturedBrands,
-} from "../DesktopNav/dropdownData";
-import {
-  collections as fallbackCollections,
-  moreCollections as fallbackMoreCollections,
-} from "../DesktopNav/DropDowns/CollectionsDropdown";
 import { slugify } from "@/lib/catalog";
+
+interface NavCategoryRecord {
+  id: number | string;
+  slug: string;
+  title: string;
+  image?: string | null;
+  featured?: boolean;
+  isActive?: boolean;
+  subcategories?: string[] | string | null;
+}
+
+interface NavCollectionRecord {
+  id: number | string;
+  slug: string;
+  title: string;
+  tagline?: string | null;
+  bannerImage?: string | null;
+  isActive?: boolean;
+}
+
+interface NavBrandRecord {
+  id: number | string;
+  slug: string;
+  name: string;
+  origin?: string | null;
+  logo?: string | null;
+  bannerImage?: string | null;
+  featured?: boolean;
+  isActive?: boolean;
+}
+
+interface NavCatalogState {
+  categories: NavCategoryRecord[];
+  collections: NavCollectionRecord[];
+  brands: NavBrandRecord[];
+  loading: boolean;
+}
+
+let cachedNavData: NavCatalogState | null = null;
+let inflightPromise: Promise<NavCatalogState> | null = null;
+const subscribers = new Set<(next: NavCatalogState) => void>();
+
+function normalizeItems<T>(res: any): T[] {
+  if (Array.isArray(res)) return res;
+  if (res && Array.isArray(res.items)) return res.items;
+  return [];
+}
+
+function parseSubcategories(raw: string[] | string | null | undefined): string[] {
+  if (Array.isArray(raw)) return raw.filter((s) => typeof s === "string" && s.trim().length > 0);
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((s) => typeof s === "string" && s.trim().length > 0)
+        : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+async function fetchNavCatalogOnce(): Promise<NavCatalogState> {
+  if (cachedNavData && !cachedNavData.loading) return cachedNavData;
+  if (inflightPromise) return inflightPromise;
+
+  inflightPromise = Promise.all([
+    catalogApi.getCategories().catch(() => []),
+    catalogApi.getCollections().catch(() => []),
+    catalogApi.getBrands().catch(() => []),
+  ])
+    .then(([catsRes, colsRes, brandsRes]) => {
+      const next: NavCatalogState = {
+        categories: normalizeItems<NavCategoryRecord>(catsRes).filter(
+          (c) => c.isActive !== false
+        ),
+        collections: normalizeItems<NavCollectionRecord>(colsRes).filter(
+          (c) => c.isActive !== false
+        ),
+        brands: normalizeItems<NavBrandRecord>(brandsRes).filter(
+          (b) => b.isActive !== false
+        ),
+        loading: false,
+      };
+      cachedNavData = next;
+      subscribers.forEach((cb) => cb(next));
+      return next;
+    })
+    .finally(() => {
+      inflightPromise = null;
+    });
+
+  return inflightPromise;
+}
 
 function getCategoryIcon(name: string): LucideIcon {
   const lower = name.toLowerCase();
@@ -58,19 +142,28 @@ function getCollectionIcon(name: string): LucideIcon {
 }
 
 export function useNavCatalog() {
-  const { categories: adminCategories, collections: adminCollections, brands: adminBrands } =
-    useAdmin();
+  const [state, setState] = useState<NavCatalogState>(
+    () =>
+      cachedNavData ?? {
+        categories: [],
+        collections: [],
+        brands: [],
+        loading: true,
+      }
+  );
 
-  // 1. Categories
-  const { categories, featuredCategories } = useMemo(() => {
-    if (!adminCategories || adminCategories.length === 0) {
-      return {
-        categories: fallbackCategories,
-        featuredCategories: fallbackFeatured,
-      };
+  useEffect(() => {
+    subscribers.add(setState);
+    if (!cachedNavData || cachedNavData.loading) {
+      void fetchNavCatalogOnce().then((res) => setState(res));
     }
+    return () => {
+      subscribers.delete(setState);
+    };
+  }, []);
 
-    const catItems: DropdownItem[] = adminCategories.map((c) => ({
+  const { categories, featuredCategories } = useMemo(() => {
+    const catItems: DropdownItem[] = state.categories.map((c) => ({
       label: c.title,
       category: c.slug || slugify(c.title),
       icon: getCategoryIcon(c.title),
@@ -78,49 +171,43 @@ export function useNavCatalog() {
       iconClassName: "text-primary",
     }));
 
-    // Featured column: either categories with featured=true or distinct subcategories
-    const featuredList = adminCategories.filter((c) => c.featured);
-    const subcats = Array.from(new Set(adminCategories.flatMap((c) => c.subcategories || [])));
+    const featuredList = state.categories.filter((c) => c.featured);
+    let featItems: DropdownItem[] = featuredList.map((c) => ({
+      label: c.title,
+      category: c.slug || slugify(c.title),
+      icon: Sparkles,
+      image: c.image || undefined,
+      iconClassName: "text-primary",
+    }));
 
-    let featItems: DropdownItem[] = [];
-    if (featuredList.length > 0) {
-      featItems = featuredList.map((c) => ({
-        label: c.title,
-        category: c.slug || slugify(c.title),
-        icon: Sparkles,
-        image: c.image || undefined,
-        iconClassName: "text-primary",
-      }));
-    }
-
-    if (featItems.length < 6 && subcats.length > 0) {
-      const needed = 6 - featItems.length;
-      const extraSubcats = subcats.slice(0, needed).map((sub) => ({
-        label: sub,
-        category: slugify(sub),
-        icon: getCategoryIcon(sub),
-        iconClassName: "text-primary",
-      }));
-      featItems = [...featItems, ...extraSubcats];
+    if (featItems.length < 8) {
+      const seenLabels = new Set(featItems.map((item) => item.label.toLowerCase()));
+      for (const parent of state.categories) {
+        if (featItems.length >= 8) break;
+        const subs = parseSubcategories(parent.subcategories);
+        for (const sub of subs) {
+          if (featItems.length >= 8) break;
+          if (seenLabels.has(sub.toLowerCase())) continue;
+          seenLabels.add(sub.toLowerCase());
+          featItems.push({
+            label: sub,
+            category: slugify(sub),
+            icon: getCategoryIcon(sub),
+            image: parent.image || undefined,
+            iconClassName: "text-primary",
+          });
+        }
+      }
     }
 
     return {
-      categories: catItems.length > 0 ? catItems : fallbackCategories,
-      featuredCategories: featItems.length > 0 ? featItems : fallbackFeatured,
+      categories: catItems.slice(0, 9),
+      featuredCategories: featItems.slice(0, 9),
     };
-  }, [adminCategories]);
+  }, [state.categories]);
 
-  // 2. Collections
   const { collections, moreCollections, allCollections } = useMemo(() => {
-    if (!adminCollections || adminCollections.length === 0) {
-      return {
-        collections: fallbackCollections,
-        moreCollections: fallbackMoreCollections,
-        allCollections: [...fallbackCollections, ...fallbackMoreCollections],
-      };
-    }
-
-    const items: DropdownItem[] = adminCollections.map((col) => ({
+    const items: DropdownItem[] = state.collections.map((col) => ({
       label: col.title,
       category: col.slug || slugify(col.title),
       icon: getCollectionIcon(col.title),
@@ -128,28 +215,16 @@ export function useNavCatalog() {
       iconClassName: "text-primary",
     }));
 
-    const midpoint = Math.ceil(items.length / 2);
-    const primary = items.slice(0, Math.max(midpoint, 4));
-    const secondary = items.slice(Math.max(midpoint, 4));
-
+    const half = Math.ceil(items.length / 2);
     return {
-      collections: primary.length > 0 ? primary : fallbackCollections,
-      moreCollections: secondary.length > 0 ? secondary : fallbackMoreCollections,
+      collections: items.slice(0, half),
+      moreCollections: items.slice(half),
       allCollections: items,
     };
-  }, [adminCollections]);
+  }, [state.collections]);
 
-  // 3. Brands
   const { brands, featuredBrands, allBrands } = useMemo(() => {
-    if (!adminBrands || adminBrands.length === 0) {
-      return {
-        brands: fallbackBrands,
-        featuredBrands: fallbackFeaturedBrands,
-        allBrands: fallbackBrands,
-      };
-    }
-
-    const allMapped: DropdownItem[] = adminBrands.map((b) => ({
+    const allMapped: DropdownItem[] = state.brands.map((b) => ({
       label: b.name,
       category: b.slug || slugify(b.name),
       icon: Gem,
@@ -157,37 +232,37 @@ export function useNavCatalog() {
       iconClassName: "text-primary",
     }));
 
-    const featured = adminBrands.filter((b) => b.featured);
-    const featuredMapped: DropdownItem[] =
-      featured.length > 0
-        ? featured.map((b) => ({
-            label: b.name,
-            category: b.slug || slugify(b.name),
-            icon: Sparkles,
-            image: b.logo || b.bannerImage || undefined,
-            iconClassName: "text-primary",
-          }))
-        : allMapped.slice(0, 5);
+    const featured = state.brands.filter((b) => b.featured);
+    const featuredMapped: DropdownItem[] = (featured.length > 0 ? featured : state.brands.slice(0, 8)).map(
+      (b) => ({
+        label: b.name,
+        category: b.slug || slugify(b.name),
+        icon: Sparkles,
+        image: b.logo || b.bannerImage || undefined,
+        iconClassName: "text-primary",
+      })
+    );
 
     return {
-      brands: allMapped,
-      featuredBrands: featuredMapped,
+      brands: allMapped.slice(0, 9),
+      featuredBrands: featuredMapped.slice(0, 8),
       allBrands: allMapped,
     };
-  }, [adminBrands]);
+  }, [state.brands]);
 
   return {
+    loading: state.loading,
     categories,
     featuredCategories,
-    rawCategories: adminCategories,
+    rawCategories: state.categories,
     collections,
     moreCollections,
     allCollections,
-    rawCollections: adminCollections,
+    rawCollections: state.collections,
     brands,
     featuredBrands,
     allBrands,
-    rawBrands: adminBrands,
+    rawBrands: state.brands,
   };
 }
 

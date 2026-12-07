@@ -13,13 +13,25 @@ export interface CatalogQuery {
   concern?: string | undefined;
   badge?: string | undefined;
   type?: string | undefined;
+  productType?: string | undefined;
+  discountOnly?: boolean | undefined;
   minPrice?: number | undefined;
   maxPrice?: number | undefined;
-  sortBy?: 'featured' | 'price_asc' | 'price_desc' | 'rating' | 'newest' | 'bestseller' | undefined;
+  sortBy?: 'featured' | 'price_asc' | 'price_desc' | 'rating' | 'newest' | 'bestseller' | 'popular' | 'trending' | 'views' | undefined;
 }
 
 export interface ProductsResponse {
   products: Product[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface PaginatedItemsResponse<T = any> {
+  items: T[];
   pagination: {
     total: number;
     page: number;
@@ -33,24 +45,50 @@ export const catalogApi = {
     return apiClient.get<ProductsResponse>('/products', params);
   },
 
+  getHomeSections(): Promise<any> {
+    return apiClient.get<any>('/products/home-sections');
+  },
+
   getProductBySlug(slug: string): Promise<any> {
     return apiClient.get<any>(`/products/${slug}`);
   },
 
-  getBrands(): Promise<any[]> {
-    return apiClient.get<any[]>('/brands');
+  getBrands(params?: {
+    page?: number | undefined;
+    limit?: number | undefined;
+    search?: string | undefined;
+    featured?: boolean | undefined;
+  }): Promise<any> {
+    return apiClient.get<any>('/brands', params);
   },
 
   getBrandBySlug(slug: string): Promise<any> {
     return apiClient.get<any>(`/brands/${slug}`);
   },
 
-  getCategories(): Promise<any[]> {
-    return apiClient.get<any[]>('/categories');
+  getCategories(params?: {
+    page?: number | undefined;
+    limit?: number | undefined;
+    search?: string | undefined;
+    parent?: string | undefined;
+  }): Promise<any> {
+    return apiClient.get<any>('/categories', params);
   },
 
-  getCollections(): Promise<any[]> {
-    return apiClient.get<any[]>('/collections');
+  getCategoryBySlug(slug: string): Promise<any> {
+    return apiClient.get<any>(`/categories/${slug}`);
+  },
+
+  getCollections(params?: {
+    page?: number | undefined;
+    limit?: number | undefined;
+    search?: string | undefined;
+  }): Promise<any> {
+    return apiClient.get<any>('/collections', params);
+  },
+
+  getCollectionBySlug(slug: string): Promise<any> {
+    return apiClient.get<any>(`/collections/${slug}`);
   },
 
   getPreOrders(): Promise<any[]> {

@@ -19,6 +19,11 @@ export function OffersPageClient() {
     offerProducts,
     availableCategories,
     sortedProducts,
+    paginatedProducts,
+    currentPage,
+    totalPages,
+    setCurrentPage,
+    isLoading,
   } = useOffersProducts();
 
   const handleResetFilters = () => {
@@ -47,8 +52,13 @@ export function OffersPageClient() {
 
       {/* 3. Products Catalog Grid / Empty State */}
       <OffersProductCatalog
-        products={sortedProducts}
+        products={paginatedProducts}
+        totalCount={sortedProducts.length}
         view={view}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        isLoading={isLoading}
+        onPageChange={setCurrentPage}
         onResetFilters={handleResetFilters}
       />
 

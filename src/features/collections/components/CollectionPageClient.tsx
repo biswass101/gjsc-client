@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout, GoToTop } from "@/components/layout";
-import { useAdmin } from "@/context/admin-context";
+import { catalogApi } from "@/lib/api/catalog";
 import { getCollectionMeta, normalizeCollectionSlug } from "../data/collectionMetadata";
 import { CollectionHero } from "./CollectionHero";
 import { CollectionBreadcrumb } from "./CollectionBreadcrumb";
@@ -17,33 +17,49 @@ interface CollectionPageClientProps {
 }
 
 export function CollectionPageClient({ slug }: CollectionPageClientProps) {
-  const { collections: adminCollections } = useAdmin();
+  const [dbCollection, setDbCollection] = useState<any | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const normalized = normalizeCollectionSlug(slug);
+    catalogApi
+      .getCollectionBySlug(normalized)
+      .then((res) => {
+        if (mounted && res) setDbCollection(res);
+      })
+      .catch(() => {
+        if (normalized !== slug) {
+          catalogApi
+            .getCollectionBySlug(slug)
+            .then((res) => {
+              if (mounted && res) setDbCollection(res);
+            })
+            .catch(() => {});
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [slug]);
 
   const meta = useMemo(() => {
     const staticMeta = getCollectionMeta(slug);
     const normalized = normalizeCollectionSlug(slug);
-    const adminCol = adminCollections.find(
-      (c) =>
-        c.slug === normalized ||
-        c.slug === slug ||
-        c.title.toLowerCase() === normalized.replace(/-/g, " ") ||
-        c.title.toLowerCase() === slug.toLowerCase()
-    );
 
-    if (adminCol) {
+    if (dbCollection) {
       const frequentlySearched =
-        adminCol.frequentlySearched && adminCol.frequentlySearched.length > 0
-          ? adminCol.frequentlySearched
+        Array.isArray(dbCollection.frequentlySearched) && dbCollection.frequentlySearched.length > 0
+          ? dbCollection.frequentlySearched
           : staticMeta.frequentlySearched;
 
       return {
         ...staticMeta,
-        title: adminCol.title,
-        japaneseTitle: adminCol.japaneseTitle || staticMeta.japaneseTitle,
-        tagline: adminCol.tagline || staticMeta.tagline,
-        description: adminCol.description || staticMeta.description,
-        badgeText: adminCol.badgeText || staticMeta.badgeText,
-        bannerImage: adminCol.bannerImage || "",
+        title: dbCollection.title || staticMeta.title,
+        japaneseTitle: dbCollection.japaneseTitle || staticMeta.japaneseTitle,
+        tagline: dbCollection.tagline || staticMeta.tagline,
+        description: dbCollection.description || staticMeta.description,
+        badgeText: dbCollection.badgeText || staticMeta.badgeText,
+        bannerImage: dbCollection.bannerImage || "",
         frequentlySearched,
         aliases: Array.from(new Set([normalized, ...(staticMeta.aliases || [])])),
         filterPredicate: (p: any) => {
@@ -51,12 +67,12 @@ export function CollectionPageClient({ slug }: CollectionPageClientProps) {
           const pName = (p.name || "").toLowerCase();
           const pCat = (p.category || "").toLowerCase();
           const pBrand = (p.brand || "").toLowerCase();
-          const normTitle = adminCol.title.toLowerCase();
-          if (pName.includes(normTitle) || pCat.includes(normTitle) || pBrand.includes(normTitle)) {
+          const normTitle = (dbCollection.title || "").toLowerCase();
+          if (normTitle && (pName.includes(normTitle) || pCat.includes(normTitle) || pBrand.includes(normTitle))) {
             return true;
           }
           return frequentlySearched.some(
-            (tag) =>
+            (tag: string) =>
               pName.includes(tag.toLowerCase()) ||
               pCat.includes(tag.toLowerCase()) ||
               pBrand.includes(tag.toLowerCase())
@@ -69,7 +85,7 @@ export function CollectionPageClient({ slug }: CollectionPageClientProps) {
       ...staticMeta,
       bannerImage: "",
     };
-  }, [slug, adminCollections]);
+  }, [slug, dbCollection]);
   const {
     priceBounds,
     filters,

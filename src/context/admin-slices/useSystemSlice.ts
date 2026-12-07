@@ -122,6 +122,40 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
           }
         })
         .catch(() => {});
+
+      adminApi
+        .getFaqs()
+        .then((data: any[]) => {
+          if (!isMounted || !Array.isArray(data)) return;
+          setFaqs(
+            data.map((f) => ({
+              id: String(f.id),
+              category: f.category,
+              question: f.question,
+              answer: f.answer,
+              order: Number(f.order ?? 0),
+              active: Boolean(f.active ?? true),
+            })),
+          );
+        })
+        .catch(() => {});
+    } else {
+      systemApi
+        .getFaqs()
+        .then((data: any[]) => {
+          if (!isMounted || !Array.isArray(data)) return;
+          setFaqs(
+            data.map((f) => ({
+              id: String(f.id),
+              category: f.category,
+              question: f.question,
+              answer: f.answer,
+              order: Number(f.order ?? 0),
+              active: Boolean(f.active ?? true),
+            })),
+          );
+        })
+        .catch(() => {});
     }
 
     return () => {
@@ -227,10 +261,37 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
   // FAQS ACTIONS
   const addFaq = useCallback(
     (faq: Omit<AdminFaq, "id">): AdminFaq => {
-      const id = `faq-${Date.now()}`;
-      const newFaq: AdminFaq = { ...faq, id };
+      const tempId = `faq-${Date.now()}`;
+      const newFaq: AdminFaq = { ...faq, id: tempId };
       setFaqs((prev) => [newFaq, ...prev]);
       addActivityLog("Created FAQ", newFaq.question);
+      adminApi
+        .createFaq({
+          category: faq.category,
+          question: faq.question,
+          answer: faq.answer,
+          order: Number(faq.order ?? 0),
+          active: Boolean(faq.active ?? true),
+        })
+        .then((created: any) => {
+          if (created?.id) {
+            setFaqs((prev) =>
+              prev.map((f) =>
+                f.id === tempId
+                  ? {
+                      id: String(created.id),
+                      category: created.category,
+                      question: created.question,
+                      answer: created.answer,
+                      order: Number(created.order ?? 0),
+                      active: Boolean(created.active ?? true),
+                    }
+                  : f,
+              ),
+            );
+          }
+        })
+        .catch(() => {});
       return newFaq;
     },
     [addActivityLog],
@@ -240,6 +301,10 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
     (id: string, updates: Partial<AdminFaq>) => {
       setFaqs((prev) => prev.map((f) => (f.id === id ? { ...f, ...updates } : f)));
       addActivityLog("Updated FAQ", id);
+      const numericId = Number(id);
+      if (!isNaN(numericId)) {
+        adminApi.updateFaq(numericId, updates).catch(() => {});
+      }
     },
     [addActivityLog],
   );
@@ -248,6 +313,10 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
     (id: string) => {
       setFaqs((prev) => prev.filter((f) => f.id !== id));
       addActivityLog("Deleted FAQ", id);
+      const numericId = Number(id);
+      if (!isNaN(numericId)) {
+        adminApi.deleteFaq(numericId).catch(() => {});
+      }
     },
     [addActivityLog],
   );

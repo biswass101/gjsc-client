@@ -1,98 +1,13 @@
-import {
-  Gift,
-  Globe,
-  Package,
-  Search,
-  Shield,
-  Sparkles,
-  Star,
-  Truck,
-} from "lucide-react";
+"use client";
 
-import {
-  DropdownColumn,
-  type DropdownItem,
-} from "../shared/DropdownColumn";
-
-export const collections: DropdownItem[] = [
-  {
-    label: "Bestsellers",
-    category: "bestsellers",
-    icon: Star,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "New Arrivals",
-    category: "new-arrivals",
-    icon: Sparkles,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "Combo & Gift Sets",
-    category: "combo-gift-sets",
-    icon: Gift,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "Shop by Skin Concern",
-    category: "skin-concern",
-    icon: Search,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "SHEIN Products",
-    category: "shein",
-    icon: Shield,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "Pre-Order from Japan",
-    category: "pre-order-japan",
-    icon: Globe,
-    iconClassName: "text-primary",
-  },
-];
-
-export const moreCollections: DropdownItem[] = [
-  {
-    label: "Winter Essentials",
-    category: "winter-essentials",
-    icon: Package,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "Summer Glow",
-    category: "summer-glow",
-    icon: Star,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "Travel Size",
-    category: "travel-size",
-    icon: Truck,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "Value Sets",
-    category: "value-sets",
-    icon: Gift,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "K-Beauty Picks",
-    category: "k-beauty",
-    icon: Globe,
-    iconClassName: "text-primary",
-  },
-  {
-    label: "J-Beauty Picks",
-    category: "j-beauty",
-    icon: Globe,
-    iconClassName: "text-primary",
-  },
-];
+import { DropdownColumn } from "../shared/DropdownColumn";
+import { DropdownLink } from "../shared/DropdownLink";
+import { useNavCatalog } from "../../hooks/useNavCatalog";
+import { Sparkles } from "lucide-react";
 
 export function CollectionsDropdown() {
+  const { collections, moreCollections } = useNavCatalog();
+
   return (
     <div className="z-50 container-lux">
       <div className="rounded-xl border border-border bg-background p-4 shadow-2xl">
@@ -103,17 +18,25 @@ export function CollectionsDropdown() {
             to="/collections"
             searchParam="type"
             getHref={(item) => `/collections/${item.category}`}
-            imageOffset={2}
           />
 
-          <DropdownColumn
-            title="More"
-            items={moreCollections}
-            to="/collections"
-            searchParam="type"
-            getHref={(item) => `/collections/${item.category}`}
-            imageOffset={8}
-          />
+          <div className="col-span-12 px-2 lg:col-span-6 flex flex-col justify-between">
+            <DropdownColumn
+              title="More"
+              items={moreCollections}
+              to="/collections"
+              searchParam="type"
+              getHref={(item) => `/collections/${item.category}`}
+            />
+            <div className="mt-2 pt-2 border-t border-border/40 px-2">
+              <DropdownLink
+                label="View All Collections"
+                category="all-collections"
+                icon={Sparkles}
+                href="/collections"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -16,6 +16,10 @@ export interface SubmitReviewPayload {
 }
 
 export const feedbackApi = {
+  getRecentReviews(params?: { page?: number; limit?: number }): Promise<any> {
+    return apiClient.get('/reviews/recent', params);
+  },
+
   getProductReviews(slug: string): Promise<any> {
     return apiClient.get(`/products/${slug}/reviews`);
   },

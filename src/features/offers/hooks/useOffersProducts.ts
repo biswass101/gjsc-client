@@ -1,18 +1,39 @@
-import { useMemo, useState } from "react";
-import { PRODUCTS } from "@/lib/catalog";
+import { useEffect, useMemo, useState } from "react";
+import { adminProductToStorefront } from "@/lib/catalog";
+import { catalogApi } from "@/lib/api/catalog";
 import type { Product } from "@/types";
 
+export const OFFERS_PER_PAGE = 12;
+
 export function useOffersProducts() {
+  const [offerProducts, setOfferProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedDealType, setSelectedDealType] = useState<string>("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<string>("discount");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // Extract all discounted products (compareAt > price or badge === "Flash Sale")
-  const offerProducts = useMemo(() => {
-    return PRODUCTS.filter(
-      (p) => (p.compareAt && p.compareAt > p.price) || p.badge === "Flash Sale",
-    );
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoading(true);
+    catalogApi
+      .getProducts({ discountOnly: true, limit: 100 })
+      .then((res: any) => {
+        if (!isMounted) return;
+        if (res && Array.isArray(res.products)) {
+          setOfferProducts(res.products.map(adminProductToStorefront));
+        }
+      })
+      .catch((err) => {
+        console.warn("Failed to load offers products:", err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Available categories with discounts
@@ -25,12 +46,10 @@ export function useOffersProducts() {
   // Filter products by selected category and deal type
   const filteredProducts = useMemo(() => {
     return offerProducts.filter((product) => {
-      // Category filter
       if (selectedCategory !== "All" && product.category !== selectedCategory) {
         return false;
       }
 
-      // Deal type filter
       if (selectedDealType === "flash" && product.badge !== "Flash Sale") {
         return false;
       }
@@ -69,19 +88,46 @@ export function useOffersProducts() {
     }
   }, [filteredProducts, sortBy]);
 
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / OFFERS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * OFFERS_PER_PAGE;
+    return sortedProducts.slice(start, start + OFFERS_PER_PAGE);
+  }, [sortedProducts, safePage]);
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    setCurrentPage(1);
+  };
+
+  const handleSelectDealType = (deal: string) => {
+    setSelectedDealType(deal);
+    setCurrentPage(1);
+  };
+
+  const handleSortByChange = (sort: string) => {
+    setSortBy(sort);
+    setCurrentPage(1);
+  };
+
   return {
     selectedCategory,
-    setSelectedCategory,
+    setSelectedCategory: handleSelectCategory,
     selectedDealType,
-    setSelectedDealType,
+    setSelectedDealType: handleSelectDealType,
     view,
     setView,
     sortBy,
-    setSortBy,
+    setSortBy: handleSortByChange,
     offerProducts,
     availableCategories,
     filteredProducts,
     sortedProducts,
+    paginatedProducts,
+    currentPage: safePage,
+    totalPages,
+    setCurrentPage,
+    isLoading,
   };
 }
 

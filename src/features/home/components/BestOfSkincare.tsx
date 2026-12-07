@@ -1,19 +1,17 @@
 "use client";
 
-import { PRODUCTS, type Product } from "@/lib/catalog";
+import type { Product } from "@/types";
 import { ProductCard } from "@/features/products";
 import { Link } from "@/lib/navigation";
-import { ArrowRight, Leaf, Sparkles } from "lucide-react";
+import { ArrowRight, Leaf } from "lucide-react";
 
-export function BestOfSkincare() {
-  // Select 4 pinnacle skincare items (Cleanser, Serum, Essence, Cream)
-  const bestSkincare = PRODUCTS.filter(
-    (p) =>
-      p.slug === "sakura-radiance-serum" ||
-      p.slug === "yuzu-glow-essence" ||
-      p.slug === "koji-ferment-cream" ||
-      p.slug === "matcha-clarifying-toner"
-  ).slice(0, 4);
+interface BestOfSkincareProps {
+  products?: Product[];
+}
+
+export function BestOfSkincare({ products = [] }: BestOfSkincareProps) {
+  const bestSkincare = products.slice(0, 4);
+  if (bestSkincare.length === 0) return null;
 
   return (
     <section className="bg-background py-6 sm:py-8 lg:py-10">

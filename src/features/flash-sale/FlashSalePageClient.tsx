@@ -11,7 +11,9 @@ import { FlashSaleHero } from "./components/FlashSaleHero";
 import { FlashSaleFilterSort } from "./components/FlashSaleFilterSort";
 import { FlashSaleDealCard } from "./components/FlashSaleDealCard";
 import { FlashSaleEmptyState } from "./components/FlashSaleEmptyState";
-import { Loader2 } from "lucide-react";
+import { ShopPagination } from "@/features/shop/components/ShopPagination";
+
+const FLASH_ITEMS_PER_PAGE = 12;
 
 export function FlashSalePageClient() {
   const { addToCart, toggleWishlist, wishlist } = useShop();
@@ -29,6 +31,7 @@ export function FlashSalePageClient() {
   const [loading, setLoading] = useState(true);
   const [selectedBrand, setSelectedBrand] = useState("All");
   const [sortBy, setSortBy] = useState("discount");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [timeLeft, setTimeLeft] = useState({
     hours: 0,
@@ -145,6 +148,13 @@ export function FlashSalePageClient() {
     });
   }, [campaign?.items, selectedBrand, sortBy]);
 
+  const totalPages = Math.max(1, Math.ceil(displayedItems.length / FLASH_ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * FLASH_ITEMS_PER_PAGE;
+    return displayedItems.slice(start, start + FLASH_ITEMS_PER_PAGE);
+  }, [displayedItems, safePage]);
+
   // Handlers
   const handleClaimDeal = (item: FlashSaleItem) => {
     addToCart(item.slug, 1, "Standard", {
@@ -213,14 +223,20 @@ export function FlashSalePageClient() {
                 dealCount={displayedItems.length}
                 brands={availableBrands}
                 selectedBrand={selectedBrand}
-                onSelectBrand={setSelectedBrand}
+                onSelectBrand={(brand) => {
+                  setSelectedBrand(brand);
+                  setCurrentPage(1);
+                }}
                 sortBy={sortBy}
-                onSortByChange={setSortBy}
+                onSortByChange={(sort) => {
+                  setSortBy(sort);
+                  setCurrentPage(1);
+                }}
               />
 
               {/* Grid of Deal Products */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-6">
-                {displayedItems.map((item) => (
+                {paginatedItems.map((item) => (
                   <FlashSaleDealCard
                     key={item.id}
                     item={item}
@@ -230,6 +246,15 @@ export function FlashSalePageClient() {
                   />
                 ))}
               </div>
+
+              <ShopPagination
+                safePage={safePage}
+                totalPages={totalPages}
+                onPageChange={(page) => {
+                  setCurrentPage(page);
+                  window.scrollTo({ top: 320, behavior: "smooth" });
+                }}
+              />
             </div>
           </section>
         </>

@@ -34,12 +34,12 @@ export function formatApiVideo(v: any): AdminFeaturedVideo {
     creatorHandle: v.creatorHandle || "",
     creatorAvatar:
       v.creatorAvatar ||
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     duration: v.duration || "0:45",
     views: String(v.views || "10K"),
     thumbnail:
       v.thumbnail ||
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     videoUrl: v.videoUrl || undefined,
     product: {
       name: v.product?.name || v.productName || "Featured Product",
@@ -56,7 +56,7 @@ export function formatApiVideo(v: any): AdminFeaturedVideo {
         v.product?.image ||
         v.productImage ||
         v.thumbnail ||
-        "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+        "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     },
     active: v.active !== false,
     order: Number(v.order || 0),

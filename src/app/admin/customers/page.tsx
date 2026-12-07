@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { useAdmin, AdminCustomer } from "@/context/admin-context";
+import { adminApi } from "@/lib/api/admin";
 import {
   useCustomersFilter,
   useAddCustomerForm,
@@ -34,6 +35,28 @@ export default function AdminCustomersPage() {
     setSelectedCustomer((prev) => (prev ? { ...prev, notes: editNote } : null));
     toast.success("CRM customer note saved!");
   }, [selectedCustomer, editNote, updateCustomer]);
+
+  const handleAdjustPoints = useCallback(
+    async (customerId: string, delta: number, reason: string) => {
+      try {
+        const res = await adminApi.adjustCustomerPoints(customerId, {
+          delta,
+          ...(reason ? { reason } : {}),
+        });
+        const newBonus = Number(res?.bonusPoints ?? (selectedCustomer?.bonusPoints ?? 0) + delta);
+        updateCustomer(customerId, { bonusPoints: newBonus });
+        setSelectedCustomer((prev) =>
+          prev && prev.id === customerId ? { ...prev, bonusPoints: newBonus } : prev,
+        );
+        toast.success(
+          `${delta >= 0 ? "Granted" : "Deducted"} ${Math.abs(delta)} bonus points (${newBonus} total bonus pts)`,
+        );
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to adjust customer points");
+      }
+    },
+    [selectedCustomer, updateCustomer],
+  );
 
   const customerOrders = useMemo(() => {
     if (!selectedCustomer) return [];
@@ -136,6 +159,7 @@ export default function AdminCustomersPage() {
         editNote={editNote}
         onEditNoteChange={setEditNote}
         onSaveNote={handleSaveNote}
+        onAdjustPoints={handleAdjustPoints}
       />
 
       <AddCustomerModal

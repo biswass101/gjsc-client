@@ -139,7 +139,7 @@ export function formatApiPreOrder(po: any): AdminPreOrder {
     image:
       po.image ||
       po.product?.image ||
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760872/glorious_japan_skin_care/new_products_images/i1.jpg",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546298/glorious_japan_skin_care/products/prod_dropper_retro.webp",
     active: po.active !== undefined ? Boolean(po.active) : true,
     notes: po.notes || "",
   };

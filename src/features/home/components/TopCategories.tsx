@@ -1,12 +1,24 @@
 "use client";
 
-import { TOP_CATEGORIES, PRODUCT_IMAGES, slugify } from "@/lib/catalog";
+import { slugify } from "@/lib/catalog";
 import { Link } from "@/lib/navigation";
 import { Section } from "@/components/common";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 
-export function TopCategories() {
+export interface TopCategoryItem {
+  id?: number | string;
+  slug: string;
+  title: string;
+  image?: string | null;
+  bannerImage?: string | null;
+}
+
+interface TopCategoriesProps {
+  categories?: TopCategoryItem[];
+}
+
+export function TopCategories({ categories = [] }: TopCategoriesProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -23,7 +35,7 @@ export function TopCategories() {
     checkScrollability();
     window.addEventListener("resize", checkScrollability);
     return () => window.removeEventListener("resize", checkScrollability);
-  }, []);
+  }, [categories.length]);
 
   const scroll = (direction: "left" | "right") => {
     const container = scrollContainerRef.current;
@@ -78,13 +90,14 @@ export function TopCategories() {
           className="overflow-x-auto scrollbar-hide scroll-smooth rounded-md sm:rounded-lg"
         >
           <div className="flex gap-2.5 sm:gap-5 lg:gap-7 px-1 sm:px-2 pt-2 sm:pt-3 pb-4 sm:pb-5">
-            {TOP_CATEGORIES.map((c, i) => {
-              const bgImage = PRODUCT_IMAGES[i % PRODUCT_IMAGES.length]!;
+            {categories.map((c) => {
+              const bgImage = c.image || c.bannerImage || "";
+              const targetSlug = c.slug || slugify(c.title);
               return (
                 <Link
-                  key={c}
-                  to={`/category/${slugify(c)}`}
-                  aria-label={`Shop ${c}`}
+                  key={targetSlug}
+                  to={`/category/${targetSlug}`}
+                  aria-label={`Shop ${c.title}`}
                   className="group relative shrink-0 aspect-square w-22 sm:w-30 lg:w-36 rounded-full transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-(--shadow-lift)"
                 >
                   {/* Gradient ring border (gold → sakura → lavender) */}
@@ -101,12 +114,14 @@ export function TopCategories() {
 
                   {/* Circular image area */}
                   <span className="absolute inset-[5px] sm:inset-2 overflow-hidden rounded-full bg-linear-to-br from-champagne via-cream to-sakura/40">
-                    <img
-                      src={bgImage}
-                      alt=""
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover opacity-70 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-90"
-                    />
+                    {bgImage && (
+                      <img
+                        src={bgImage}
+                        alt={c.title}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover opacity-70 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-90"
+                      />
+                    )}
 
                     {/* Soft ink gradient so the label always stays readable */}
                     <span className="absolute inset-0 bg-linear-to-t from-ink/75 via-ink/25 to-transparent transition-colors duration-500 group-hover:from-ink/85" />
@@ -114,7 +129,7 @@ export function TopCategories() {
                     {/* Label */}
                     <span className="absolute inset-x-0 bottom-0 flex flex-col items-center px-1.5 pb-2.5 sm:pb-4 lg:pb-5 text-center">
                       <span className="font-display text-xs sm:text-sm lg:text-base leading-tight text-white drop-shadow-md">
-                        {c}
+                        {c.title}
                       </span>
                       <span className="gold-rule mt-1 sm:mt-2 w-6 sm:w-12 transition-all duration-500 group-hover:w-16" />
                     </span>
@@ -126,11 +141,13 @@ export function TopCategories() {
         </div>
 
         {/* Mobile Scroll Hint */}
-        <div className="md:hidden flex justify-center gap-1 mt-3">
-          {TOP_CATEGORIES.map((_, i) => (
-            <div key={i} className="h-1 w-8 rounded-full bg-border/40" />
-          ))}
-        </div>
+        {categories.length > 0 && (
+          <div className="md:hidden flex justify-center gap-1 mt-3">
+            {categories.map((c, i) => (
+              <div key={c.slug || i} className="h-1 w-8 rounded-full bg-border/40" />
+            ))}
+          </div>
+        )}
       </div>
     </Section>
   );

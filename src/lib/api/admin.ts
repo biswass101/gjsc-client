@@ -291,6 +291,36 @@ export const adminApi = {
     return apiClient.delete(`/admin/flash-sales/${flashSaleId}/items/${itemId}`);
   },
 
+  // Loyalty, Ritual Points & VIP Tiers Management
+  getLoyaltyConfig(): Promise<any> {
+    return apiClient.get('/admin/loyalty');
+  },
+
+  updateLoyaltyConfig(data: any): Promise<any> {
+    return apiClient.put('/admin/loyalty', data);
+  },
+
+  adjustCustomerPoints(id: number | string, data: { delta: number; reason?: string }): Promise<any> {
+    return apiClient.post(`/admin/customers/${encodeURIComponent(String(id))}/points`, data);
+  },
+
+  // Journal Articles CRUD
+  getJournalArticles(params?: { page?: number; limit?: number; category?: string; search?: string }): Promise<any> {
+    return apiClient.get('/admin/journal', params);
+  },
+
+  createJournalArticle(data: any): Promise<any> {
+    return apiClient.post('/admin/journal', data);
+  },
+
+  updateJournalArticle(id: number | string, data: any): Promise<any> {
+    return apiClient.patch(`/admin/journal/${id}`, data);
+  },
+
+  deleteJournalArticle(id: number | string): Promise<any> {
+    return apiClient.delete(`/admin/journal/${id}`);
+  },
+
   // System & Database Seeding
   seedDatabase(): Promise<{ message: string }> {
     return apiClient.post('/admin/seed', {});

@@ -21,69 +21,69 @@ export function cldAsset(url: string, width = 1200, height = 800): CloudinaryAss
 }
 
 // Hero & Promotional Banners
-export const heroSpring = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png", 1920, 1080);
-export const heroWhip = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png", 1920, 1080);
-export const heroSakura = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png", 1920, 1080);
-export const heroSpa = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png", 1920, 1080);
-export const heroCulture = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png", 1920, 1080);
-export const heroSakuraPink = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png", 1920, 1080);
-export const heroWithJapaneseGirl = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png", 1920, 1080);
-export const pujaSale = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png", 1920, 1080);
-export const sakuraSpa = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png", 1920, 1080);
-export const foamingRitual = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png", 1920, 1080);
-export const cozyRoutine = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png", 1920, 1080);
-export const serenityTrio = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png", 1920, 1080);
-export const serenityTrio1 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760837/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio_1.png", 1920, 1080);
+export const heroSpring = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp", 1920, 1080);
+export const heroWhip = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg", 1920, 1080);
+export const heroSakura = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg", 1920, 1080);
+export const heroSpa = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg", 1920, 1080);
+export const heroCulture = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg", 1920, 1080);
+export const heroSakuraPink = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp", 1920, 1080);
+export const heroWithJapaneseGirl = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg", 1920, 1080);
+export const pujaSale = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg", 1920, 1080);
+export const sakuraSpa = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg", 1920, 1080);
+export const foamingRitual = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp", 1920, 1080);
+export const cozyRoutine = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp", 1920, 1080);
+export const serenityTrio = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp", 1920, 1080);
+export const serenityTrio1 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546420/glorious_japan_skin_care/banners/banner_sakura_canopy.webp", 1920, 1080);
 
 // Brand Logos & Thumbnails
-export const bGlorious = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760855/glorious_japan_skin_care/brands/glorious-japan.jpg", 600, 600);
-export const bHada = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760856/glorious_japan_skin_care/brands/hada-labo.jpg", 600, 600);
-export const bHikari = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760857/glorious_japan_skin_care/brands/hikari-beauty.jpg", 600, 600);
-export const bKyoto = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760857/glorious_japan_skin_care/brands/kyoto-botanicals.jpg", 600, 600);
-export const bSakura = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760858/glorious_japan_skin_care/brands/sakura-lab.jpg", 600, 600);
-export const bShiseido = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760860/glorious_japan_skin_care/brands/shiseido.jpg", 600, 600);
-export const bSkii = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760860/glorious_japan_skin_care/brands/sk-ii.jpg", 600, 600);
-export const bYuzu = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760861/glorious_japan_skin_care/brands/yuzu-no-mori.jpg", 600, 600);
+export const bGlorious = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546299/glorious_japan_skin_care/products/prod_trio_droppers.webp", 600, 600);
+export const bHada = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp", 600, 600);
+export const bHikari = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546312/glorious_japan_skin_care/products/prod_sunblock.webp", 600, 600);
+export const bKyoto = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546309/glorious_japan_skin_care/products/prod_botanical_dropper.webp", 600, 600);
+export const bSakura = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546477/glorious_japan_skin_care/editorial/ed_sakura_buds.jpg", 600, 600);
+export const bShiseido = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546396/glorious_japan_skin_care/products/prod_shiseido_collagen.jpg", 600, 600);
+export const bSkii = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546308/glorious_japan_skin_care/products/prod_aroma_essence.webp", 600, 600);
+export const bYuzu = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546300/glorious_japan_skin_care/products/prod_amber_oil.webp", 600, 600);
 
 // Skin Concern / Type Thumbnails
-export const acneImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760862/glorious_japan_skin_care/skin/acne.jpg", 800, 800);
-export const agingImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760863/glorious_japan_skin_care/skin/anti-aging.jpg", 800, 800);
-export const combImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760864/glorious_japan_skin_care/skin/combination.jpg", 800, 800);
-export const spotsImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760865/glorious_japan_skin_care/skin/dark-spots.jpg", 800, 800);
-export const dryImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760866/glorious_japan_skin_care/skin/dry.jpg", 800, 800);
-export const hydrImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760867/glorious_japan_skin_care/skin/hydration.jpg", 800, 800);
-export const normImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760867/glorious_japan_skin_care/skin/normal.jpg", 800, 800);
-export const oilyImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760868/glorious_japan_skin_care/skin/oily.jpg", 800, 800);
-export const pigmImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760869/glorious_japan_skin_care/skin/pigmentation.jpg", 800, 800);
-export const sensImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760871/glorious_japan_skin_care/skin/sensitive.jpg", 800, 800);
+export const acneImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546320/glorious_japan_skin_care/products/prod_charcoal_mask_open.webp", 800, 800);
+export const agingImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546305/glorious_japan_skin_care/products/prod_aroma_serum_tall.webp", 800, 800);
+export const combImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546297/glorious_japan_skin_care/products/prod_bach_skincare.webp", 800, 800);
+export const spotsImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546298/glorious_japan_skin_care/products/prod_dropper_retro.webp", 800, 800);
+export const dryImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546322/glorious_japan_skin_care/products/prod_cream_texture.webp", 800, 800);
+export const hydrImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546330/glorious_japan_skin_care/products/prod_skincare_lineup.jpg", 800, 800);
+export const normImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg", 800, 800);
+export const oilyImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp", 800, 800);
+export const pigmImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546345/glorious_japan_skin_care/products/prod_cosmetic_oil_sun.jpg", 800, 800);
+export const sensImg = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546383/glorious_japan_skin_care/products/prod_baby_shampoo.jpg", 800, 800);
 
 // Catalog Product Imagery
-export const i1 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760872/glorious_japan_skin_care/new_products_images/i1.jpg", 800, 800);
-export const i2 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760878/glorious_japan_skin_care/new_products_images/i2.jpg", 800, 800);
-export const i3 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760879/glorious_japan_skin_care/new_products_images/i3.jpg", 800, 800);
-export const i4 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760880/glorious_japan_skin_care/new_products_images/i4.jpg", 800, 800);
-export const i5 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760881/glorious_japan_skin_care/new_products_images/i5.jpg", 800, 800);
-export const i6 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760881/glorious_japan_skin_care/new_products_images/i6.jpg", 800, 800);
-export const i7 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760883/glorious_japan_skin_care/new_products_images/i7.jpg", 800, 800);
-export const i8 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760884/glorious_japan_skin_care/new_products_images/i8.jpg", 800, 800);
-export const i9 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760884/glorious_japan_skin_care/new_products_images/i9.jpg", 800, 800);
-export const i10 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760873/glorious_japan_skin_care/new_products_images/i10.jpg", 800, 800);
-export const i11 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760874/glorious_japan_skin_care/new_products_images/i11.jpg", 800, 800);
-export const i12 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760874/glorious_japan_skin_care/new_products_images/i12.jpg", 800, 800);
-export const i13 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760875/glorious_japan_skin_care/new_products_images/i13.jpg", 800, 800);
-export const i14 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760876/glorious_japan_skin_care/new_products_images/i14.jpg", 800, 800);
-export const i15 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760877/glorious_japan_skin_care/new_products_images/i15.jpg", 800, 800);
-export const i16 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760877/glorious_japan_skin_care/new_products_images/i16.jpg", 800, 800);
+export const i1 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546298/glorious_japan_skin_care/products/prod_dropper_retro.webp", 800, 800);
+export const i2 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp", 800, 800);
+export const i3 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546309/glorious_japan_skin_care/products/prod_botanical_dropper.webp", 800, 800);
+export const i4 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546322/glorious_japan_skin_care/products/prod_cream_texture.webp", 800, 800);
+export const i5 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546299/glorious_japan_skin_care/products/prod_trio_droppers.webp", 800, 800);
+export const i6 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546314/glorious_japan_skin_care/products/prod_jp_sunscreen.jpg", 800, 800);
+export const i7 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546348/glorious_japan_skin_care/products/prod_facial_mask.jpg", 800, 800);
+export const i8 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546359/glorious_japan_skin_care/products/prod_shampoo_bar.jpg", 800, 800);
+export const i9 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546350/glorious_japan_skin_care/products/prod_soap_bars.webp", 800, 800);
+export const i10 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546318/glorious_japan_skin_care/products/prod_lip_balm_jar.webp", 800, 800);
+export const i11 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546388/glorious_japan_skin_care/products/prod_makeup_palette.webp", 800, 800);
+export const i12 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg", 800, 800);
+export const i13 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546384/glorious_japan_skin_care/products/prod_beauty_tools.webp", 800, 800);
+export const i14 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546306/glorious_japan_skin_care/products/prod_aroma_serum_set.webp", 800, 800);
+export const i15 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546317/glorious_japan_skin_care/products/prod_sunscreen_pump.jpg", 800, 800);
+export const i16 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546320/glorious_japan_skin_care/products/prod_charcoal_mask_open.webp", 800, 800);
 
 // Editorial & Story Assets
-export const story = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760891/glorious_japan_skin_care/root/story.jpg", 1200, 1408);
-export const heroRoot = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760885/glorious_japan_skin_care/root/hero.jpg", 1920, 1080);
-export const p1 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760886/glorious_japan_skin_care/root/p1.jpg", 800, 800);
-export const p2 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760887/glorious_japan_skin_care/root/p2.jpg", 800, 800);
-export const p3 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760888/glorious_japan_skin_care/root/p3.jpg", 800, 800);
-export const p4 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760888/glorious_japan_skin_care/root/p4.jpg", 800, 800);
-export const p5 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760889/glorious_japan_skin_care/root/p5.jpg", 800, 800);
-export const p6 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1794760890/glorious_japan_skin_care/root/p6.jpg", 800, 800);
+export const story = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546457/glorious_japan_skin_care/editorial/ed_skincare_flatlay.jpg", 1200, 1408);
+export const heroRoot = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp", 1920, 1080);
+export const p1 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546298/glorious_japan_skin_care/products/prod_dropper_retro.webp", 800, 800);
+export const p2 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp", 800, 800);
+export const p3 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546314/glorious_japan_skin_care/products/prod_jp_sunscreen.jpg", 800, 800);
+export const p4 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546322/glorious_japan_skin_care/products/prod_cream_texture.webp", 800, 800);
+export const p5 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg", 800, 800);
+export const p6 = cldAsset("https://res.cloudinary.com/soakj9w7/image/upload/v1796546309/glorious_japan_skin_care/products/prod_botanical_dropper.webp", 800, 800);
 
 export const PRODUCT_IMAGE_URLS: string[] = [
   i1.src, i2.src, i3.src, i4.src, i5.src, i6.src, i7.src, i8.src,

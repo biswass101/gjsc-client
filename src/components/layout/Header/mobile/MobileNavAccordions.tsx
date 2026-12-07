@@ -1,78 +1,16 @@
+"use client";
+
 import { Link } from "@/lib/navigation";
 import {
   ChevronDown,
   ChevronRight,
   Gem,
-  Gift,
-  Globe,
   Grid,
-  Search,
-  Shield,
   Sparkles,
-  Star,
 } from "lucide-react";
-import { CATEGORIES, PRODUCT_IMAGES, slugify } from "@/lib/catalog";
-import {
-  bGlorious,
-  bSakura,
-  bKyoto,
-  bYuzu,
-  bHikari,
-  bShiseido,
-  bSkii,
-  bHada,
-} from "@/lib/cloudinaryAssets";
+import { slugify } from "@/lib/catalog";
+import { useNavCatalog } from "../hooks/useNavCatalog";
 import { cn } from "@/lib/utils";
-
-const COLLECTIONS_ITEMS = [
-  {
-    href: "/collections/bestsellers",
-    icon: Star,
-    label: "Bestsellers",
-    color: "text-amber-500",
-  },
-  {
-    href: "/collections/new-arrivals",
-    icon: Sparkles,
-    label: "New Arrivals",
-    color: "text-purple-500",
-  },
-  {
-    href: "/collections/combo-gift-sets",
-    icon: Gift,
-    label: "Combo & Gift Sets",
-    color: "text-pink-500",
-  },
-  {
-    href: "/collections/skin-concern",
-    icon: Search,
-    label: "Shop by Skin Concern",
-    color: "text-blue-500",
-  },
-  {
-    href: "/collections/shein",
-    icon: Shield,
-    label: "SHEIN Products",
-    color: "text-emerald-500",
-  },
-  {
-    href: "/collections/pre-order-japan",
-    icon: Globe,
-    label: "Pre-Order from Japan",
-    color: "text-rose-500",
-  },
-] as const;
-
-const BRANDS_ITEMS = [
-  { name: "Glorious Japan", origin: "Tokyo", image: bGlorious.src },
-  { name: "Sakura Lab", origin: "Yokohama", image: bSakura.src },
-  { name: "Kyoto Botanicals", origin: "Kyoto", image: bKyoto.src },
-  { name: "Yuzu No Mori", origin: "Kochi", image: bYuzu.src },
-  { name: "Hikari Beauty", origin: "Osaka", image: bHikari.src },
-  { name: "Shiseido", origin: "Ginza, Tokyo", image: bShiseido.src },
-  { name: "SK-II", origin: "Shiga", image: bSkii.src },
-  { name: "Hada Labo", origin: "Osaka", image: bHada.src },
-];
 
 interface MobileNavAccordionsProps {
   openSection: string | null;
@@ -85,6 +23,8 @@ export function MobileNavAccordions({
   toggleSection,
   onLinkClick,
 }: MobileNavAccordionsProps) {
+  const { rawCategories, rawCollections, rawBrands } = useNavCatalog();
+
   return (
     <>
       {/* Categories Accordion */}
@@ -112,27 +52,43 @@ export function MobileNavAccordions({
         </button>
 
         {openSection === "categories" && (
-          <div className="mt-1.5 mb-2 ml-4 mr-2 rounded-xl bg-muted/40 p-2.5 border border-border/40 grid grid-cols-2 gap-2 animate-in fade-in duration-200">
-            {CATEGORIES.map((cat, idx) => {
-              const img = PRODUCT_IMAGES[idx % PRODUCT_IMAGES.length]!;
-              return (
-                <Link
-                  key={cat}
-                  to={`/category/${slugify(cat)}`}
-                  onClick={() => onLinkClick(`/category/${slugify(cat)}`)}
-                  className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-background transition-colors group"
-                >
-                  <img
-                    src={img}
-                    alt={cat}
-                    className="h-7 w-7 rounded-full object-cover border border-border/80 shrink-0"
-                  />
-                  <span className="text-xs font-medium text-foreground group-hover:text-primary truncate">
-                    {cat}
-                  </span>
-                </Link>
-              );
-            })}
+          <div className="mt-1.5 mb-2 ml-4 mr-2 rounded-xl bg-muted/40 p-2.5 border border-border/40 space-y-2 animate-in fade-in duration-200">
+            <div className="grid grid-cols-2 gap-2">
+              {rawCategories.slice(0, 12).map((cat) => {
+                const href = `/category/${cat.slug || slugify(cat.title)}`;
+                return (
+                  <Link
+                    key={cat.slug || cat.title}
+                    to={href}
+                    onClick={() => onLinkClick(href)}
+                    className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-background transition-colors group"
+                  >
+                    {cat.image ? (
+                      <img
+                        src={cat.image}
+                        alt={cat.title}
+                        className="h-7 w-7 rounded-full object-cover border border-border/80 shrink-0"
+                      />
+                    ) : (
+                      <Grid className="h-4 w-4 text-primary shrink-0" />
+                    )}
+                    <span className="text-xs font-medium text-foreground group-hover:text-primary truncate">
+                      {cat.title}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="pt-2 border-t border-border/40">
+              <Link
+                to="/categories"
+                onClick={() => onLinkClick("/categories")}
+                className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-background/80 hover:bg-background border border-border/60 text-xs font-semibold text-primary transition-colors"
+              >
+                <span>View All Categories</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         )}
       </div>
@@ -162,18 +118,43 @@ export function MobileNavAccordions({
         </button>
 
         {openSection === "collections" && (
-          <div className="mt-1.5 mb-2 ml-4 mr-2 rounded-xl bg-muted/40 p-2 border border-border/40 space-y-1 animate-in fade-in duration-200">
-            {COLLECTIONS_ITEMS.map((item) => (
+          <div className="mt-1.5 mb-2 ml-4 mr-2 rounded-xl bg-muted/40 p-2.5 border border-border/40 space-y-2 animate-in fade-in duration-200">
+            <div className="grid grid-cols-2 gap-2">
+              {rawCollections.slice(0, 10).map((col) => {
+                const href = `/collections/${col.slug || slugify(col.title)}`;
+                return (
+                  <Link
+                    key={col.slug || col.title}
+                    to={href}
+                    onClick={() => onLinkClick(href)}
+                    className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-background transition-colors group"
+                  >
+                    {col.bannerImage ? (
+                      <img
+                        src={col.bannerImage}
+                        alt={col.title}
+                        className="h-7 w-7 rounded-full object-cover border border-border/80 shrink-0"
+                      />
+                    ) : (
+                      <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                    )}
+                    <span className="text-xs font-medium text-foreground group-hover:text-primary truncate">
+                      {col.title}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="pt-2 border-t border-border/40">
               <Link
-                key={item.label}
-                to={item.href}
-                onClick={() => onLinkClick(item.href)}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-background transition-colors"
+                to="/collections"
+                onClick={() => onLinkClick("/collections")}
+                className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-background/80 hover:bg-background border border-border/60 text-xs font-semibold text-primary transition-colors"
               >
-                <item.icon className={cn("h-4 w-4 shrink-0", item.color)} strokeWidth={2} />
-                <span className="text-xs font-medium text-foreground truncate">{item.label}</span>
+                <span>View All Collections</span>
+                <ChevronRight className="h-3.5 w-3.5" />
               </Link>
-            ))}
+            </div>
           </div>
         )}
       </div>
@@ -203,27 +184,34 @@ export function MobileNavAccordions({
         {openSection === "brands" && (
           <div className="mt-1.5 mb-2 ml-4 mr-2 rounded-xl bg-muted/40 p-2.5 border border-border/40 animate-in fade-in duration-200 space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              {BRANDS_ITEMS.map((brand) => {
-                const brandHref = `/brands/${slugify(brand.name)}`;
+              {rawBrands.slice(0, 12).map((brand) => {
+                const brandHref = `/brands/${brand.slug || slugify(brand.name)}`;
+                const img = brand.logo || brand.bannerImage;
                 return (
                   <Link
-                    key={brand.name}
+                    key={brand.slug || brand.name}
                     to={brandHref}
                     onClick={() => onLinkClick(brandHref)}
                     className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-background transition-colors group"
                   >
-                    <img
-                      src={brand.image}
-                      alt={brand.name}
-                      className="h-7 w-7 rounded-full object-cover border border-border/80 shrink-0"
-                    />
+                    {img ? (
+                      <img
+                        src={img}
+                        alt={brand.name}
+                        className="h-7 w-7 rounded-full object-cover border border-border/80 shrink-0"
+                      />
+                    ) : (
+                      <Gem className="h-4 w-4 text-primary shrink-0" />
+                    )}
                     <div className="truncate">
                       <span className="text-xs font-medium text-foreground group-hover:text-primary truncate block leading-tight">
                         {brand.name}
                       </span>
-                      <span className="text-[9px] text-muted-foreground truncate block">
-                        {brand.origin}
-                      </span>
+                      {brand.origin && (
+                        <span className="text-[9px] text-muted-foreground truncate block">
+                          {brand.origin}
+                        </span>
+                      )}
                     </div>
                   </Link>
                 );

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout, GoToTop } from "@/components/layout";
-import { useAdmin } from "@/context/admin-context";
+import { catalogApi } from "@/lib/api/catalog";
 import { getCategoryMeta, normalizeCategorySlug } from "../data/categoryMetadata";
 import { CategoryHero } from "./CategoryHero";
 import { CategoryTopSelling } from "./CategoryTopSelling";
@@ -16,39 +16,55 @@ interface CategoryPageClientProps {
 }
 
 export function CategoryPageClient({ slug }: CategoryPageClientProps) {
-  const { categories: adminCategories } = useAdmin();
+  const [dbCategory, setDbCategory] = useState<any | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const normalized = normalizeCategorySlug(slug);
+    catalogApi
+      .getCategoryBySlug(normalized)
+      .then((res) => {
+        if (mounted && res) setDbCategory(res);
+      })
+      .catch(() => {
+        if (normalized !== slug) {
+          catalogApi
+            .getCategoryBySlug(slug)
+            .then((res) => {
+              if (mounted && res) setDbCategory(res);
+            })
+            .catch(() => {});
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [slug]);
 
   const meta = useMemo(() => {
     const staticMeta = getCategoryMeta(slug);
-    const normalized = normalizeCategorySlug(slug);
-    const adminCat = adminCategories.find(
-      (c) =>
-        c.slug === normalized ||
-        c.slug === slug ||
-        c.title.toLowerCase() === normalized.replace(/-/g, " ") ||
-        c.title.toLowerCase() === slug.toLowerCase()
-    );
-    if (adminCat) {
+    if (dbCategory) {
+      const subs = Array.isArray(dbCategory.subcategories) ? dbCategory.subcategories : [];
       const mergedSubcats =
-        adminCat.subcategories && adminCat.subcategories.length > 0
-          ? ["All", ...adminCat.subcategories.filter((s) => s.toLowerCase() !== "all")]
+        subs.length > 0
+          ? ["All", ...subs.filter((s: string) => s.toLowerCase() !== "all")]
           : staticMeta.subcategories;
 
       return {
         ...staticMeta,
-        title: adminCat.title,
-        japaneseTitle: adminCat.japaneseTitle || staticMeta.japaneseTitle,
-        tagline: adminCat.tagline || staticMeta.tagline,
-        description: adminCat.description || staticMeta.description,
-        image: adminCat.image || staticMeta.image,
-        bannerImage: adminCat.bannerImage || "",
+        title: dbCategory.title || staticMeta.title,
+        japaneseTitle: dbCategory.japaneseTitle || staticMeta.japaneseTitle,
+        tagline: dbCategory.tagline || staticMeta.tagline,
+        description: dbCategory.description || staticMeta.description,
+        image: dbCategory.image || staticMeta.image,
+        bannerImage: dbCategory.bannerImage || dbCategory.image || "",
         subcategories: mergedSubcats,
         matchedCategories: Array.from(
           new Set([
-            adminCat.title,
-            ...(adminCat.subcategories || []),
+            dbCategory.title,
+            ...subs,
             ...staticMeta.matchedCategories,
-          ])
+          ].filter(Boolean))
         ),
       };
     }
@@ -56,7 +72,7 @@ export function CategoryPageClient({ slug }: CategoryPageClientProps) {
       ...staticMeta,
       bannerImage: "",
     };
-  }, [slug, adminCategories]);
+  }, [slug, dbCategory]);
 
   const {
     categoryProducts,

@@ -111,5 +111,6 @@ export interface AdminCustomer {
   skinType: string;
   skinConcerns: string[];
   notes: string;
+  bonusPoints?: number | undefined;
 }
 

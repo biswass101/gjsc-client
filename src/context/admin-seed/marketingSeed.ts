@@ -37,9 +37,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
     subtitle: undefined,
     badge: undefined,
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/collections/bestsellers",
     active: true,
     order: 1,
@@ -52,9 +52,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
     subtitle: undefined,
     badge: undefined,
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp",
     ctaLink: "/shop?category=skincare",
     active: true,
     order: 2,
@@ -67,9 +67,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
     subtitle: undefined,
     badge: undefined,
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
     ctaLink: "/collections/new-arrivals",
     active: true,
     order: 3,
@@ -85,9 +85,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Anessa, Biore & Skin Aqua — Japan's top UV milks with weightless finish and extreme weather defense.",
     badge: "☀️ Summer Shield Special",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
     ctaLink: "/shop",
     active: true,
     order: 1,
@@ -103,9 +103,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Browse over 800+ authentic imported cosmetics verified with Tokyo laboratory batch codes.",
     badge: "100% Authentic Japanese Formulations",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg",
     ctaLink: "/shop",
     active: true,
     order: 1,
@@ -119,9 +119,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Exclusive Japanese skincare bundles, free gift discovery sets, and limited discount codes.",
     badge: "Save Up To 35% on Bundles",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg",
     ctaLink: "/offers",
     active: true,
     order: 1,
@@ -135,9 +135,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Reserve exclusive prestige formulations delivered by temperature-controlled air freight in 10-14 days.",
     badge: "Direct Ginza Procurement",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/pre-order",
     active: true,
     order: 1,
@@ -151,9 +151,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Express delivery across all 64 districts in Bangladesh with safe Cash on Delivery and bKash.",
     badge: "Safe & Verified Checkout",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp",
     ctaLink: "/checkout",
     active: true,
     order: 1,
@@ -169,9 +169,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Hand-selected beauty rituals from Glass Skin essentials to Barrier Repair duos, crafted for Asian skin.",
     badge: "特別コレクション · Curated Tokyo Editions",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
     ctaLink: "/collections",
     active: true,
     order: 1,
@@ -185,9 +185,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "The highest-rated Japanese essences, watery lotions, and cleansing oils beloved by millions across Tokyo.",
     badge: "殿堂入り · Hall of Fame",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
     ctaLink: "/collections/bestsellers",
     active: true,
     order: 1,
@@ -201,9 +201,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "The newest formulations, seasonal limited releases, and updated 2026 recipe revisions freshly imported.",
     badge: "新作入荷 · Fresh Batch 2026",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg",
     ctaLink: "/collections/new-arrivals",
     active: true,
     order: 1,
@@ -217,9 +217,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Complete multi-step skincare routines paired for synergistic efficacy and elegantly presented for gifting.",
     badge: "ギフトセット · Ritual Duos & Trios",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg",
     ctaLink: "/collections/combo-gift-sets",
     active: true,
     order: 1,
@@ -233,9 +233,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Specialized regimens for hyperpigmentation, acne-prone sensitivity, dehydration, and weakened barriers.",
     badge: "肌悩み別 · Dermatologist Formulated",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/collections/skin-concern",
     active: true,
     order: 1,
@@ -249,9 +249,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Trending viral beauty tools, compact organizers, and beauty lifestyle picks.",
     badge: "トレンディ · Viral Beauty Edit",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp",
     ctaLink: "/collections/shein",
     active: true,
     order: 1,
@@ -265,9 +265,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Rare salon-grade cosmetics, department store exclusives, and boutique formulations air-shipped to your door.",
     badge: "日本直送予約 · Direct Japan Import",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
     ctaLink: "/collections/pre-order-japan",
     active: true,
     order: 1,
@@ -281,9 +281,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Multi-ceramide creams, horse oil formulations, and rich hyaluronic treatments to withstand harsh dry cold.",
     badge: "厳選冬の保湿 · Winter Comfort",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
     ctaLink: "/collections/winter-essentials",
     active: true,
     order: 1,
@@ -297,9 +297,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Oil-free water gels, brightening vitamin C drops, and sweat-resistant sun shields for hot humid days.",
     badge: "夏の輝きUV · Summer Radiance",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg",
     ctaLink: "/collections/summer-glow",
     active: true,
     order: 1,
@@ -313,9 +313,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Compact TSA-friendly cleansing oils, mist toners, and travel-ready barrier kits for globetrotters.",
     badge: "持ち運びに便利 · Travel Minis",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg",
     ctaLink: "/collections/travel-size",
     active: true,
     order: 1,
@@ -329,9 +329,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Save up to 35% on full morning-and-night Japanese skincare rituals and limited curated gift sets.",
     badge: "お買い得 · Value Bundles",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/collections/value-sets",
     active: true,
     order: 1,
@@ -345,9 +345,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Centella asiatica soothing serums, snail mucin essences, and heartleaf calming toners hand-picked for you.",
     badge: "K-Beauty · Viral Picks",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp",
     ctaLink: "/collections/k-beauty",
     active: true,
     order: 1,
@@ -361,9 +361,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Centuries-old botanical wisdom, rice ferment filtrates, and silk protein hydration from Kyoto and Ginza.",
     badge: "J-Beauty · Heritage Selection",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
     ctaLink: "/collections/j-beauty",
     active: true,
     order: 1,
@@ -379,9 +379,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Official brand authorized distributors: Glorious Japan, Sakura Lab, Kyoto Botanicals, and Yuzu No Mori.",
     badge: "Direct Brand Partnerships",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
     ctaLink: "/brands",
     active: true,
     order: 1,
@@ -395,9 +395,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Rooted in centuries of classical Japanese beauty wisdom fused with modern cellular fermentation science.",
     badge: "House of Glorious Japan",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg",
     ctaLink: "/brand/glorious-japan",
     active: true,
     order: 1,
@@ -411,9 +411,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Clinically engineered fermented cherry blossom extract and high-potency ceramides for deep radiance.",
     badge: "Sakura Bio-Ferment Science",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg",
     ctaLink: "/brand/sakura-lab",
     active: true,
     order: 1,
@@ -427,9 +427,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Traditional cold-pressed organic botanicals hand-harvested from certified Kyoto family estates.",
     badge: "Kyoto Heritage Organic",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/brand/kyoto-botanicals",
     active: true,
     order: 1,
@@ -443,9 +443,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Hand-picked Shikoku Island yuzu citrus packed with pure, stable Vitamin C to banish dullness and fatigue.",
     badge: "Shikoku Sun Harvest",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp",
     ctaLink: "/brand/yuzu-no-mori",
     active: true,
     order: 1,
@@ -459,9 +459,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Innovative biomimetic lipid complexes delivering resilient protection against environmental pollutants.",
     badge: "Cellular Defense Formula",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
     ctaLink: "/brand/hikari-beauty",
     active: true,
     order: 1,
@@ -477,9 +477,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "From gentle oil cleansing and watery lotions to rich ceramides and UV protection shields.",
     badge: "Tokyo Skincare Hierarchy",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
     ctaLink: "/categories",
     active: true,
     order: 1,
@@ -493,9 +493,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Layered hydration, double cleansing, balancing lotions, and targeted treatment serums.",
     badge: "スキンケア · 10-Step Ritual",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg",
     ctaLink: "/category/skincare",
     active: true,
     order: 1,
@@ -509,9 +509,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Salon-grade amino acid shampoos, tsubaki camellia oil treatments, and deep restorative hair masks.",
     badge: "ヘアケア · Scalp & Strands",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg",
     ctaLink: "/category/hair-care",
     active: true,
     order: 1,
@@ -525,9 +525,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Nourishing milk washes, hot-spring mineral soaks, and velvety hand balms imported from Japan.",
     badge: "ボディケア · Onsen Bath Rituals",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/category/body-care",
     active: true,
     order: 1,
@@ -541,9 +541,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Japanese tinted lip oils, featherweight cushion balms, and natural glow makeup direct from Tokyo.",
     badge: "メイクアップ · Japanese Elegance",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760853/glorious_japan_skin_care/hero/puja-sale.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546416/glorious_japan_skin_care/banners/banner_sakura_park.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760839/glorious_japan_skin_care/hero/Japanese_Skincare_Serenity_Trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546417/glorious_japan_skin_care/banners/banner_sakura_white.webp",
     ctaLink: "/category/makeup",
     active: true,
     order: 1,
@@ -557,9 +557,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Pediatrician-tested pigeon milk baths, unscented barrier creams, and pure natural cotton care from Japan.",
     badge: "ベビーケア · Safe & Pure",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760854/glorious_japan_skin_care/hero/sakura-spa-skincare-trio.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546325/glorious_japan_skin_care/products/prod_skincare_set.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760843/glorious_japan_skin_care/hero/bright-spa-skincare-commercial-scene.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546433/glorious_japan_skin_care/banners/banner_spa_routine.jpg",
     ctaLink: "/category/baby-care",
     active: true,
     order: 1,
@@ -573,9 +573,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Authentic Japanese whipping nets, konjac cleansing sponges, and precision beauty accessories.",
     badge: "アクセサリー · J-Beauty Accessories",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760851/glorious_japan_skin_care/hero/japanese-inspired-foaming-skincare-ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546435/glorious_japan_skin_care/banners/banner_spa_bed.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760831/glorious_japan_skin_care/hero/Cozy_Japanese_Skincare_Routine.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546463/glorious_japan_skin_care/editorial/ed_sauna_ritual.webp",
     ctaLink: "/category/accessories",
     active: true,
     order: 1,
@@ -591,9 +591,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Bridging ancient Ginza apothecary traditions and modern Tokyo biochemistry directly to Dhaka.",
     badge: "私たちの哲学 · Our Heritage",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760850/glorious_japan_skin_care/hero/hero-with-japanese-girl.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546429/glorious_japan_skin_care/banners/banner_shiseido_ginza.jpg",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760848/glorious_japan_skin_care/hero/hero-sakura.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546410/glorious_japan_skin_care/banners/banner_sakura_fuji.jpg",
     ctaLink: "/about",
     active: true,
     order: 1,
@@ -607,9 +607,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Everything you need to know about Tokyo authenticity verification, air freight shipping, and COD in Bangladesh.",
     badge: "サポート · Concierge Desk",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760847/glorious_japan_skin_care/hero/hero-sakura-pink.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546421/glorious_japan_skin_care/banners/banner_sakura_bloom.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760845/glorious_japan_skin_care/hero/hero-japanses-culture-bg.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546439/glorious_japan_skin_care/banners/banner_bamboo_tokyo.jpg",
     ctaLink: "/faq",
     active: true,
     order: 1,
@@ -623,9 +623,9 @@ export const INITIAL_BANNERS: AdminBanner[] = [
       "Personalized skincare consultations, batch code authenticity checks, and dedicated WhatsApp support.",
     badge: "お問い合わせ · Live Support",
     imageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760834/glorious_japan_skin_care/hero/Glorious_Japan_Skincare_Spring_Glow.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546398/glorious_japan_skin_care/banners/banner_sakura_pink.webp",
     mobileImageUrl:
-      "https://res.cloudinary.com/soakj9w7/image/upload/v1794760842/glorious_japan_skin_care/hero/Perfect_Whip_Fresh_Beauty_Ritual.png",
+      "https://res.cloudinary.com/soakj9w7/image/upload/v1796546432/glorious_japan_skin_care/banners/banner_spa_facial.jpg",
     ctaLink: "/contact",
     active: true,
     order: 1,

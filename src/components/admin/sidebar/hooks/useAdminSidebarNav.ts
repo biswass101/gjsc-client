@@ -16,6 +16,8 @@ import {
   HelpCircle,
   Video,
   Zap,
+  Crown,
+  BookOpen,
 } from "lucide-react";
 import { useAdmin } from "@/context/admin-context";
 import { SidebarNavGroup } from "../types";
@@ -171,6 +173,18 @@ export function useAdminSidebarNav(): SidebarNavGroup[] {
           label: "FAQ Knowledge Base",
           href: "/admin/faqs",
           icon: HelpCircle,
+          badge: null,
+        },
+        {
+          label: "Beauty Journal Notes",
+          href: "/admin/journal",
+          icon: BookOpen,
+          badge: null,
+        },
+        {
+          label: "Loyalty & Ritual Points",
+          href: "/admin/loyalty",
+          icon: Crown,
           badge: null,
         },
       ],

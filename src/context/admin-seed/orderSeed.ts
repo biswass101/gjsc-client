@@ -32,7 +32,7 @@ export const INITIAL_ORDERS: AdminOrder[] = [
         qty: 2,
         size: "50ml",
         image:
-          "https://res.cloudinary.com/soakj9w7/image/upload/v1794760872/glorious_japan_skin_care/new_products_images/i1.jpg",
+          "https://res.cloudinary.com/soakj9w7/image/upload/v1796546298/glorious_japan_skin_care/products/prod_dropper_retro.webp",
       },
       {
         slug: "hada-labo-gokujyun",
@@ -42,7 +42,7 @@ export const INITIAL_ORDERS: AdminOrder[] = [
         qty: 1,
         size: "170ml",
         image:
-          "https://res.cloudinary.com/soakj9w7/image/upload/v1794760878/glorious_japan_skin_care/new_products_images/i2.jpg",
+          "https://res.cloudinary.com/soakj9w7/image/upload/v1796546293/glorious_japan_skin_care/products/prod_cleanser_bottles.webp",
       },
     ],
     notes: "Please pack with extra bubble wrap for fragile glass dropper bottles.",
@@ -114,7 +114,7 @@ export const INITIAL_ORDERS: AdminOrder[] = [
         qty: 1,
         size: "60ml",
         image:
-          "https://res.cloudinary.com/soakj9w7/image/upload/v1794760875/glorious_japan_skin_care/new_products_images/i13.jpg",
+          "https://res.cloudinary.com/soakj9w7/image/upload/v1796546384/glorious_japan_skin_care/products/prod_beauty_tools.webp",
       },
     ],
     timeline: [

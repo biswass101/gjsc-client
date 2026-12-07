@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout, GoToTop } from "@/components/layout";
-import { useAdmin } from "@/context/admin-context";
-import { slugify } from "@/lib/catalog";
+import { catalogApi } from "@/lib/api/catalog";
 import { getBrandMeta } from "../data/brandMetadata";
 import { BrandHero } from "./BrandHero";
 import { BrandBestSelling } from "./BrandBestSelling";
@@ -17,30 +16,47 @@ interface BrandPageClientProps {
 }
 
 export function BrandPageClient({ slug }: BrandPageClientProps) {
-  const { brands: adminBrands } = useAdmin();
+  const [dbBrand, setDbBrand] = useState<any | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const normalized = decodeURIComponent(slug).toLowerCase().trim();
+    catalogApi
+      .getBrandBySlug(normalized)
+      .then((res) => {
+        if (mounted && res) setDbBrand(res);
+      })
+      .catch(() => {
+        if (normalized !== slug) {
+          catalogApi
+            .getBrandBySlug(slug)
+            .then((res) => {
+              if (mounted && res) setDbBrand(res);
+            })
+            .catch(() => {});
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [slug]);
 
   const meta = useMemo(() => {
     const staticMeta = getBrandMeta(slug);
     const normalized = decodeURIComponent(slug).toLowerCase().trim();
-    const adminBrand = adminBrands.find(
-      (b) =>
-        b.slug.toLowerCase() === normalized ||
-        b.name.toLowerCase() === normalized ||
-        slugify(b.name).toLowerCase() === normalized
-    );
 
-    if (adminBrand) {
+    if (dbBrand) {
       return {
         ...staticMeta,
-        name: adminBrand.name,
-        slug: adminBrand.slug,
-        kanji: adminBrand.kanji || staticMeta.kanji,
-        origin: adminBrand.origin || staticMeta.origin,
-        tagline: adminBrand.tagline || staticMeta.tagline,
-        description: adminBrand.description || staticMeta.description,
-        category: adminBrand.category || staticMeta.category,
-        image: adminBrand.logo || staticMeta.image,
-        bannerImage: adminBrand.bannerImage || "",
+        name: dbBrand.name || staticMeta.name,
+        slug: dbBrand.slug || staticMeta.slug,
+        kanji: dbBrand.kanji || staticMeta.kanji,
+        origin: dbBrand.origin || staticMeta.origin,
+        tagline: dbBrand.tagline || staticMeta.tagline,
+        description: dbBrand.description || staticMeta.description,
+        category: dbBrand.category || staticMeta.category,
+        image: dbBrand.logo || staticMeta.image,
+        bannerImage: dbBrand.bannerImage || dbBrand.logo || "",
         aliases: Array.from(new Set([normalized, ...(staticMeta.aliases || [])])),
       };
     }
@@ -49,7 +65,7 @@ export function BrandPageClient({ slug }: BrandPageClientProps) {
       ...staticMeta,
       bannerImage: "",
     };
-  }, [slug, adminBrands]);
+  }, [slug, dbBrand]);
   const {
     brandProducts,
     priceBounds,

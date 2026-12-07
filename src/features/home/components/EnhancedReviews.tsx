@@ -1,15 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CheckCircle2, Sparkles, Star, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { REVIEWS } from "./reviews/reviewsData";
+import type { ReviewItem } from "./reviews/reviewsData";
 import { ReviewCard } from "./reviews/ReviewCard";
 
-export function EnhancedReviews() {
+interface EnhancedReviewsProps {
+  reviews?: any[];
+}
+
+function classifyReviewTag(text: string): ReviewItem["tag"] {
+  const lower = text.toLowerCase();
+  if (lower.includes("acne") || lower.includes("pore") || lower.includes("blemish")) return "acne";
+  if (lower.includes("sensitive") || lower.includes("calm") || lower.includes("redness")) return "sensitive";
+  return "radiance";
+}
+
+export function EnhancedReviews({ reviews = [] }: EnhancedReviewsProps) {
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [helpfulVotes, setHelpfulVotes] = useState<Record<string, number>>({});
   const [voted, setVoted] = useState<Record<string, boolean>>({});
+
+  const normalizedReviews = useMemo<ReviewItem[]>(() => {
+    return reviews.map((rev, idx) => {
+      const comment = String(rev.comment || rev.content || "");
+      const headline = String(rev.title || rev.headline || comment.slice(0, 64) || "Verified Japanese skincare experience");
+      const productName = String(rev.product?.name || rev.productName || "Japanese Formulation");
+      const productSlug = String(rev.product?.slug || rev.productSlug || "shop");
+      const createdAt = rev.createdAt ? new Date(rev.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Verified Buyer";
+      return {
+        id: String(rev.id ?? `db-rev-${idx}`),
+        name: String(rev.user?.name || rev.customerName || rev.name || "Verified Customer"),
+        city: String(rev.location || rev.city || "Bangladesh"),
+        rating: Number(rev.rating || 5),
+        date: createdAt,
+        verified: rev.isVerifiedPurchase !== false,
+        productName,
+        productSlug,
+        headline,
+        content: comment,
+        helpfulCount: Number(rev.helpfulCount ?? 0),
+        tag: classifyReviewTag(`${headline} ${comment}`),
+      };
+    });
+  }, [reviews]);
+
+  if (normalizedReviews.length === 0) return null;
+
+  const avgRating = (
+    normalizedReviews.reduce((acc, r) => acc + r.rating, 0) / normalizedReviews.length
+  ).toFixed(1);
 
   const handleHelpful = (id: string, initialCount: number) => {
     if (voted[id]) return;
@@ -21,7 +62,9 @@ export function EnhancedReviews() {
   };
 
   const filteredReviews =
-    selectedTag === "all" ? REVIEWS : REVIEWS.filter((r) => r.tag === selectedTag);
+    selectedTag === "all"
+      ? normalizedReviews
+      : normalizedReviews.filter((r) => r.tag === selectedTag);
 
   return (
     <section className="bg-cream/40 py-8 sm:py-12 lg:py-16 border-t border-border/40">
@@ -46,7 +89,7 @@ export function EnhancedReviews() {
           <div className="flex items-center gap-3.5 bg-card border border-border rounded-md sm:rounded-lg p-3 sm:p-4 shadow-xs self-stretch sm:self-start lg:self-auto">
             <div className="text-center pr-3.5 border-r border-border shrink-0">
               <span className="font-display text-2xl sm:text-4xl font-bold text-foreground block leading-none">
-                4.9
+                {avgRating}
               </span>
               <div className="flex items-center justify-center gap-0.5 mt-1 text-amber-500">
                 {[...Array(5)].map((_, i) => (
@@ -58,7 +101,7 @@ export function EnhancedReviews() {
               </div>
             </div>
             <div className="space-y-0.5 text-[10px] sm:text-xs text-muted-foreground">
-              <p className="font-semibold text-foreground">1,850+ Verified 5-Star Reviews</p>
+              <p className="font-semibold text-foreground">{normalizedReviews.length}+ Verified Reviews</p>
               <div className="flex items-center gap-2.5 text-[10px]">
                 <span className="flex items-center gap-1 text-emerald-600 font-medium">
                   <CheckCircle2 className="h-3 w-3" /> 100% Genuine
@@ -75,7 +118,7 @@ export function EnhancedReviews() {
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
           <span className="text-xs font-medium text-muted-foreground mr-1 shrink-0">Filter:</span>
           {[
-            { id: "all", label: "All Reviews (1,850+)" },
+            { id: "all", label: "All Reviews" },
             { id: "radiance", label: "Glass Skin & Radiance" },
             { id: "acne", label: "Acne & Pore Care" },
             { id: "sensitive", label: "Sensitive & Barrier" },

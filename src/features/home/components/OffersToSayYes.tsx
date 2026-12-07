@@ -1,93 +1,52 @@
 "use client";
 
+import { useMemo } from "react";
 import { useShop } from "@/context";
 import { formatBDT } from "@/lib/catalog";
 import { Link } from "@/lib/navigation";
 import { toast } from "sonner";
 import { Check, ShoppingBag, Sparkles, Star } from "lucide-react";
-import {
-  sakuraSpa as b1Img,
-  foamingRitual as b2Img,
-  heroSpa as b3Img,
-  serenityTrio as b4Img,
-} from "@/lib/cloudinaryAssets";
+import type { Product } from "@/types";
 
-interface BundleDeal {
-  id: string;
-  slug: string;
-  title: string;
-  badge: string;
-  savings: number;
-  originalPrice: number;
-  bundlePrice: number;
-  rating: number;
-  reviews: number;
-  image: string;
-  items: string[];
+interface OffersToSayYesProps {
+  products?: Product[];
 }
 
-const BUNDLE_DEALS: BundleDeal[] = [
-  {
-    id: "bundle-1",
-    slug: "sakura-radiance-serum",
-    title: "Glass Skin Ritual Duo",
-    badge: "Most Popular",
-    savings: 1050,
-    originalPrice: 6840,
-    bundlePrice: 5790,
-    rating: 4.9,
-    reviews: 142,
-    image: b1Img.src,
-    items: ["Silk Rice Cleanser (150ml)", "Sakura Radiance Serum (50ml)"],
-  },
-  {
-    id: "bundle-2",
-    slug: "rice-water-deep-cleanser",
-    title: "Double Cleanse & Clarify Set",
-    badge: "Acne & Pores",
-    savings: 950,
-    originalPrice: 4640,
-    bundlePrice: 3690,
-    rating: 4.8,
-    reviews: 98,
-    image: b2Img.src,
-    items: ["Rice Water Deep Cleanser (120ml)", "Matcha Clarifying Toner (150ml)"],
-  },
-  {
-    id: "bundle-3",
-    slug: "koji-ferment-cream",
-    title: "Barrier Rescue & Glow Combo",
-    badge: "Deep Hydration",
-    savings: 1300,
-    originalPrice: 9550,
-    bundlePrice: 8250,
-    rating: 4.9,
-    reviews: 116,
-    image: b3Img.src,
-    items: ["Yuzu Glow Essence (100ml)", "Koji Ferment Moisture Cream (50g)"],
-  },
-  {
-    id: "bundle-4",
-    slug: "glorious-ritual-gift-set",
-    title: "Ultimate Tokyo Youth Ritual",
-    badge: "Luxury Trio",
-    savings: 2000,
-    originalPrice: 10390,
-    bundlePrice: 8390,
-    rating: 5.0,
-    reviews: 87,
-    image: b4Img.src,
-    items: ["Aurora Barrier Serum", "Pearl Bright Eye Cream", "Natural Jade Roller"],
-  },
-];
-
-export function OffersToSayYes() {
+export function OffersToSayYes({ products = [] }: OffersToSayYesProps) {
   const { addToCart } = useShop();
 
-  const handleAddBundle = (deal: BundleDeal) => {
-    addToCart(deal.slug);
+  const deals = useMemo(() => {
+    return products.slice(0, 4).map((p) => {
+      const originalPrice = p.compareAt && p.compareAt > p.price ? p.compareAt : Math.round(p.price * 1.15);
+      const savings = Math.max(0, originalPrice - p.price);
+      const items =
+        p.benefits && p.benefits.length >= 2
+          ? p.benefits.slice(0, 2)
+          : [p.short || `${p.category} Ritual`, `Origin: ${p.origin || "Tokyo, Japan"}`];
+
+      return {
+        id: p.id,
+        slug: p.slug,
+        title: p.name,
+        badge: p.badge || p.category,
+        savings,
+        originalPrice,
+        bundlePrice: p.price,
+        rating: p.rating || 4.9,
+        reviews: p.reviews || 0,
+        image: p.image,
+        items,
+        product: p,
+      };
+    });
+  }, [products]);
+
+  if (deals.length === 0) return null;
+
+  const handleAddBundle = (deal: (typeof deals)[number]) => {
+    addToCart(deal.slug, 1, deal.product.sizes?.[0] || "Standard", deal.product);
     toast.success(`Added ${deal.title} to bag!`, {
-      description: `You saved ${formatBDT(deal.savings)} on this bundle deal.`,
+      description: `You saved ${formatBDT(deal.savings)} on this curated value deal.`,
     });
   };
 
@@ -120,7 +79,7 @@ export function OffersToSayYes() {
 
         {/* Responsive Grid: swipe carousel with snap on mobile, 2/4-col grid on sm/lg */}
         <div className="flex gap-3 sm:gap-4 lg:gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-          {BUNDLE_DEALS.map((deal) => (
+          {deals.map((deal) => (
             <div
               key={deal.id}
               className="group flex flex-col justify-between overflow-hidden rounded-md sm:rounded-lg border border-border bg-card shadow-xs transition-all duration-500 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[var(--shadow-lift)] w-[54vw] sm:w-auto shrink-0 snap-start min-w-[175px]"

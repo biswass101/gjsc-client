@@ -1,8 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { mergeStorefrontProducts } from "@/lib/catalog";
-import { useAdmin } from "@/context/admin-context";
-import { catalogApi } from "@/lib/api";
+import { adminProductToStorefront } from "@/lib/catalog";
+import { catalogApi } from "@/lib/api/catalog";
 import type { Product } from "@/types";
 import type { CollectionMeta } from "../data/collectionMetadata";
 import type { CollectionFilterState } from "../components/CollectionFilters";
@@ -17,45 +16,31 @@ export const ITEMS_PER_PAGE = 12;
 
 export function useCollectionProducts(meta: CollectionMeta) {
   const searchParams = useSearchParams();
-  const { products: adminProducts, isLoadingProducts } = useAdmin();
-  const [dbProducts, setDbProducts] = useState<Product[]>([]);
-  const [isLoadingApi, setIsLoadingApi] = useState<boolean>(true);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Fetch pure database catalog products on mount
   useEffect(() => {
     let isMounted = true;
+    setIsLoading(true);
     catalogApi
-      .getProducts({ limit: 50 })
+      .getProducts({ limit: 100 })
       .then((res: any) => {
         if (!isMounted) return;
         if (res && Array.isArray(res.products)) {
-          const formatted = res.products.map((p: any) => ({
-            ...p,
-            id: String(p.id),
-            type: p.productType || p.type || "in-stock",
-            brand: p.brandName || p.brand?.name || p.brand || "Authentic Japan",
-            category: p.categoryName || p.category?.name || p.category || "Skincare",
-          }));
-          setDbProducts(formatted);
+          setAllProducts(res.products.map(adminProductToStorefront));
         }
       })
       .catch((err) => {
         console.warn("Failed to load collection products from API:", err);
       })
       .finally(() => {
-        if (isMounted) setIsLoadingApi(false);
+        if (isMounted) setIsLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
   }, []);
-
-  const allProducts = useMemo(() => {
-    return mergeStorefrontProducts(adminProducts, dbProducts);
-  }, [adminProducts, dbProducts]);
-
-  const isLoading = isLoadingApi && (!adminProducts || adminProducts.length === 0 || Boolean(isLoadingProducts));
 
   // Products that belong to this collection based on collection predicate
   const collectionProducts = useMemo(() => {

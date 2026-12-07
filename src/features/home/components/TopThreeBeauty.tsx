@@ -1,13 +1,65 @@
 "use client";
 
+import { useMemo } from "react";
 import { useShop } from "@/context";
 import { toast } from "sonner";
 import { Trophy } from "lucide-react";
-import { PODIUM } from "./top-three/podiumData";
+import type { Product } from "@/types";
+import type { PodiumProduct } from "./top-three/podiumData";
 import { TopThreeCard } from "./top-three/TopThreeCard";
 
-export function TopThreeBeauty() {
+interface TopThreeBeautyProps {
+  products?: Product[];
+}
+
+export function TopThreeBeauty({ products = [] }: TopThreeBeautyProps) {
   const { toggleWishlist, wishlist } = useShop();
+
+  const podiumItems = useMemo<PodiumProduct[]>(() => {
+    if (products.length < 3) return [];
+    const ranked: Array<{ product: Product; rank: 1 | 2 | 3; award: string; accolade: string }> = [
+      {
+        product: products[1]!,
+        rank: 2,
+        award: `Top ${products[1]!.category} Pick`,
+        accolade: "Silver Medal",
+      },
+      {
+        product: products[0]!,
+        rank: 1,
+        award: "Cult Favorite Skincare Hero",
+        accolade: "Grand Gold Winner",
+      },
+      {
+        product: products[2]!,
+        rank: 3,
+        award: `Best ${products[2]!.category} Formula`,
+        accolade: "Bronze Medal",
+      },
+    ];
+
+    return ranked.map(({ product: p, rank, award, accolade }) => ({
+      rank,
+      name: p.name,
+      slug: p.slug,
+      brand: p.brand,
+      award,
+      accolade,
+      rating: p.rating || 4.9,
+      reviews: p.reviews || 0,
+      price: p.price,
+      ...(p.compareAt ? { compareAt: p.compareAt } : {}),
+      image: p.image,
+      volume: p.sizes?.[0] || "Standard",
+      features:
+        p.benefits && p.benefits.length > 0
+          ? p.benefits.slice(0, rank === 1 ? 3 : 2)
+          : [p.short || "Verified authentic Japanese domestic formulation"],
+      quote: p.short || "Loved for authentic Japanese skincare efficacy.",
+    }));
+  }, [products]);
+
+  if (podiumItems.length === 0) return null;
 
   const handleToggle = (slug: string) => {
     const saved = wishlist.includes(slug);
@@ -31,14 +83,14 @@ export function TopThreeBeauty() {
 
           <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
             The three crowning holy grail Japanese formulations chosen by customer acclaim, repeat
-            orders, and verified dermatologist praise.
+            orders, and verified reviews.
           </p>
         </div>
 
-        {/* 3 SaaS Subscription Cards */}
+        {/* 3 Podium Cards */}
         <div className="w-full flex justify-center">
           <div className="w-full max-w-4xl flex justify-start sm:justify-center md:grid md:grid-cols-3 md:items-center md:justify-items-center gap-4 sm:gap-5 lg:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-hide pb-4 pt-3 px-4 sm:px-6 md:px-0">
-            {PODIUM.map((item) => (
+            {podiumItems.map((item) => (
               <TopThreeCard
                 key={item.slug}
                 item={item}

@@ -1,21 +1,13 @@
-// 1. Imports
-import { ChevronDown } from "lucide-react";
+"use client";
+
+import { Gem } from "lucide-react";
 import { DropdownColumn } from "../shared/DropdownColumn";
 import { DropdownLink } from "../shared/DropdownLink";
-import { brands, featuredBrands } from "../data";
-import { PRODUCT_IMAGES } from "@/lib/catalog";
+import { useNavCatalog } from "../../hooks/useNavCatalog";
 
-// 4. Declare brandRoutes
-const brandRoutes = {
-  "glorious-japan": "/brands/glorious-japan",
-  "sakura-lab": "/brands/sakura-lab",
-  "kyoto-botanicals": "/brands/kyoto-botanicals",
-  "yuzu-no-mori": "/brands/yuzu-no-mori",
-  "hikari-beauty": "/brands/hikari-beauty",
-} as const;
-
-// 5. Export the component here
 export function BrandsDropdown() {
+  const { brands, featuredBrands } = useNavCatalog();
+
   return (
     <div className="z-50 container-lux">
       <div className="rounded-xl border border-border bg-background p-4 shadow-2xl">
@@ -25,7 +17,6 @@ export function BrandsDropdown() {
             items={brands}
             to="/shop"
             searchParam="category"
-            imageOffset={4}
             getHref={(item) => `/brands/${item.category}`}
           />
 
@@ -33,20 +24,21 @@ export function BrandsDropdown() {
             <p className="eyebrow mb-3 text-[11px] tracking-[0.2em] text-primary/80">Featured</p>
 
             <div className="space-y-1 text-[13px] normal-case tracking-normal">
-              {featuredBrands.map((brand, idx) => (
+              {featuredBrands.map((brand) => (
                 <DropdownLink
-                  key={brand.label}
+                  key={brand.category}
                   {...brand}
-                  image={brand.image ?? PRODUCT_IMAGES[(idx + 10) % PRODUCT_IMAGES.length]!}
                   href={`/brands/${brand.category}`}
                 />
               ))}
-              <DropdownLink
-                label="View All Brands"
-                category="all-brands"
-                image={PRODUCT_IMAGES[0]!}
-                href="/brands"
-              />
+              <div className="pt-2 mt-2 border-t border-border/40">
+                <DropdownLink
+                  label="View All Brands"
+                  category="all-brands"
+                  icon={Gem}
+                  href="/brands"
+                />
+              </div>
             </div>
           </div>
         </div>

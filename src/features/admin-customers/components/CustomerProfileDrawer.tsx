@@ -1,5 +1,5 @@
-import React from "react";
-import { User } from "lucide-react";
+import React, { useState } from "react";
+import { Sparkles, User } from "lucide-react";
 import type { AdminCustomer, AdminOrder } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ interface CustomerProfileDrawerProps {
   editNote: string;
   onEditNoteChange: (val: string) => void;
   onSaveNote: () => void;
+  onAdjustPoints?: (customerId: string, delta: number, reason: string) => Promise<void> | void;
 }
 
 export function CustomerProfileDrawer({
@@ -30,8 +31,26 @@ export function CustomerProfileDrawer({
   editNote,
   onEditNoteChange,
   onSaveNote,
+  onAdjustPoints,
 }: CustomerProfileDrawerProps) {
+  const [pointsDelta, setPointsDelta] = useState<string>("100");
+  const [pointsReason, setPointsReason] = useState<string>("");
+  const [isAdjusting, setIsAdjusting] = useState(false);
+
   if (!customer) return null;
+
+  const handleApplyPoints = async (sign: 1 | -1) => {
+    if (!onAdjustPoints) return;
+    const raw = Math.abs(Math.round(Number(pointsDelta) || 0));
+    if (raw <= 0) return;
+    setIsAdjusting(true);
+    try {
+      await onAdjustPoints(customer.id, sign * raw, pointsReason.trim());
+      setPointsReason("");
+    } finally {
+      setIsAdjusting(false);
+    }
+  };
 
   return (
     <Dialog open={Boolean(customer)} onOpenChange={(open) => !open && onClose()}>
@@ -57,7 +76,7 @@ export function CustomerProfileDrawer({
 
         <div className="space-y-5 pt-2 text-xs">
           {/* LTV & Metric Strip */}
-          <div className="grid grid-cols-3 gap-3 rounded-xl border border-border/80 bg-secondary/15 p-4 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-border/80 bg-secondary/15 p-4 text-center">
             <div>
               <p className="text-[10px] uppercase font-semibold text-muted-foreground">
                 Total Spend
@@ -82,7 +101,64 @@ export function CustomerProfileDrawer({
                 ৳{customer.avgOrderValue.toLocaleString()}
               </p>
             </div>
+            <div>
+              <p className="text-[10px] uppercase font-semibold text-muted-foreground">
+                Bonus Points
+              </p>
+              <p className="text-base font-bold text-primary mt-0.5">
+                {(customer.bonusPoints ?? 0).toLocaleString()} pts
+              </p>
+            </div>
           </div>
+
+          {onAdjustPoints && (
+            <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold flex items-center gap-1.5 text-primary">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Ritual Bonus Points Adjustment
+                </Label>
+                <span className="text-[11px] font-mono text-muted-foreground">
+                  Current Bonus: {(customer.bonusPoints ?? 0).toLocaleString()} pts
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  type="number"
+                  min={1}
+                  value={pointsDelta}
+                  onChange={(e) => setPointsDelta(e.target.value)}
+                  className="h-8 w-24 rounded-md text-xs"
+                  placeholder="Points"
+                />
+                <Input
+                  value={pointsReason}
+                  onChange={(e) => setPointsReason(e.target.value)}
+                  placeholder="Reason (e.g., VIP milestone gift, goodwill credit)"
+                  className="h-8 flex-1 min-w-[160px] rounded-md text-xs"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isAdjusting}
+                  onClick={() => handleApplyPoints(1)}
+                  className="h-8 rounded-md text-xs px-3"
+                >
+                  + Grant
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={isAdjusting}
+                  onClick={() => handleApplyPoints(-1)}
+                  className="h-8 rounded-md text-xs px-3 text-rose-600 border-rose-500/30 hover:bg-rose-500/10"
+                >
+                  - Deduct
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Contact & Diagnostics */}
           <div className="grid grid-cols-2 gap-4">

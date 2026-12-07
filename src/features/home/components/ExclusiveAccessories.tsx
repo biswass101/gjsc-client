@@ -1,19 +1,17 @@
 "use client";
 
-import { PRODUCTS } from "@/lib/catalog";
+import type { Product } from "@/types";
 import { ProductCard } from "@/features/products";
 import { Link } from "@/lib/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
 
-export function ExclusiveAccessories() {
-  // Select accessories items
-  const accessories = PRODUCTS.filter(
-    (p) =>
-      p.category === "Beauty Accessories" ||
-      p.slug === "jade-facial-roller" ||
-      p.slug === "shein-pearl-hair-claw-clip" ||
-      p.slug === "shein-silk-scrunchie-trio"
-  ).slice(0, 4);
+interface ExclusiveAccessoriesProps {
+  products?: Product[];
+}
+
+export function ExclusiveAccessories({ products = [] }: ExclusiveAccessoriesProps) {
+  const accessories = products.slice(0, 4);
+  if (accessories.length === 0) return null;
 
   return (
     <section className="bg-background py-6 sm:py-8 lg:py-10">

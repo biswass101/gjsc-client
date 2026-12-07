@@ -20,5 +20,32 @@ export const systemApi = {
   getPublicDiscounts(): Promise<any[]> {
     return apiClient.get('/discounts/public');
   },
+
+  getLoyaltyConfig(): Promise<any> {
+    return apiClient.get('/loyalty/config');
+  },
+
+  getJournal(params?: {
+    page?: number | undefined;
+    limit?: number | undefined;
+    category?: string | undefined;
+    search?: string | undefined;
+  }): Promise<any> {
+    return apiClient.get('/journal', params);
+  },
+
+  getJournalBySlug(slug: string): Promise<any> {
+    return apiClient.get(`/journal/${encodeURIComponent(slug)}`);
+  },
+
+  submitContact(payload: {
+    name: string;
+    email: string;
+    phone?: string;
+    subject: string;
+    message: string;
+  }): Promise<any> {
+    return apiClient.post('/contact', payload);
+  },
 };
 

@@ -2,6 +2,7 @@
 
 import { Layout, GoToTop } from "@/components/layout";
 import { ProductCard } from "@/features/products";
+import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { cn } from "@/lib/utils";
 import { PreOrderHero } from "./components/PreOrderHero";
 import { PreOrderToolbar } from "./components/PreOrderToolbar";
@@ -20,6 +21,10 @@ export function PreOrderPageClient() {
     brands,
     categories,
     sortedProducts,
+    paginatedProducts,
+    currentPage,
+    totalPages,
+    setCurrentPage,
     isLoading,
   } = usePreOrderProducts();
 
@@ -74,20 +79,31 @@ export function PreOrderPageClient() {
             </p>
           </div>
         ) : (
-          <div
-            className={cn(
-              "grid gap-3 sm:gap-4 lg:gap-5",
-              view === "grid"
-                ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
-                : "grid-cols-1 max-w-2xl",
-            )}
-          >
-            {sortedProducts.map((product) => (
-              <div key={product.id} className="relative group">
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
+          <>
+            <div
+              className={cn(
+                "grid gap-3 sm:gap-4 lg:gap-5",
+                view === "grid"
+                  ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+                  : "grid-cols-1 max-w-2xl",
+              )}
+            >
+              {paginatedProducts.map((product) => (
+                <div key={product.id} className="relative group">
+                  <ProductCard product={product} view={view} />
+                </div>
+              ))}
+            </div>
+
+            <ShopPagination
+              safePage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 320, behavior: "smooth" });
+              }}
+            />
+          </>
         )}
       </main>
 
