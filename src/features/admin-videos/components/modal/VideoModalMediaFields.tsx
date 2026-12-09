@@ -14,6 +14,7 @@ interface VideoModalMediaFieldsProps {
   setViews: (v: string) => void;
   thumbnail: string;
   setThumbnail: (v: string) => void;
+  onThumbnailUploaded: (url: string) => void;
   videoUrl: string;
   setVideoUrl: (v: string) => void;
   creatorName: string;
@@ -35,6 +36,7 @@ export function VideoModalMediaFields({
   setViews,
   thumbnail,
   setThumbnail,
+  onThumbnailUploaded,
   videoUrl,
   setVideoUrl,
   creatorName,
@@ -57,6 +59,7 @@ export function VideoModalMediaFields({
         setViews={setViews}
         thumbnail={thumbnail}
         setThumbnail={setThumbnail}
+        onThumbnailUploaded={onThumbnailUploaded}
         videoUrl={videoUrl}
         setVideoUrl={setVideoUrl}
       />

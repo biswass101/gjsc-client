@@ -1,5 +1,7 @@
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
+import { adminApi } from "@/lib/api";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import type { AdminCategory } from "@/types";
 import { PARENT_CATEGORIES, DEFAULT_IMAGES } from "../constants";
 
@@ -34,6 +36,7 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
   const [ritualStepLabel, setRitualStepLabel] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [pendingCloudinaryUploads, setPendingCloudinaryUploads] = useState<string[]>([]);
 
   const openCreateModal = useCallback(() => {
     setEditingCategory(null);
@@ -128,21 +131,13 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
       if (isBanner) setIsUploadingBanner(true);
       else setIsUploadingImage(true);
 
-      const formData = new FormData();
-      formData.append("file", file);
-
       try {
-        const res = await fetch("/api/v1/uploads/image", {
-          method: "POST",
-          body: formData,
-        });
-        const data = await res.json();
-        if (data.success && data.data?.url) {
-          if (isBanner) setBannerImage(data.data.url);
-          else setImage(data.data.url);
+        const uploaded = await adminApi.uploadImage(file);
+        if (uploaded.url) {
+          setPendingCloudinaryUploads((prev) => [...prev, uploaded.url]);
+          if (isBanner) setBannerImage(uploaded.url);
+          else setImage(uploaded.url);
           toast.success("Image uploaded to Cloudinary! ☁️");
-        } else {
-          toast.error(data.error?.message || "Failed to upload image");
         }
       } catch (err) {
         console.error("Upload error:", err);
@@ -156,7 +151,7 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
   );
 
   const handleSave = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent) => {
       e.preventDefault();
       if (!title.trim()) {
         toast.error("Category title is required.");
@@ -184,7 +179,7 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
         description: description.trim() || "Carefully curated Japanese beauty formulation.",
         metaDescription: metaDescription.trim() || undefined,
         image: image.trim() || DEFAULT_IMAGES[0] || "",
-        bannerImage: bannerImage.trim() || undefined,
+        bannerImage: bannerImage.trim(),
         icon: icon.trim() || "Sparkles",
         subcategories,
         popularTags,
@@ -193,15 +188,29 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
         itemCount: parseInt(itemCount, 10) || 0,
       };
 
-      if (editingCategory) {
-        updateCategory(editingCategory.id, categoryData);
-        toast.success(`Category "${title}" updated successfully! 🌸`);
-      } else {
-        addCategory(categoryData);
-        toast.success(`Category "${title}" created and published! 🌸`);
-      }
+      try {
+        if (editingCategory) {
+          await updateCategory(editingCategory.id, categoryData);
+          const failedCleanup = await cleanupRemovedCloudinaryImages(
+            [editingCategory.image, editingCategory.bannerImage, ...pendingCloudinaryUploads],
+            [categoryData.image, categoryData.bannerImage],
+          );
+          setPendingCloudinaryUploads(failedCleanup);
+          toast.success(`Category "${title}" updated successfully! 🌸`);
+        } else {
+          await addCategory(categoryData);
+          const failedCleanup = await cleanupRemovedCloudinaryImages(
+            pendingCloudinaryUploads,
+            [categoryData.image, categoryData.bannerImage],
+          );
+          setPendingCloudinaryUploads(failedCleanup);
+          toast.success(`Category "${title}" created and published! 🌸`);
+        }
 
-      setIsModalOpen(false);
+        setIsModalOpen(false);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to save category.");
+      }
     },
     [
       title,
@@ -220,6 +229,7 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
       ritualStepLabel,
       featured,
       itemCount,
+      pendingCloudinaryUploads,
       editingCategory,
       updateCategory,
       addCategory,

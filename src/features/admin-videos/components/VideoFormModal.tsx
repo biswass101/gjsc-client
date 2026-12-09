@@ -18,7 +18,7 @@ interface VideoFormModalProps {
   onOpenChange: (open: boolean) => void;
   editingVideo: AdminFeaturedVideo | null;
   products: AdminProduct[];
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (e: React.FormEvent) => void | Promise<void>;
 
   // Media & Creator State
   title: string;
@@ -31,6 +31,7 @@ interface VideoFormModalProps {
   setViews: (v: string) => void;
   thumbnail: string;
   setThumbnail: (v: string) => void;
+  onThumbnailUploaded: (url: string) => void;
   videoUrl: string;
   setVideoUrl: (v: string) => void;
   creatorName: string;
@@ -75,6 +76,7 @@ export function VideoFormModal({
   setViews,
   thumbnail,
   setThumbnail,
+  onThumbnailUploaded,
   videoUrl,
   setVideoUrl,
   creatorName,
@@ -126,6 +128,7 @@ export function VideoFormModal({
               setViews={setViews}
               thumbnail={thumbnail}
               setThumbnail={setThumbnail}
+              onThumbnailUploaded={onThumbnailUploaded}
               videoUrl={videoUrl}
               setVideoUrl={setVideoUrl}
               creatorName={creatorName}

@@ -22,6 +22,7 @@ interface VideoContentFieldsProps {
   setViews: (v: string) => void;
   thumbnail: string;
   setThumbnail: (v: string) => void;
+  onThumbnailUploaded: (url: string) => void;
   videoUrl: string;
   setVideoUrl: (v: string) => void;
 }
@@ -37,6 +38,7 @@ export function VideoContentFields({
   setViews,
   thumbnail,
   setThumbnail,
+  onThumbnailUploaded,
   videoUrl,
   setVideoUrl,
 }: VideoContentFieldsProps) {
@@ -106,6 +108,7 @@ export function VideoContentFields({
 
       if (res?.url) {
         setThumbnail(res.url);
+        onThumbnailUploaded(res.url);
         toast.success("Thumbnail image uploaded to Cloudinary! ☁️📸");
       }
     } catch (err: any) {
@@ -135,6 +138,17 @@ export function VideoContentFields({
           className="text-xs"
           required
         />
+        {thumbnail !== THUMBNAIL_PRESETS[0]?.url && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setThumbnail(THUMBNAIL_PRESETS[0]?.url || "")}
+            className="h-7 px-2 text-[10px]"
+          >
+            Use default poster
+          </Button>
+        )}
       </div>
 
       <div className="space-y-1.5">

@@ -29,6 +29,7 @@ interface BannerFormModalProps {
   setSubtitle: (val: string) => void;
   imageUrl: string;
   setImageUrl: (val: string) => void;
+  onImageUploaded: (url: string) => void;
   mobileImageUrl: string;
   setMobileImageUrl: (val: string) => void;
   ctaLink: string;
@@ -62,6 +63,7 @@ export function BannerFormModal({
   setSubtitle,
   imageUrl,
   setImageUrl,
+  onImageUploaded,
   mobileImageUrl,
   setMobileImageUrl,
   ctaLink,
@@ -164,6 +166,7 @@ export function BannerFormModal({
             <BannerModalMediaCtaFields
               imageUrl={imageUrl}
               setImageUrl={setImageUrl}
+              onImageUploaded={onImageUploaded}
               mobileImageUrl={mobileImageUrl}
               setMobileImageUrl={setMobileImageUrl}
               ctaLink={ctaLink}

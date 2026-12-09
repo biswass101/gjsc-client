@@ -79,6 +79,7 @@ export default function AdminFlashSalesPage() {
     } catch (err: any) {
       console.error(err);
       toast.error(err?.message || "Failed to save flash sale campaign to database");
+      throw err;
     }
   };
 

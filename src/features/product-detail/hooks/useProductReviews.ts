@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import type { UserReview, ReviewReply } from "../types";
 import { feedbackApi } from "@/lib/api";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import { useShop } from "@/context/shop-context";
 import type { AdminReview } from "@/context/admin-context";
 
@@ -151,6 +152,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewComment, setReviewComment] = useState("");
   const [reviewImages, setReviewImages] = useState<string[]>([]);
+  const [pendingCloudinaryUploads, setPendingCloudinaryUploads] = useState<string[]>([]);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [helpfulClicked, setHelpfulClicked] = useState<Record<string, boolean>>({});
 
@@ -197,7 +199,9 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
         try {
           const res = await feedbackApi.uploadReviewImage(file);
           if (res?.url || (res as any)?.data?.url) {
-            return res.url || (res as any).data.url;
+            const url = res.url || (res as any).data.url;
+            setPendingCloudinaryUploads((prev) => [...prev, url]);
+            return url;
           }
         } catch {
           // Fallback to data URL
@@ -290,6 +294,12 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
         images: parseReviewImages(persisted?.images || reviewImages),
         replies: safeFormatReplies(persisted?.replies, realId),
       };
+
+      const failedCleanup = await cleanupRemovedCloudinaryImages(
+        pendingCloudinaryUploads,
+        persistedReview.images ?? [],
+      );
+      setPendingCloudinaryUploads(failedCleanup);
 
       // Add actual review to UI and reset inputs
       setReviewsList((prev) => [persistedReview, ...prev.filter((r) => r.id !== realId)]);

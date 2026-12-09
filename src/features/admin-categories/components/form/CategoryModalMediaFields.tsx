@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Upload, Loader2, Sparkles } from "lucide-react";
+import { Upload, Loader2, Sparkles, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -155,14 +155,27 @@ export function CategoryModalMediaFields({
             )}
           </Button>
           {bannerImage && (
-            <div className="relative h-10 w-16 rounded-md border border-border overflow-hidden bg-muted shrink-0 shadow-2xs">
-              <img
-                src={resolveBannerImageUrl(bannerImage)}
-                alt="Banner Preview"
-                onError={handleBannerImageError}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <>
+              <div className="relative h-10 w-16 rounded-md border border-border overflow-hidden bg-muted shrink-0 shadow-2xs">
+                <img
+                  src={resolveBannerImageUrl(bannerImage)}
+                  alt="Banner Preview"
+                  onError={handleBannerImageError}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setBannerImage("")}
+                className="shrink-0 text-[10px]"
+                aria-label="Remove category banner image"
+              >
+                <X className="h-3.5 w-3.5" />
+                Remove
+              </Button>
+            </>
           )}
         </div>
       </div>

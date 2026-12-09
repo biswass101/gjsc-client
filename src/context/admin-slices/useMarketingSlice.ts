@@ -319,6 +319,20 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
         }
       } catch (err) {
         console.error("Failed to persist banner to MySQL backend:", err);
+        setBanners((prev) => {
+          const next = prev.filter((item) => item.id !== tempId);
+          if (typeof window !== "undefined") {
+            try {
+              const raw = localStorage.getItem(STORAGE_KEY);
+              const current = raw ? JSON.parse(raw) : {};
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, banners: next }));
+            } catch (storageError) {
+              console.warn("Failed to update banner cache after create rollback:", storageError);
+            }
+          }
+          return next;
+        });
+        throw err;
       }
 
       return newBanner;
@@ -390,6 +404,22 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
         }
       } catch (err) {
         console.error(`Failed to update banner #${id} in backend:`, err);
+        if (targetBanner) {
+          setBanners((prev) => {
+            const next = prev.map((item) => (item.id === id ? targetBanner : item));
+            if (typeof window !== "undefined") {
+              try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const current = raw ? JSON.parse(raw) : {};
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, banners: next }));
+              } catch (storageError) {
+                console.warn("Failed to update banner cache after edit rollback:", storageError);
+              }
+            }
+            return next;
+          });
+        }
+        throw err;
       }
     },
     [banners, addActivityLog],
@@ -425,7 +455,7 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
 
   // FEATURED VIDEOS ACTIONS
   const addFeaturedVideo = useCallback(
-    (video: Omit<AdminFeaturedVideo, "id" | "createdAt">): AdminFeaturedVideo => {
+    async (video: Omit<AdminFeaturedVideo, "id" | "createdAt">): Promise<AdminFeaturedVideo> => {
       const tempId = `vid-${Date.now()}`;
       const newVideo: AdminFeaturedVideo = {
         ...video,
@@ -436,8 +466,8 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
       addActivityLog("Created Featured Video", newVideo.title, `Creator: ${newVideo.creatorName}`);
 
       // Persist to backend database
-      adminApi
-        .createVideo({
+      try {
+        const saved = await adminApi.createVideo({
           title: video.title,
           caption: video.caption,
           creatorName: video.creatorName,
@@ -456,26 +486,26 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
           active: video.active,
           featured: video.featured,
           order: video.order,
-        })
-        .then((saved) => {
-          if (saved && (saved.id || saved.numericId)) {
-            const formatted = formatApiVideo(saved);
-            setFeaturedVideos((prev) =>
-              prev.map((item) => (item.id === tempId ? formatted : item)),
-            );
-          }
-        })
-        .catch((err) => {
-          console.error("Failed to persist video to MySQL backend:", err);
         });
-
-      return newVideo;
+        if (saved && (saved.id || saved.numericId)) {
+          const formatted = formatApiVideo(saved);
+          setFeaturedVideos((prev) =>
+            prev.map((item) => (item.id === tempId ? formatted : item)),
+          );
+          return formatted;
+        }
+        return newVideo;
+      } catch (err) {
+        console.error("Failed to persist video to MySQL backend:", err);
+        setFeaturedVideos((prev) => prev.filter((item) => item.id !== tempId));
+        throw err;
+      }
     },
     [addActivityLog],
   );
 
   const updateFeaturedVideo = useCallback(
-    (id: string, updates: Partial<AdminFeaturedVideo>) => {
+    async (id: string, updates: Partial<AdminFeaturedVideo>): Promise<void> => {
       setFeaturedVideos((prev) => prev.map((v) => (v.id === id ? { ...v, ...updates } : v)));
       addActivityLog("Updated Featured Video", id);
 
@@ -503,9 +533,12 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
           payload.productImage = updates.product.image;
         }
 
-        adminApi.updateVideo(numericId, payload).catch((err) => {
+        try {
+          await adminApi.updateVideo(numericId, payload);
+        } catch (err) {
           console.error(`Failed to update video #${id} in backend:`, err);
-        });
+          throw err;
+        }
       }
     },
     [addActivityLog],

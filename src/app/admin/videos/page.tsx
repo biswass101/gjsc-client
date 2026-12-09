@@ -113,6 +113,7 @@ export default function AdminVideosPage() {
         setViews={form.setViews}
         thumbnail={form.thumbnail}
         setThumbnail={form.setThumbnail}
+        onThumbnailUploaded={form.handleThumbnailUploaded}
         videoUrl={form.videoUrl}
         setVideoUrl={form.setVideoUrl}
         creatorName={form.creatorName}

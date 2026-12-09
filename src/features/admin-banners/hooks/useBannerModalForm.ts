@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { AdminBanner, useAdmin } from "@/context/admin-context";
 import { PAGE_KEYS, DEFAULT_BANNER_PRESETS } from "../constants";
 import { resolveBannerImageUrl } from "../utils/bannerImageHelper";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 
 function hexToRgba(hex: string, alpha: number) {
   const cleanHex = hex.replace("#", "");
@@ -23,6 +24,7 @@ export function useBannerModalForm() {
   const [badge, setBadge] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [mobileImageUrl, setMobileImageUrl] = useState("");
+  const [pendingCloudinaryUploads, setPendingCloudinaryUploads] = useState<string[]>([]);
   const [ctaText, setCtaText] = useState("");
   const [ctaLink, setCtaLink] = useState("/shop");
   const [active, setActive] = useState(true);
@@ -41,6 +43,10 @@ export function useBannerModalForm() {
       const pageBanners = banners.filter((b) => b.pageKey === newKey);
       setOrder(String(pageBanners.length + 1));
     }
+  };
+
+  const handleImageUploaded = (url: string) => {
+    setPendingCloudinaryUploads((prev) => [...prev, url]);
   };
 
   const openCreateModal = () => {
@@ -121,11 +127,31 @@ export function useBannerModalForm() {
     };
 
     if (editingBanner) {
-      await updateBanner(editingBanner.id, payload);
-      toast.success(title.trim() ? `Banner "${title}" updated! 🌸` : "Banner updated! 🌸");
+      try {
+        await updateBanner(editingBanner.id, payload);
+        const failedCleanup = await cleanupRemovedCloudinaryImages(
+          [editingBanner.imageUrl, editingBanner.mobileImageUrl, ...pendingCloudinaryUploads],
+          [payload.imageUrl, payload.mobileImageUrl],
+        );
+        setPendingCloudinaryUploads(failedCleanup);
+        toast.success(title.trim() ? `Banner "${title}" updated! 🌸` : "Banner updated! 🌸");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to update banner.");
+        return;
+      }
     } else {
-      await addBanner(payload);
-      toast.success(title.trim() ? `Banner "${title}" published! 🌸` : `Banner published to ${pageTitle}! 🌸`);
+      try {
+        await addBanner(payload);
+        const failedCleanup = await cleanupRemovedCloudinaryImages(
+          pendingCloudinaryUploads,
+          [payload.imageUrl, payload.mobileImageUrl],
+        );
+        setPendingCloudinaryUploads(failedCleanup);
+        toast.success(title.trim() ? `Banner "${title}" published! 🌸` : `Banner published to ${pageTitle}! 🌸`);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to create banner.");
+        return;
+      }
     }
 
     setIsModalOpen(false);
@@ -147,6 +173,7 @@ export function useBannerModalForm() {
     setImageUrl,
     mobileImageUrl,
     setMobileImageUrl,
+    handleImageUploaded,
     ctaText,
     setCtaText,
     ctaLink,

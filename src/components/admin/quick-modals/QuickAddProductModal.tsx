@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRANDS, CATEGORIES } from "@/lib/catalog";
 import { adminApi } from "@/lib/api";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import { useAdmin } from "@/context/admin-context";
 import { toast } from "sonner";
 
@@ -39,6 +40,7 @@ export function QuickAddProductModal({ open, onOpenChange }: QuickAddProductModa
   const [prodGallery, setProdGallery] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [uploadedCloudinaryImages, setUploadedCloudinaryImages] = useState<string[]>([]);
 
   const handleUploadFiles = async (files: FileList | null, asCover: boolean) => {
     if (!files || files.length === 0) return;
@@ -51,7 +53,10 @@ export function QuickAddProductModal({ open, onOpenChange }: QuickAddProductModa
           continue;
         }
         const data = await adminApi.uploadImage(file);
-        if (data?.url) uploaded.push(data.url);
+        if (data?.url) {
+          setUploadedCloudinaryImages((prev) => [...prev, data.url]);
+          uploaded.push(data.url);
+        }
       }
 
       if (uploaded.length > 0) {
@@ -142,6 +147,11 @@ export function QuickAddProductModal({ open, onOpenChange }: QuickAddProductModa
         pao: "12M",
       });
 
+      const failedCleanup = await cleanupRemovedCloudinaryImages(
+        uploadedCloudinaryImages,
+        allImages,
+      );
+      setUploadedCloudinaryImages(failedCleanup);
       toast.success(`Product "${prodName}" added to catalog! 🌸`);
       onOpenChange(false);
       setProdName("");

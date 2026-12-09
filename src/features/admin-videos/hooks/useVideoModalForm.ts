@@ -2,13 +2,19 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import type { AdminFeaturedVideo, AdminProduct } from "@/context/admin-context";
 import { AVATAR_PRESETS, THUMBNAIL_PRESETS, SAMPLE_VIDEO_PRESETS } from "../data/videoConstants";
 
 export function useVideoModalForm(
   products: AdminProduct[],
-  addFeaturedVideo: (video: Omit<AdminFeaturedVideo, "id">) => void,
-  updateFeaturedVideo: (id: string, updates: Partial<AdminFeaturedVideo>) => void,
+  addFeaturedVideo: (
+    video: Omit<AdminFeaturedVideo, "id" | "createdAt">,
+  ) => Promise<AdminFeaturedVideo> | AdminFeaturedVideo,
+  updateFeaturedVideo: (
+    id: string,
+    updates: Partial<AdminFeaturedVideo>,
+  ) => Promise<void> | void,
 ) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVideo, setEditingVideo] = useState<AdminFeaturedVideo | null>(null);
@@ -32,6 +38,11 @@ export function useVideoModalForm(
   const [active, setActive] = useState(true);
   const [order, setOrder] = useState("1");
   const [featured, setFeatured] = useState(false);
+  const [pendingThumbnailUploads, setPendingThumbnailUploads] = useState<string[]>([]);
+
+  const handleThumbnailUploaded = (url: string) => {
+    setPendingThumbnailUploads((prev) => [...prev, url]);
+  };
 
   // Handle product dropdown selection
   const handleSelectProduct = (slug: string) => {
@@ -106,7 +117,7 @@ export function useVideoModalForm(
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!title.trim()) {
@@ -148,15 +159,29 @@ export function useVideoModalForm(
       featured,
     };
 
-    if (editingVideo) {
-      updateFeaturedVideo(editingVideo.id, payload);
-      toast.success("Featured video reel updated! 🌸");
-    } else {
-      addFeaturedVideo(payload);
-      toast.success("New featured video added to homepage! 🌸");
-    }
+    try {
+      if (editingVideo) {
+        await updateFeaturedVideo(editingVideo.id, payload);
+        const failedCleanup = await cleanupRemovedCloudinaryImages(
+          [editingVideo.thumbnail, ...pendingThumbnailUploads],
+          [payload.thumbnail],
+        );
+        setPendingThumbnailUploads(failedCleanup);
+        toast.success("Featured video reel updated! 🌸");
+      } else {
+        await addFeaturedVideo(payload);
+        const failedCleanup = await cleanupRemovedCloudinaryImages(
+          pendingThumbnailUploads,
+          [payload.thumbnail],
+        );
+        setPendingThumbnailUploads(failedCleanup);
+        toast.success("New featured video added to homepage! 🌸");
+      }
 
-    setIsModalOpen(false);
+      setIsModalOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to save featured video.");
+    }
   };
 
   return {
@@ -179,6 +204,7 @@ export function useVideoModalForm(
     setViews,
     thumbnail,
     setThumbnail,
+    handleThumbnailUploaded,
     videoUrl,
     setVideoUrl,
     selectedProductSlug,

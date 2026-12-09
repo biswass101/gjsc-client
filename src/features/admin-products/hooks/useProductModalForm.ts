@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import { BRANDS, CATEGORIES } from "@/lib/catalog";
 import type { AdminProduct } from "@/context/admin-context";
 import { useProductFormState } from "./useProductFormState";
@@ -202,6 +203,11 @@ export function useProductModalForm(
           sku: formState.formSku.trim() || editingProduct.sku,
           barcode: formState.formBarcode.trim() || editingProduct.barcode,
         });
+        const failedCleanup = await cleanupRemovedCloudinaryImages(
+          [editingProduct.image, ...(editingProduct.images || []), ...formState.uploadedCloudinaryImages],
+          allImages,
+        );
+        formState.setUploadedCloudinaryImages(failedCleanup);
         toast.success(`Updated "${formState.formName}" successfully! ✨`);
       } else {
         await addProduct({
@@ -215,6 +221,11 @@ export function useProductModalForm(
           rating: 5.0,
           reviewsCount: 1,
         });
+        const failedCleanup = await cleanupRemovedCloudinaryImages(
+          formState.uploadedCloudinaryImages,
+          allImages,
+        );
+        formState.setUploadedCloudinaryImages(failedCleanup);
         toast.success(`Product "${formState.formName}" added to catalog! 🌸`);
       }
 

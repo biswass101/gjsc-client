@@ -19,6 +19,7 @@ import { resolveBannerImageUrl, handleBannerImageError } from "../../utils/banne
 interface BannerModalMediaCtaFieldsProps {
   imageUrl: string;
   setImageUrl: (val: string) => void;
+  onImageUploaded: (url: string) => void;
   mobileImageUrl: string;
   setMobileImageUrl: (val: string) => void;
   ctaLink: string;
@@ -40,6 +41,7 @@ interface BannerModalMediaCtaFieldsProps {
 export function BannerModalMediaCtaFields({
   imageUrl,
   setImageUrl,
+  onImageUploaded,
   mobileImageUrl,
   setMobileImageUrl,
   ctaLink,
@@ -104,6 +106,7 @@ export function BannerModalMediaCtaFields({
       if (res?.url) {
         const cleanUrl = resolveBannerImageUrl(res.url);
         setImageUrl(cleanUrl);
+        onImageUploaded(cleanUrl);
         toast.success("Image uploaded successfully! 🌸");
       }
     } catch (err: any) {
@@ -134,6 +137,7 @@ export function BannerModalMediaCtaFields({
       if (res?.url) {
         const cleanUrl = resolveBannerImageUrl(res.url);
         setMobileImageUrl(cleanUrl);
+        onImageUploaded(cleanUrl);
         toast.success("Mobile image uploaded successfully! 📱");
       }
     } catch (err: any) {
@@ -283,14 +287,31 @@ export function BannerModalMediaCtaFields({
             className="flex-1"
           />
           {(mobilePreviewBlob || mobileImageUrl) && (
-            <div className="relative h-10 w-12 rounded-md border border-border overflow-hidden bg-muted shrink-0 shadow-2xs">
-              <img
-                src={mobilePreviewBlob || resolveBannerImageUrl(mobileImageUrl)}
-                alt="Mobile Preview"
-                className="w-full h-full object-cover"
-                onError={handleBannerImageError}
-              />
-            </div>
+            <>
+              <div className="relative h-10 w-12 rounded-md border border-border overflow-hidden bg-muted shrink-0 shadow-2xs">
+                <img
+                  src={mobilePreviewBlob || resolveBannerImageUrl(mobileImageUrl)}
+                  alt="Mobile Preview"
+                  className="w-full h-full object-cover"
+                  onError={handleBannerImageError}
+                />
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setMobilePreviewBlob?.(null);
+                  setMobileFileInfo(null);
+                  setMobileImageUrl("");
+                }}
+                className="h-8 px-2 text-[10px]"
+                aria-label="Remove mobile banner image"
+              >
+                <X className="h-3 w-3" />
+                Remove
+              </Button>
+            </>
           )}
         </div>
         {mobileFileInfo && (

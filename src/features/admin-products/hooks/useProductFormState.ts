@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { BRANDS, CATEGORIES } from "@/lib/catalog";
 import { adminApi } from "@/lib/api";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import type { AdminProduct } from "@/context/admin-context";
 import { FORM_TABS } from "../data/productConstants";
 import type { ProductFormTab } from "../types";
@@ -53,6 +54,7 @@ export function useProductFormState() {
   const [newGalleryInput, setNewGalleryInput] = useState("");
   const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+  const [uploadedCloudinaryImages, setUploadedCloudinaryImages] = useState<string[]>([]);
 
   const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
 
@@ -70,6 +72,7 @@ export function useProductFormState() {
     try {
       const data = await adminApi.uploadImage(file);
       if (data?.url) {
+        setUploadedCloudinaryImages((prev) => [...prev, data.url]);
         setFormImage(data.url);
         setFormGallery((prev) => [data.url, ...prev.filter((img) => img !== data.url)]);
         toast.success("Cover image uploaded to Cloudinary! ☁️");
@@ -107,6 +110,7 @@ export function useProductFormState() {
       for (const file of validFiles) {
         const data = await adminApi.uploadImage(file);
         if (data?.url) {
+          setUploadedCloudinaryImages((prev) => [...prev, data.url]);
           uploadedUrls.push(data.url);
         }
       }
@@ -326,6 +330,8 @@ export function useProductFormState() {
     handleRemoveGalleryImage,
     isUploadingCover,
     isUploadingGallery,
+    uploadedCloudinaryImages,
+    setUploadedCloudinaryImages,
     handleUploadCover,
     handleUploadGallery,
     handleClearCover,

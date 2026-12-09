@@ -261,6 +261,14 @@ export const adminApi = {
     return apiClient.upload('/uploads/image', formData);
   },
 
+  deleteImages(urls: string[]): Promise<{
+    results: Array<{
+      url: string;
+      status: 'deleted' | 'in_use' | 'not_managed' | 'not_found' | 'not_owner' | 'failed';
+    }>;
+  }> {
+    return apiClient.delete('/uploads/images', { body: { urls } });
+  },
 
   // Flash Sales Management
   getFlashSales(): Promise<any[]> {

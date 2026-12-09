@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { adminApi } from "@/lib/api/admin";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +49,7 @@ export default function AdminJournalPage() {
   const [form, setForm] = useState<JournalFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pendingCloudinaryUploads, setPendingCloudinaryUploads] = useState<string[]>([]);
 
   const loadArticles = async () => {
     try {
@@ -95,6 +97,7 @@ export default function AdminJournalPage() {
       setUploading(true);
       const res = await adminApi.uploadImage(file);
       if (res?.url) {
+        setPendingCloudinaryUploads((prev) => [...prev, res.url]);
         setForm((prev) => ({ ...prev, coverImage: res.url }));
         toast.success("Cover image uploaded to Cloudinary!");
       }
@@ -109,6 +112,9 @@ export default function AdminJournalPage() {
     e.preventDefault();
     try {
       setSaving(true);
+      const previousCover = editingId
+        ? articles.find((article) => String(article.id) === String(editingId))?.coverImage
+        : undefined;
       if (editingId) {
         await adminApi.updateJournalArticle(editingId, form);
         toast.success("Journal article updated!");
@@ -119,6 +125,11 @@ export default function AdminJournalPage() {
         });
         toast.success("Journal article created!");
       }
+      const failedCleanup = await cleanupRemovedCloudinaryImages(
+        [previousCover, ...pendingCloudinaryUploads],
+        [form.coverImage],
+      );
+      setPendingCloudinaryUploads(failedCleanup);
       setIsOpen(false);
       await loadArticles();
     } catch (err: any) {

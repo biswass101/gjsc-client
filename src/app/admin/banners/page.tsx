@@ -42,6 +42,7 @@ export default function AdminBannersPage() {
     setBadge,
     imageUrl,
     setImageUrl,
+    handleImageUploaded,
     mobileImageUrl,
     setMobileImageUrl,
     ctaLink,
@@ -119,6 +120,7 @@ export default function AdminBannersPage() {
         setSubtitle={setSubtitle}
         imageUrl={imageUrl}
         setImageUrl={setImageUrl}
+        onImageUploaded={handleImageUploaded}
         mobileImageUrl={mobileImageUrl}
         setMobileImageUrl={setMobileImageUrl}
         ctaLink={ctaLink}

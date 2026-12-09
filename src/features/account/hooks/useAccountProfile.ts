@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import type { User } from "@/types";
 import type { UserGender } from "@/types/user";
 import { apiClient, tokenStorage } from "@/lib/api";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import type { ProfileUpdateInput } from "@/context/shop-types";
 
 async function resizeAvatarDataUrl(file: File): Promise<string> {
@@ -46,6 +47,7 @@ export function useAccountProfile(
   const [gender, setGender] = useState<UserGender | "">(user?.gender || "");
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const [tempAvatar, setTempAvatar] = useState<string | undefined>(user?.avatar);
+  const [pendingCloudinaryUploads, setPendingCloudinaryUploads] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -92,6 +94,7 @@ export function useAccountProfile(
           const uploaded = await apiClient.upload<{ url: string }>("/uploads/image", formData);
           if (uploaded?.url && !uploaded.url.startsWith("data:")) {
             setTempAvatar(uploaded.url);
+            setPendingCloudinaryUploads((prev) => [...prev, uploaded.url]);
             toast.success("Photo uploaded! Click 'Save Changes' to apply.");
             return;
           }
@@ -140,6 +143,11 @@ export function useAccountProfile(
         gender: gender ? gender : null,
         avatar: tempAvatar ?? null,
       });
+      const failedCleanup = await cleanupRemovedCloudinaryImages(
+        [avatar, ...pendingCloudinaryUploads],
+        [tempAvatar],
+      );
+      setPendingCloudinaryUploads(failedCleanup);
       setAvatar(tempAvatar);
       setIsEditingProfile(false);
       toast.success("Profile updated successfully!");

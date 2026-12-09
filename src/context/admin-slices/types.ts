@@ -130,8 +130,8 @@ export interface AdminContextType {
   resetBanners?: () => void;
 
   // Featured Videos Operations
-  addFeaturedVideo: (video: Omit<AdminFeaturedVideo, "id" | "createdAt">) => AdminFeaturedVideo;
-  updateFeaturedVideo: (id: string, updates: Partial<AdminFeaturedVideo>) => void;
+  addFeaturedVideo: (video: Omit<AdminFeaturedVideo, "id" | "createdAt">) => Promise<AdminFeaturedVideo>;
+  updateFeaturedVideo: (id: string, updates: Partial<AdminFeaturedVideo>) => Promise<void>;
   deleteFeaturedVideo: (id: string) => void;
   toggleFeaturedVideo: (id: string) => void;
   reorderFeaturedVideos: (orderedIds: string[]) => void;

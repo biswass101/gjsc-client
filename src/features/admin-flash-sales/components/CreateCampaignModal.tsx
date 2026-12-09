@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { UploadCloud, Image as ImageIcon, X, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { adminApi } from "@/lib/api";
+import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import type { AdminFlashSale } from "@/types";
 
 interface CreateCampaignModalProps {
@@ -40,6 +41,7 @@ export function CreateCampaignModal({
   const [isActive, setIsActive] = useState(true);
   const [loading, setLoading] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [pendingCloudinaryUploads, setPendingCloudinaryUploads] = useState<string[]>([]);
   const [showManualUrl, setShowManualUrl] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -86,6 +88,7 @@ export function CreateCampaignModal({
       const res = await adminApi.uploadImage(file);
       if (res?.url) {
         setBannerUrl(res.url);
+        setPendingCloudinaryUploads((prev) => [...prev, res.url]);
         toast.success("Promotional banner uploaded to Cloudinary! 🌸");
       }
     } catch (err: any) {
@@ -115,6 +118,11 @@ export function CreateCampaignModal({
         bannerUrl: bannerUrl.trim() || null,
         isActive,
       });
+      const failedCleanup = await cleanupRemovedCloudinaryImages(
+        [editingCampaign?.bannerUrl, ...pendingCloudinaryUploads],
+        [bannerUrl],
+      );
+      setPendingCloudinaryUploads(failedCleanup);
       onClose();
     } finally {
       setLoading(false);

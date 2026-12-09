@@ -248,7 +248,8 @@ export function useCatalogSlice(addActivityLog: AddActivityLogFn) {
       } catch (error) {
         console.error("Failed to persist category to backend:", error);
         toast.error("Failed to save category to database.");
-        return optimisticCat;
+        setCategories((prev) => prev.filter((category) => category.id !== tempId));
+        throw error;
       }
     },
     [addActivityLog],
@@ -256,6 +257,7 @@ export function useCatalogSlice(addActivityLog: AddActivityLogFn) {
 
   const updateCategory = useCallback(
     async (id: string, updates: Partial<AdminCategory>): Promise<void> => {
+      const existingCategory = categories.find((category) => category.id === id);
       setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
       addActivityLog("Updated Category", id);
 
@@ -285,9 +287,15 @@ export function useCatalogSlice(addActivityLog: AddActivityLogFn) {
       } catch (error) {
         console.error("Failed to update category on backend:", error);
         toast.error("Failed to sync category changes with database.");
+        if (existingCategory) {
+          setCategories((prev) =>
+            prev.map((category) => (category.id === id ? existingCategory : category)),
+          );
+        }
+        throw error;
       }
     },
-    [addActivityLog],
+    [addActivityLog, categories],
   );
 
   const deleteCategory = useCallback(
