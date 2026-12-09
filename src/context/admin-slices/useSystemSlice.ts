@@ -13,10 +13,10 @@ import {
   INITIAL_FAQS,
   INITIAL_MERCHANDISING,
   INITIAL_SETTINGS,
-  INITIAL_NOTIFICATIONS,
 } from "../admin-seed";
 import type { AddActivityLogFn } from "./types";
-import { adminApi, systemApi, tokenStorage } from "@/lib/api";
+import { adminApi, notificationsApi, systemApi, tokenStorage } from "@/lib/api";
+import { toast } from "sonner";
 
 function parseReviewImages(val: unknown): string[] {
   if (!val) return [];
@@ -48,9 +48,10 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
   const [faqs, setFaqs] = useState<AdminFaq[]>(INITIAL_FAQS);
   const [merchandising, setMerchandising] = useState<AdminMerchandising>(INITIAL_MERCHANDISING);
   const [settings, setSettings] = useState<AdminSettings>(INITIAL_SETTINGS);
-  const [notifications, setNotifications] = useState<AdminNotification[]>(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
 
   const settingsRef = useRef<AdminSettings>(settings);
+  const notificationLoadErrorShown = useRef(false);
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
@@ -70,6 +71,51 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
     }
     return settingsRef.current;
   }, []);
+
+  const refreshNotifications = useCallback(async () => {
+    if (!tokenStorage.get()) {
+      setNotifications([]);
+      notificationLoadErrorShown.current = false;
+      return;
+    }
+
+    try {
+      const items = await notificationsApi.getNotifications();
+      notificationLoadErrorShown.current = false;
+      setNotifications(
+        items.map((item) => {
+          const createdAt = new Date(item.createdAt);
+          return {
+            id: String(item.id),
+            title: item.title,
+            message: item.message,
+            time: Number.isNaN(createdAt.getTime())
+              ? ""
+              : new Intl.DateTimeFormat(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                }).format(createdAt),
+            read: item.read,
+            type: item.type,
+            link: item.link,
+          };
+        }),
+      );
+    } catch (error) {
+      if (!notificationLoadErrorShown.current) {
+        notificationLoadErrorShown.current = true;
+        toast.error("Could not load notifications", {
+          description: error instanceof Error ? error.message : "Please try again later.",
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshNotifications();
+    const interval = window.setInterval(() => void refreshNotifications(), 60_000);
+    return () => window.clearInterval(interval);
+  }, [refreshNotifications]);
 
   // Sync settings from backend MySQL database on mount
   useEffect(() => {
@@ -374,25 +420,50 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
   );
 
   // NOTIFICATIONS
-  const markNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  }, []);
+  const markNotificationRead = useCallback(
+    (id: string) => {
+      const previous = notifications;
+      setNotifications((items) =>
+        items.map((notification) =>
+          notification.id === id ? { ...notification, read: true } : notification,
+        ),
+      );
+      void notificationsApi.markRead(id).catch((error: unknown) => {
+        setNotifications(previous);
+        toast.error("Could not update notification", {
+          description: error instanceof Error ? error.message : "Please try again later.",
+        });
+      });
+    },
+    [notifications],
+  );
 
   const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  }, []);
+    const previous = notifications;
+    setNotifications((items) => items.map((notification) => ({ ...notification, read: true })));
+    void notificationsApi.markAllRead().catch((error: unknown) => {
+      setNotifications(previous);
+      toast.error("Could not update notifications", {
+        description: error instanceof Error ? error.message : "Please try again later.",
+      });
+    });
+  }, [notifications]);
 
   const clearNotifications = useCallback(() => {
     setNotifications([]);
-  }, []);
+    void notificationsApi.clearAll().catch((error: unknown) => {
+      toast.error("Could not clear notifications", {
+        description: error instanceof Error ? error.message : "Please try again later.",
+      });
+      void refreshNotifications();
+    });
+  }, [refreshNotifications]);
 
   const resetPageMetas = useCallback(() => setPageMetas(INITIAL_PAGE_METAS), []);
   const resetReviews = useCallback(() => setReviews(INITIAL_REVIEWS), []);
   const resetFaqs = useCallback(() => setFaqs(INITIAL_FAQS), []);
   const resetMerchandising = useCallback(() => setMerchandising(INITIAL_MERCHANDISING), []);
   const resetSettings = useCallback(() => setSettings(INITIAL_SETTINGS), []);
-  const resetNotifications = useCallback(() => setNotifications(INITIAL_NOTIFICATIONS), []);
-
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
   return {
@@ -428,6 +499,5 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
     resetFaqs,
     resetMerchandising,
     resetSettings,
-    resetNotifications,
   };
 }

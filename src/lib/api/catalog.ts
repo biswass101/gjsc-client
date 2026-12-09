@@ -1,5 +1,5 @@
-import { apiClient } from '../api-client';
-import type { Product } from '@/types';
+import { apiClient } from "../api-client";
+import type { Product } from "@/types";
 
 export interface CatalogQuery {
   [key: string]: string | number | boolean | undefined | null;
@@ -17,7 +17,19 @@ export interface CatalogQuery {
   discountOnly?: boolean | undefined;
   minPrice?: number | undefined;
   maxPrice?: number | undefined;
-  sortBy?: 'featured' | 'price_asc' | 'price_desc' | 'rating' | 'newest' | 'bestseller' | 'popular' | 'trending' | 'views' | undefined;
+  minRating?: number | undefined;
+  inStockOnly?: boolean | undefined;
+  sortBy?:
+    | "featured"
+    | "price_asc"
+    | "price_desc"
+    | "rating"
+    | "newest"
+    | "bestseller"
+    | "popular"
+    | "trending"
+    | "views"
+    | undefined;
 }
 
 export interface ProductsResponse {
@@ -42,11 +54,11 @@ export interface PaginatedItemsResponse<T = any> {
 
 export const catalogApi = {
   getProducts(params?: CatalogQuery): Promise<ProductsResponse> {
-    return apiClient.get<ProductsResponse>('/products', params);
+    return apiClient.get<ProductsResponse>("/products", params);
   },
 
   getHomeSections(): Promise<any> {
-    return apiClient.get<any>('/products/home-sections');
+    return apiClient.get<any>("/products/home-sections");
   },
 
   getProductBySlug(slug: string): Promise<any> {
@@ -59,7 +71,7 @@ export const catalogApi = {
     search?: string | undefined;
     featured?: boolean | undefined;
   }): Promise<any> {
-    return apiClient.get<any>('/brands', params);
+    return apiClient.get<any>("/brands", params);
   },
 
   getBrandBySlug(slug: string): Promise<any> {
@@ -72,7 +84,7 @@ export const catalogApi = {
     search?: string | undefined;
     parent?: string | undefined;
   }): Promise<any> {
-    return apiClient.get<any>('/categories', params);
+    return apiClient.get<any>("/categories", params);
   },
 
   getCategoryBySlug(slug: string): Promise<any> {
@@ -84,7 +96,7 @@ export const catalogApi = {
     limit?: number | undefined;
     search?: string | undefined;
   }): Promise<any> {
-    return apiClient.get<any>('/collections', params);
+    return apiClient.get<any>("/collections", params);
   },
 
   getCollectionBySlug(slug: string): Promise<any> {
@@ -92,6 +104,6 @@ export const catalogApi = {
   },
 
   getPreOrders(): Promise<any[]> {
-    return apiClient.get<any[]>('/pre-orders');
+    return apiClient.get<any[]>("/pre-orders");
   },
 };

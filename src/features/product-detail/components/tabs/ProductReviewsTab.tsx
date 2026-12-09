@@ -5,7 +5,10 @@ import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/types";
 import type { UserReview } from "../../types";
-import { ProductReviewSummaryCard, RatingDistributionRow } from "../reviews/ProductReviewSummaryCard";
+import {
+  ProductReviewSummaryCard,
+  RatingDistributionRow,
+} from "../reviews/ProductReviewSummaryCard";
 import { ProductReviewItem } from "../reviews/ProductReviewItem";
 
 interface ProductReviewsTabProps {
@@ -52,14 +55,14 @@ export function ProductReviewsTab({
   const totalReviews = reviewsList.length;
 
   const averageRating = useMemo(() => {
-    if (totalReviews === 0) return product.rating || 5.0;
-    const sum = reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0);
+    if (totalReviews === 0) return product.rating;
+    const sum = reviewsList.reduce((acc, r) => acc + Number(r.rating ?? 0), 0);
     return Number((sum / totalReviews).toFixed(1));
   }, [reviewsList, totalReviews, product.rating]);
 
   const distribution = useMemo<RatingDistributionRow[]>(() => {
     return [5, 4, 3, 2, 1].map((stars) => {
-      const count = reviewsList.filter((r) => Math.round(Number(r.rating || 5)) === stars).length;
+      const count = reviewsList.filter((r) => Math.round(Number(r.rating ?? 0)) === stars).length;
       const pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
       return { stars, count, pct };
     });
@@ -119,7 +122,8 @@ export function ProductReviewsTab({
                 No Reviews for This Formulation Yet
               </h4>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                Be the first to share your Japanese ritual experience and results with our community.
+                Be the first to share your Japanese ritual experience and results with our
+                community.
               </p>
             </div>
             <Button

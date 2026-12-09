@@ -15,8 +15,15 @@ import { PRODUCTS } from "@/lib/catalog";
 import type { Product, CartLine, User, Notification } from "@/types";
 import type { UserGender } from "@/types/user";
 import { resolveCustomAvatarUrl } from "@/lib/avatar";
-import { DEMO_NOTIFICATIONS, ShopContextType, type ProfileUpdateInput } from "./shop-types";
-import { authApi, catalogApi, customerApi, systemApi, tokenStorage } from "@/lib/api";
+import { ShopContextType, type ProfileUpdateInput } from "./shop-types";
+import {
+  authApi,
+  catalogApi,
+  customerApi,
+  notificationsApi,
+  systemApi,
+  tokenStorage,
+} from "@/lib/api";
 import { AUTH_EXPIRED_EVENT } from "@/lib/api-client";
 import type { GoogleAuthPayload, FacebookAuthPayload } from "@/lib/api/auth";
 import type { BackendCartResponse } from "@/lib/api/customer";
@@ -94,6 +101,27 @@ function normalizeCatalogProduct(raw: any): Product {
   };
 }
 
+function mapBackendNotifications(
+  items: Awaited<ReturnType<typeof notificationsApi.getNotifications>>,
+): Notification[] {
+  return items.map((item) => {
+    const createdAt = new Date(item.createdAt);
+    return {
+      id: String(item.id),
+      title: item.title,
+      body: item.message,
+      time: Number.isNaN(createdAt.getTime())
+        ? ""
+        : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
+            createdAt,
+          ),
+      read: item.read,
+      type: item.type,
+      link: item.link,
+    };
+  });
+}
+
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [catalogMap, setCatalogMap] = useState<Record<string, Product>>({});
@@ -102,7 +130,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [recent, setRecent] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [notifications, setNotifications] = useState<Notification[]>(DEMO_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
 
   // Track slugs we've already attempted on-demand fetch for so we don't loop
@@ -348,10 +376,42 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }
   }, [syncWishlistFromBackend, applyBackendCart]);
 
+  useEffect(() => {
+    if (!user?.id || !tokenStorage.get()) {
+      setNotifications([]);
+      return;
+    }
+
+    let cancelled = false;
+    let hasLoaded = false;
+    const refreshNotifications = async () => {
+      try {
+        const items = await notificationsApi.getNotifications();
+        if (!cancelled) setNotifications(mapBackendNotifications(items));
+      } catch (error) {
+        if (!cancelled && !hasLoaded) {
+          toast.error("Could not load notifications", {
+            description: error instanceof Error ? error.message : "Please try again later.",
+          });
+        }
+      } finally {
+        hasLoaded = true;
+      }
+    };
+
+    void refreshNotifications();
+    const interval = window.setInterval(() => void refreshNotifications(), 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [user?.id]);
+
   // Clear cached user state immediately if token refresh fails anywhere mid-session
   useEffect(() => {
     const handleAuthExpired = () => {
       setUser(null);
+      setNotifications([]);
     };
     window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
     return () => {
@@ -529,22 +589,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     async (email: string, pass: string): Promise<User> => {
       const res = await authApi.login(email, pass);
       const authenticatedUser = normalizeAuthUser(res.user);
+      setNotifications([]);
       setUser(authenticatedUser);
 
       await syncCartAfterAuth(cart);
       void syncWishlistFromBackend(wishlist);
-
-      setNotifications((prev) => [
-        {
-          id: `login-${Date.now()}`,
-          title: "Welcome back!",
-          body: `Signed in as ${res.user.email}`,
-          time: "just now",
-          read: false,
-          type: "system",
-        },
-        ...prev,
-      ]);
 
       return authenticatedUser;
     },
@@ -574,6 +623,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       if (gender) payload.gender = gender;
       const res = await authApi.register(payload);
       const newUser = normalizeAuthUser(res.user);
+      setNotifications([]);
       setUser(newUser);
 
       await syncCartAfterAuth(cart);
@@ -588,22 +638,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     async (payload: GoogleAuthPayload): Promise<User> => {
       const res = await authApi.loginWithGoogle(payload);
       const authedUser = normalizeAuthUser(res.user);
+      setNotifications([]);
       setUser(authedUser);
 
       await syncCartAfterAuth(cart);
       void syncWishlistFromBackend(wishlist);
-
-      setNotifications((prev) => [
-        {
-          id: `login-google-${Date.now()}`,
-          title: "Google Sign-In Successful",
-          body: `Signed in as ${authedUser.email} via Google Account`,
-          time: "just now",
-          read: false,
-          type: "system",
-        },
-        ...prev,
-      ]);
 
       return authedUser;
     },
@@ -614,22 +653,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     async (payload: FacebookAuthPayload): Promise<User> => {
       const res = await authApi.loginWithFacebook(payload);
       const authedUser = normalizeAuthUser(res.user);
+      setNotifications([]);
       setUser(authedUser);
 
       await syncCartAfterAuth(cart);
       void syncWishlistFromBackend(wishlist);
-
-      setNotifications((prev) => [
-        {
-          id: `login-facebook-${Date.now()}`,
-          title: "Facebook Sign-In Successful",
-          body: `Signed in as ${authedUser.email} via Facebook Account`,
-          time: "just now",
-          read: false,
-          type: "system",
-        },
-        ...prev,
-      ]);
 
       return authedUser;
     },
@@ -672,17 +700,47 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     setUser(null);
+    setNotifications([]);
     setWishlist([]);
     setCart([]);
   }, []);
 
-  const markRead = useCallback((id: string) => {
-    setNotifications((ns) => ns.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  }, []);
+  const markRead = useCallback(
+    (id: string) => {
+      const current = notifications.find((notification) => notification.id === id);
+      if (!current || current.read) return;
+
+      setNotifications((items) =>
+        items.map((notification) =>
+          notification.id === id ? { ...notification, read: true } : notification,
+        ),
+      );
+      void notificationsApi.markRead(id).catch((error: unknown) => {
+        setNotifications((items) =>
+          items.map((notification) =>
+            notification.id === id ? { ...notification, read: current.read } : notification,
+          ),
+        );
+        toast.error("Could not update notification", {
+          description: error instanceof Error ? error.message : "Please try again later.",
+        });
+      });
+    },
+    [notifications],
+  );
 
   const markAllRead = useCallback(() => {
-    setNotifications((ns) => ns.map((n) => ({ ...n, read: true })));
-  }, []);
+    const previous = notifications;
+    setNotifications((items) =>
+      items.map((notification) => ({ ...notification, read: true })),
+    );
+    void notificationsApi.markAllRead().catch((error: unknown) => {
+      setNotifications(previous);
+      toast.error("Could not update notifications", {
+        description: error instanceof Error ? error.message : "Please try again later.",
+      });
+    });
+  }, [notifications]);
 
   // Pre-index flash sale items by lowercase slug for instant cart synchronization
   const flashPriceMap = useMemo(() => {

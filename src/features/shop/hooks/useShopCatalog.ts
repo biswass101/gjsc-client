@@ -1,34 +1,157 @@
+"use client";
+
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { adminProductToStorefront } from "@/lib/catalog";
-import { catalogApi } from "@/lib/api/catalog";
+import { catalogApi, type CatalogQuery } from "@/lib/api/catalog";
 import type { ShopFilterState, ShopSortOption } from "../types";
 import type { Product } from "@/types";
 import { useShopFacets } from "./useShopFacets";
 
 export const PER_PAGE = 12;
 
+const FILTER_QUERY_KEYS = [
+  "q",
+  "category",
+  "brand",
+  "concern",
+  "skinType",
+  "badge",
+  "minPrice",
+  "maxPrice",
+  "minRating",
+  "inStockOnly",
+  "onSale",
+] as const;
+
+function parsePageValue(value: string | null, fallback: number, max = Number.MAX_SAFE_INTEGER) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, max) : fallback;
+}
+
+function parseNumberValue(value: string | null, fallback: number) {
+  const parsed = Number(value);
+  return value !== null && Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function parsePositiveNumber(value: string | null, fallback: number) {
+  const parsed = parseNumberValue(value, fallback);
+  return parsed > 0 ? parsed : fallback;
+}
+
+function parseList(value: string | null): string[] {
+  return (
+    value
+      ?.split(",")
+      .map((item) => item.trim())
+      .filter(Boolean) ?? []
+  );
+}
+
+function setOrDelete(params: URLSearchParams, key: string, value: string | undefined) {
+  if (value) params.set(key, value);
+  else params.delete(key);
+}
+
+function syncFilterParams(
+  params: URLSearchParams,
+  filters: ShopFilterState,
+  priceBounds: { min: number; max: number },
+) {
+  setOrDelete(params, "q", filters.searchQuery.trim() || undefined);
+  setOrDelete(params, "category", filters.selectedCategories.join(",") || undefined);
+  setOrDelete(params, "brand", filters.selectedBrands.join(",") || undefined);
+  setOrDelete(params, "concern", filters.selectedConcerns.join(",") || undefined);
+  setOrDelete(params, "skinType", filters.selectedSkinTypes.join(",") || undefined);
+  setOrDelete(params, "badge", filters.selectedBadges.join(",") || undefined);
+  setOrDelete(
+    params,
+    "minPrice",
+    filters.minPrice > priceBounds.min ? String(filters.minPrice) : undefined,
+  );
+  setOrDelete(
+    params,
+    "maxPrice",
+    filters.maxPrice < priceBounds.max ? String(filters.maxPrice) : undefined,
+  );
+  setOrDelete(params, "minRating", filters.minRating > 0 ? String(filters.minRating) : undefined);
+  setOrDelete(params, "inStockOnly", filters.inStockOnly ? "true" : undefined);
+  setOrDelete(params, "onSale", filters.onSaleOnly ? "true" : undefined);
+}
+
+function toApiSort(sortBy: ShopSortOption): CatalogQuery["sortBy"] {
+  switch (sortBy) {
+    case "price-low":
+    case "price_asc":
+      return "price_asc";
+    case "price-high":
+    case "price_desc":
+      return "price_desc";
+    case "rating":
+      return "rating";
+    case "newest":
+      return "newest";
+    case "bestselling":
+    case "popular":
+    case "curated":
+    default:
+      return "popular";
+  }
+}
+
+function parseSort(value: string | null): ShopSortOption {
+  const validSorts: ShopSortOption[] = [
+    "popular",
+    "bestselling",
+    "price-low",
+    "price-high",
+    "price_asc",
+    "price_desc",
+    "rating",
+    "newest",
+    "curated",
+  ];
+  return validSorts.includes(value as ShopSortOption) ? (value as ShopSortOption) : "popular";
+}
+
 export function useShopCatalog() {
   const searchParams = useSearchParams();
-  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParamsString = searchParams?.toString() ?? "";
+
+  const page = parsePageValue(new URLSearchParams(searchParamsString).get("page"), 1);
+  const limit = parsePageValue(new URLSearchParams(searchParamsString).get("limit"), PER_PAGE, 100);
+  const sortBy = parseSort(new URLSearchParams(searchParamsString).get("sortBy"));
+
+  const filterSearchKey = useMemo(() => {
+    const params = new URLSearchParams(searchParamsString);
+    ["page", "limit", "sortBy"].forEach((key) => params.delete(key));
+    return params.toString();
+  }, [searchParamsString]);
+
+  const [facetProducts, setFacetProducts] = useState<Product[]>([]);
+  const [totalLiveProducts, setTotalLiveProducts] = useState(0);
+  const [pageProducts, setPageProducts] = useState<Product[]>([]);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: PER_PAGE,
+    totalPages: 1,
+  });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
     catalogApi
-      .getProducts({ limit: 100 })
-      .then((res: any) => {
+      .getProducts({ page: 1, limit: 100 })
+      .then((response) => {
         if (!isMounted) return;
-        if (res && Array.isArray(res.products)) {
-          setLiveProducts(res.products.map(adminProductToStorefront));
-        }
+        setFacetProducts(response.products.map(adminProductToStorefront));
+        setTotalLiveProducts(response.pagination.total);
       })
-      .catch((err) => {
-        console.warn("Failed to load catalog products from API:", err);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
+      .catch((error) => {
+        console.warn("Failed to load catalog facets:", error);
       });
 
     return () => {
@@ -36,97 +159,28 @@ export function useShopCatalog() {
     };
   }, []);
 
-  const facets = useShopFacets(liveProducts);
+  const facets = useShopFacets(facetProducts);
   const { priceBounds } = facets;
+  const filterParams = useMemo(() => new URLSearchParams(filterSearchKey), [filterSearchKey]);
 
-  const [filters, setFilters] = useState<ShopFilterState>(() => {
-    const paramCategory = searchParams?.get("category");
-    const paramBrand = searchParams?.get("brand");
-    const paramConcern = searchParams?.get("concern");
-    const paramSkinType = searchParams?.get("skinType");
-    const paramBadge = searchParams?.get("badge");
-    const paramQ = searchParams?.get("q") ?? "";
-    const paramOnSale = searchParams?.get("onSale") === "true";
+  const filters = useMemo<ShopFilterState>(
+    () => ({
+      searchQuery: filterParams.get("q") ?? "",
+      selectedCategories: parseList(filterParams.get("category")),
+      selectedBrands: parseList(filterParams.get("brand")),
+      selectedConcerns: parseList(filterParams.get("concern")),
+      selectedSkinTypes: parseList(filterParams.get("skinType")),
+      selectedBadges: parseList(filterParams.get("badge")),
+      minPrice: Math.max(0, parseNumberValue(filterParams.get("minPrice"), priceBounds.min)),
+      maxPrice: parsePositiveNumber(filterParams.get("maxPrice"), priceBounds.max),
+      minRating: Math.min(5, Math.max(0, parseNumberValue(filterParams.get("minRating"), 0))),
+      inStockOnly: filterParams.get("inStockOnly") === "true",
+      onSaleOnly: filterParams.get("onSale") === "true",
+    }),
+    [filterParams, priceBounds.max, priceBounds.min],
+  );
 
-    return {
-      searchQuery: paramQ,
-      selectedCategories: paramCategory ? [paramCategory] : [],
-      selectedBrands: paramBrand ? [paramBrand] : [],
-      selectedConcerns: paramConcern ? [paramConcern] : [],
-      selectedSkinTypes: paramSkinType ? [paramSkinType] : [],
-      selectedBadges: paramBadge ? [paramBadge] : [],
-      minPrice: 0,
-      maxPrice: 15000,
-      minRating: 0,
-      inStockOnly: false,
-      onSaleOnly: paramOnSale,
-    };
-  });
-
-  useEffect(() => {
-    setFilters((prev) => ({
-      ...prev,
-      minPrice: priceBounds.min,
-      maxPrice: priceBounds.max,
-    }));
-  }, [priceBounds.min, priceBounds.max]);
-
-  useEffect(() => {
-    const paramCategory = searchParams?.get("category");
-    const paramBrand = searchParams?.get("brand");
-    const paramConcern = searchParams?.get("concern");
-    const paramSkinType = searchParams?.get("skinType");
-    const paramBadge = searchParams?.get("badge");
-    const paramQ = searchParams?.get("q");
-    const paramOnSale = searchParams?.get("onSale");
-
-    if (
-      paramCategory ||
-      paramBrand ||
-      paramConcern ||
-      paramSkinType ||
-      paramBadge ||
-      paramQ !== null ||
-      paramOnSale !== null
-    ) {
-      setFilters((prev: ShopFilterState) => ({
-        ...prev,
-        ...(paramCategory ? { selectedCategories: [paramCategory] } : {}),
-        ...(paramBrand ? { selectedBrands: [paramBrand] } : {}),
-        ...(paramConcern ? { selectedConcerns: [paramConcern] } : {}),
-        ...(paramSkinType ? { selectedSkinTypes: [paramSkinType] } : {}),
-        ...(paramBadge ? { selectedBadges: [paramBadge] } : {}),
-        ...(paramQ !== null ? { searchQuery: paramQ ?? "" } : {}),
-        ...(paramOnSale !== null ? { onSaleOnly: paramOnSale === "true" } : {}),
-      }));
-    }
-  }, [searchParams]);
-
-  const [sortBy, setSortBy] = useState<ShopSortOption>("popular");
-  const [view, setView] = useState<"grid" | "list">("grid");
-  const [page, setPage] = useState(1);
-
-  const handleFilterChange = (updates: Partial<ShopFilterState>) => {
-    setFilters((prev: ShopFilterState) => ({ ...prev, ...updates }));
-    setPage(1);
-  };
-
-  const handleResetFilters = () => {
-    setFilters({
-      searchQuery: "",
-      selectedCategories: [],
-      selectedBrands: [],
-      selectedConcerns: [],
-      selectedSkinTypes: [],
-      selectedBadges: [],
-      minPrice: priceBounds.min,
-      maxPrice: priceBounds.max,
-      minRating: 0,
-      inStockOnly: false,
-      onSaleOnly: false,
-    });
-    setPage(1);
-  };
+  const [selectedView, setSelectedView] = useState<"grid" | "list">("grid");
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -143,116 +197,102 @@ export function useShopCatalog() {
     return count;
   }, [filters, priceBounds]);
 
-  const filteredProducts = useMemo(() => {
-    return liveProducts.filter((product) => {
-      if (filters.searchQuery.trim()) {
-        const q = filters.searchQuery.toLowerCase().trim();
-        const matchesName = product.name.toLowerCase().includes(q);
-        const matchesBrand = product.brand.toLowerCase().includes(q);
-        const matchesCategory = product.category.toLowerCase().includes(q);
-        const matchesShort = product.short?.toLowerCase().includes(q) ?? false;
-        const matchesIngredients =
-          product.ingredients?.some((ing) => ing.toLowerCase().includes(q)) ?? false;
-        const matchesConcerns =
-          product.concerns?.some((c) => c.toLowerCase().includes(q)) ?? false;
+  const apiQuery = useMemo<CatalogQuery>(
+    () => ({
+      page,
+      limit,
+      search: filters.searchQuery.trim() || undefined,
+      category: filters.selectedCategories.join(",") || undefined,
+      brand: filters.selectedBrands.join(",") || undefined,
+      concern: filters.selectedConcerns.join(",") || undefined,
+      skinType: filters.selectedSkinTypes.join(",") || undefined,
+      badge: filters.selectedBadges.join(",") || undefined,
+      minPrice: filters.minPrice > priceBounds.min ? filters.minPrice : undefined,
+      maxPrice: filters.maxPrice < priceBounds.max ? filters.maxPrice : undefined,
+      minRating: filters.minRating > 0 ? filters.minRating : undefined,
+      inStockOnly: filters.inStockOnly || undefined,
+      discountOnly: filters.onSaleOnly || undefined,
+      sortBy: toApiSort(sortBy),
+    }),
+    [filters, limit, page, priceBounds.max, priceBounds.min, sortBy],
+  );
 
-        if (
-          !matchesName &&
-          !matchesBrand &&
-          !matchesCategory &&
-          !matchesShort &&
-          !matchesIngredients &&
-          !matchesConcerns
-        ) {
-          return false;
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoading(true);
+    catalogApi
+      .getProducts(apiQuery)
+      .then((response) => {
+        if (!isMounted) return;
+        setPageProducts(response.products.map(adminProductToStorefront));
+        setPagination(response.pagination);
+      })
+      .catch((error) => {
+        console.warn("Failed to load paginated catalog products:", error);
+        if (isMounted) {
+          setPageProducts([]);
+          setPagination({ total: 0, page, limit, totalPages: 0 });
         }
-      }
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
 
-      if (
-        filters.selectedCategories.length > 0 &&
-        !filters.selectedCategories.includes(product.category)
-      ) {
-        return false;
-      }
+    return () => {
+      isMounted = false;
+    };
+  }, [apiQuery, limit, page]);
 
-      if (
-        filters.selectedBrands.length > 0 &&
-        !filters.selectedBrands.includes(product.brand)
-      ) {
-        return false;
-      }
+  const safePage = Math.min(page, Math.max(1, pagination.totalPages));
+  const totalPages = Math.max(1, pagination.totalPages);
+  const startIdx = pagination.total === 0 ? 0 : (safePage - 1) * limit;
 
-      if (
-        filters.selectedConcerns.length > 0 &&
-        !product.concerns?.some((c) => filters.selectedConcerns.includes(c))
-      ) {
-        return false;
-      }
+  const navigateWithParams = (params: URLSearchParams, replace = false) => {
+    const query = params.toString();
+    const href = query ? `${pathname}?${query}` : pathname;
+    if (replace) router.replace(href, { scroll: false });
+    else router.push(href, { scroll: false });
+  };
 
-      if (
-        filters.selectedSkinTypes.length > 0 &&
-        !product.skinTypes?.some((st) => filters.selectedSkinTypes.includes(st))
-      ) {
-        return false;
-      }
+  useEffect(() => {
+    if (isLoading || page === safePage) return;
+    const params = new URLSearchParams(searchParamsString);
+    params.set("page", String(safePage));
+    params.set("limit", String(limit));
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [isLoading, limit, page, pathname, router, safePage, searchParamsString]);
 
-      if (
-        filters.selectedBadges.length > 0 &&
-        (!product.badge || !filters.selectedBadges.includes(product.badge))
-      ) {
-        return false;
-      }
+  const handleFilterChange = (updates: Partial<ShopFilterState>) => {
+    const nextFilters = { ...filters, ...updates };
+    const params = new URLSearchParams(searchParamsString);
+    syncFilterParams(params, nextFilters, priceBounds);
+    params.set("page", "1");
+    params.set("limit", String(limit));
+    navigateWithParams(params, true);
+  };
 
-      if (product.price < filters.minPrice || product.price > filters.maxPrice) {
-        return false;
-      }
+  const handleResetFilters = () => {
+    const params = new URLSearchParams(searchParamsString);
+    FILTER_QUERY_KEYS.forEach((key) => params.delete(key));
+    params.set("page", "1");
+    params.set("limit", String(limit));
+    navigateWithParams(params, true);
+  };
 
-      if (filters.minRating > 0 && product.rating < filters.minRating) {
-        return false;
-      }
-
-      if (filters.inStockOnly && product.stock <= 0) {
-        return false;
-      }
-
-      if (
-        filters.onSaleOnly &&
-        (!product.compareAt || product.compareAt <= product.price)
-      ) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [filters, liveProducts]);
-
-  const sortedProducts = useMemo(() => {
-    const list = [...filteredProducts];
-    switch (sortBy) {
-      case "popular":
-        return list.sort((a, b) => b.rating * b.reviews - a.rating * a.reviews);
-      case "bestselling":
-        return list.sort((a, b) => b.reviews - a.reviews);
-      case "price-low":
-        return list.sort((a, b) => a.price - b.price);
-      case "price-high":
-        return list.sort((a, b) => b.price - a.price);
-      case "rating":
-        return list.sort((a, b) => b.rating - a.rating);
-      case "newest":
-        return list.sort((a, b) => Number(b.id) - Number(a.id));
-      default:
-        return list;
-    }
-  }, [filteredProducts, sortBy]);
-
-  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / PER_PAGE));
-  const safePage = Math.min(page, totalPages);
-  const startIdx = (safePage - 1) * PER_PAGE;
-  const pagedProducts = sortedProducts.slice(startIdx, startIdx + PER_PAGE);
+  const setSortBy = (nextSort: ShopSortOption) => {
+    const params = new URLSearchParams(searchParamsString);
+    params.set("sortBy", nextSort);
+    params.set("page", "1");
+    params.set("limit", String(limit));
+    navigateWithParams(params, true);
+  };
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
+    const params = new URLSearchParams(searchParamsString);
+    params.set("page", String(Math.max(1, Math.min(totalPages, newPage))));
+    params.set("limit", String(limit));
+    navigateWithParams(params);
     window.scrollTo({ top: 320, behavior: "smooth" });
   };
 
@@ -276,17 +316,19 @@ export function useShopCatalog() {
     activeFilterCount,
     sortBy,
     setSortBy,
-    view,
-    setView,
-    sortedProducts,
-    pagedProducts,
+    view: selectedView,
+    setView: setSelectedView,
+    sortedProducts: pageProducts,
+    pagedProducts: pageProducts,
+    filteredCount: pagination.total,
     safePage,
     totalPages,
     startIdx,
+    pageSize: limit,
     handlePageChange,
     headerTitle,
     isLoading,
-    totalLiveProducts: liveProducts.length,
+    totalLiveProducts,
     facets,
   };
 }

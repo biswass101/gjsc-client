@@ -94,7 +94,6 @@ export function ProductFormModal({ modal }: ProductFormModalProps) {
     handleClearCover,
     computedMargin,
     handleGenerateSku,
-    handleGenerateBarcode,
     handleNextTab,
     handlePrevTab,
     handleSaveProduct,
@@ -153,7 +152,6 @@ export function ProductFormModal({ modal }: ProductFormModalProps) {
               onSizesChange={setFormSizes}
               computedMargin={computedMargin}
               onGenerateSku={handleGenerateSku}
-              onGenerateBarcode={handleGenerateBarcode}
             />
           )}
 

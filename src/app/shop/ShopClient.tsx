@@ -4,12 +4,8 @@ import { Sparkles } from "lucide-react";
 import { Layout, GoToTop } from "@/components/layout";
 import { ProductCard, ProductCardSkeleton } from "@/features/products";
 import { Button } from "@/components/ui/button";
-import {
-  ShopFilterSidebar,
-  ShopFilterDrawer,
-  ShopActiveFilters,
-} from "@/features/shop";
-import { useShopCatalog, PER_PAGE } from "@/features/shop/hooks/useShopCatalog";
+import { ShopFilterSidebar, ShopFilterDrawer, ShopActiveFilters } from "@/features/shop";
+import { useShopCatalog } from "@/features/shop/hooks/useShopCatalog";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { ShopHeader } from "@/features/shop/components/ShopHeader";
 
@@ -25,9 +21,11 @@ export function ShopClient() {
     setView,
     sortedProducts,
     pagedProducts,
+    filteredCount,
     safePage,
     totalPages,
     startIdx,
+    pageSize,
     handlePageChange,
     headerTitle,
     isLoading,
@@ -55,7 +53,7 @@ export function ShopClient() {
     availableBadges,
     priceBounds,
     activeFilterCount,
-    filteredCount: sortedProducts.length,
+    filteredCount,
   };
 
   return (
@@ -69,9 +67,9 @@ export function ShopClient() {
           <main className="flex-1 min-w-0">
             <ShopActiveFilters
               totalResults={totalLiveProducts}
-              filteredCount={sortedProducts.length}
+              filteredCount={filteredCount}
               startIdx={startIdx}
-              perPage={PER_PAGE}
+              perPage={pageSize}
               filters={filters}
               onFilterChange={handleFilterChange}
               onResetFilters={handleResetFilters}
@@ -104,8 +102,8 @@ export function ShopClient() {
                   No matching formulas found
                 </h3>
                 <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-                  We could not find any products matching your specific combination of filters.
-                  Try clearing a few filters or broadening your search.
+                  We could not find any products matching your specific combination of filters. Try
+                  clearing a few filters or broadening your search.
                 </p>
                 <Button
                   onClick={handleResetFilters}

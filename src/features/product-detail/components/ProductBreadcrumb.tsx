@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, Truck, Flame } from "lucide-react";
+import { Flame, MapPin } from "lucide-react";
 import { Link } from "@/lib/navigation";
 import { slugify } from "@/lib/catalog";
 import type { Product } from "@/types";
@@ -45,18 +45,14 @@ export function ProductBreadcrumb({ product, isFlashSale }: ProductBreadcrumbPro
               <span>⚡ Active Flash Sale</span>
             </Link>
           )}
-          <span className="flex items-center gap-1.5 text-primary">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            100% Genuine Tokyo Import
-          </span>
-          <span className="text-muted-foreground/40">|</span>
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <Truck className="h-3.5 w-3.5" />
-            Direct from Tokyo & Dhaka Hub
-          </span>
+          {product.origin && (
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5" />
+              Origin: {product.origin}
+            </span>
+          )}
         </div>
       </div>
     </div>
   );
 }
-

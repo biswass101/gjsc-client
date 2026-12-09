@@ -49,17 +49,6 @@ export function ProductRitualTab({
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             Application Ritual (How to Use Instructions)
           </Label>
-          <button
-            type="button"
-            onClick={() =>
-              onHowToChange(
-                "Dispense 2-3 drops onto clean fingertips. Gently press into face and neck with upward sweeping motions until fully absorbed. Follow with moisturizer and daytime SPF.",
-              )
-            }
-            className="text-[10.5px] text-primary hover:underline font-semibold cursor-pointer"
-          >
-            Insert Standard 4-Step Japanese Ritual
-          </button>
         </div>
         <Textarea
           rows={3}

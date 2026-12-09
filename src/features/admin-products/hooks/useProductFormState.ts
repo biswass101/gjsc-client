@@ -18,33 +18,25 @@ export function useProductFormState() {
   const [formProductType, setFormProductType] = useState<"in-stock" | "pre-order-japan" | "shein">(
     "in-stock",
   );
-  const [formPrice, setFormPrice] = useState("2500");
-  const [formCompareAt, setFormCompareAt] = useState("3200");
-  const [formCostPrice, setFormCostPrice] = useState("1550");
-  const [formStock, setFormStock] = useState("30");
+  const [formPrice, setFormPrice] = useState("");
+  const [formCompareAt, setFormCompareAt] = useState("");
+  const [formCostPrice, setFormCostPrice] = useState("");
+  const [formStock, setFormStock] = useState("0");
   const [formLowStockThreshold, setFormLowStockThreshold] = useState("5");
   const [formSku, setFormSku] = useState("");
   const [formBarcode, setFormBarcode] = useState("");
   const [formBadge, setFormBadge] = useState<AdminProduct["badge"] | "">("");
   const [formStatus, setFormStatus] = useState<AdminProduct["status"]>("active");
-  const [formSizes, setFormSizes] = useState("30ml, 50ml, 100ml");
-  const [formOrigin, setFormOrigin] = useState("Tokyo, Japan");
-  const [formTexture, setFormTexture] = useState("Watery Essence / Lotion");
-  const [formSpf, setFormSpf] = useState("None");
-  const [formPao, setFormPao] = useState("12M");
-  const [formSkinTypes, setFormSkinTypes] = useState<string[]>(["All Skin Types"]);
-  const [formConcerns, setFormConcerns] = useState<string[]>(["Hydration"]);
-  const [formIngredients, setFormIngredients] = useState<string[]>([
-    "Rice Ferment Filtrate",
-    "Hyaluronic Acid (5 Molecular Weights)",
-    "Niacinamide (5%)",
-  ]);
+  const [formSizes, setFormSizes] = useState("");
+  const [formOrigin, setFormOrigin] = useState("");
+  const [formTexture, setFormTexture] = useState("");
+  const [formSpf, setFormSpf] = useState("");
+  const [formPao, setFormPao] = useState("");
+  const [formSkinTypes, setFormSkinTypes] = useState<string[]>([]);
+  const [formConcerns, setFormConcerns] = useState<string[]>([]);
+  const [formIngredients, setFormIngredients] = useState<string[]>([]);
   const [newIngredientInput, setNewIngredientInput] = useState("");
-  const [formBenefits, setFormBenefits] = useState<string[]>([
-    "Deep 72-Hour Cellular Moisture Lock",
-    "Strengthens Damaged Acid Mantle & Lipid Barrier",
-    "Promotes Luminous Glass-Skin Plump Radiance",
-  ]);
+  const [formBenefits, setFormBenefits] = useState<string[]>([]);
   const [newBenefitInput, setNewBenefitInput] = useState("");
   const [formShort, setFormShort] = useState("");
   const [formDesc, setFormDesc] = useState("");
@@ -167,12 +159,6 @@ export function useProductFormState() {
     const randNum = Math.floor(1000 + Math.random() * 9000);
     setFormSku(`${brandCode}-${randNum}`);
     toast.success("Generated unique SKU code!");
-  };
-
-  const handleGenerateBarcode = () => {
-    const janSuffix = Math.floor(10000000 + Math.random() * 90000000);
-    setFormBarcode(`4580${janSuffix}`);
-    toast.success("Generated Japanese JAN-13 barcode!");
   };
 
   const handleToggleSkinType = (st: string) => {
@@ -337,7 +323,6 @@ export function useProductFormState() {
     handleClearCover,
     computedMargin,
     handleGenerateSku,
-    handleGenerateBarcode,
     handleNextTab,
     handlePrevTab,
   };

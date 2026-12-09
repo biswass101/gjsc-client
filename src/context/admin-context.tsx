@@ -106,8 +106,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setMerchandising: systemSlice.setMerchandising,
     settings: systemSlice.settings,
     setSettings: systemSlice.setSettings,
-    notifications: systemSlice.notifications,
-    setNotifications: systemSlice.setNotifications,
     activityLogs,
     setActivityLogs,
   });
@@ -129,7 +127,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     systemSlice.resetFaqs();
     systemSlice.resetMerchandising();
     systemSlice.resetSettings();
-    systemSlice.resetNotifications();
     resetActivityLogs();
     addActivityLog("Factory Reset", "Restored complete store demo dataset");
   }, [

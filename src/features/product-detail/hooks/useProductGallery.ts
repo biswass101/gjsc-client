@@ -1,27 +1,15 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { PRODUCT_IMAGES } from "@/lib/catalog";
 import type { Product } from "@/types";
 
 export function useProductGallery(product: Product) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
-  // Multi-angle gallery images
   const galleryImages = useMemo(() => {
-    const list = [product.image];
-    const pIndex = Math.abs(
-      (product.slug || "").split("").reduce((acc, char) => acc + char.charCodeAt(0), 0),
-    );
-    for (let i = 1; i <= 3; i++) {
-      const candidate = PRODUCT_IMAGES[(pIndex + i) % PRODUCT_IMAGES.length];
-      if (candidate && !list.includes(candidate)) {
-        list.push(candidate);
-      }
-    }
-    return list;
-  }, [product.image, product.slug]);
+    return [...new Set([product.image, ...(product.images ?? [])].filter(Boolean))];
+  }, [product.image, product.images]);
 
   useEffect(() => {
     setActiveImageIndex(0);

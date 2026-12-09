@@ -6,13 +6,6 @@ import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import { BRANDS, CATEGORIES } from "@/lib/catalog";
 import type { AdminProduct } from "@/context/admin-context";
 import { useProductFormState } from "./useProductFormState";
-import {
-  PRODUCT_DEFAULT_SHORT,
-  PRODUCT_DEFAULT_DESC,
-  PRODUCT_DEFAULT_HOW_TO,
-  PRODUCT_DEFAULT_INGREDIENTS,
-  PRODUCT_DEFAULT_BENEFITS,
-} from "../data/productDefaults";
 
 export function useProductModalForm(
   addProduct: (
@@ -34,31 +27,31 @@ export function useProductModalForm(
     formState.setFormBrand(BRANDS[0] || "Shiseido");
     formState.setFormCategory(CATEGORIES[0] || "Serum");
     formState.setFormProductType("in-stock");
-    formState.setFormPrice("2500");
-    formState.setFormCompareAt("3200");
-    formState.setFormCostPrice("1550");
-    formState.setFormStock("30");
+    formState.setFormPrice("");
+    formState.setFormCompareAt("");
+    formState.setFormCostPrice("");
+    formState.setFormStock("0");
     formState.setFormLowStockThreshold("5");
     formState.setFormSku(`JP-${Math.floor(1000 + Math.random() * 9000)}`);
-    formState.setFormBarcode(`4580${Math.floor(10000000 + Math.random() * 90000000)}`);
-    formState.setFormBadge("New");
+    formState.setFormBarcode("");
+    formState.setFormBadge("");
     formState.setFormStatus("active");
-    formState.setFormSizes("30ml, 50ml, 100ml");
-    formState.setFormOrigin("Tokyo, Japan");
-    formState.setFormTexture("Watery Essence / Lotion");
-    formState.setFormSpf("None");
-    formState.setFormPao("12M");
+    formState.setFormSizes("");
+    formState.setFormOrigin("");
+    formState.setFormTexture("");
+    formState.setFormSpf("");
+    formState.setFormPao("");
     formState.setFormImage("");
     formState.setFormGallery([]);
     formState.setNewGalleryInput("");
-    formState.setFormShort(PRODUCT_DEFAULT_SHORT);
-    formState.setFormDesc(PRODUCT_DEFAULT_DESC);
-    formState.setFormHowTo(PRODUCT_DEFAULT_HOW_TO);
-    formState.setFormSkinTypes(["All Skin Types", "Dry", "Sensitive"]);
-    formState.setFormConcerns(["Hydration", "Brightening"]);
-    formState.setFormIngredients(PRODUCT_DEFAULT_INGREDIENTS);
+    formState.setFormShort("");
+    formState.setFormDesc("");
+    formState.setFormHowTo("");
+    formState.setFormSkinTypes([]);
+    formState.setFormConcerns([]);
+    formState.setFormIngredients([]);
     formState.setNewIngredientInput("");
-    formState.setFormBenefits(PRODUCT_DEFAULT_BENEFITS);
+    formState.setFormBenefits([]);
     formState.setNewBenefitInput("");
     setIsModalOpen(true);
   };
@@ -77,14 +70,14 @@ export function useProductModalForm(
     formState.setFormStock(p.stock.toString());
     formState.setFormLowStockThreshold((p.lowStockThreshold || 5).toString());
     formState.setFormSku(p.sku);
-    formState.setFormBarcode(p.barcode || `4580${Math.floor(10000000 + Math.random() * 90000000)}`);
+    formState.setFormBarcode(p.barcode || "");
     formState.setFormBadge(p.badge || "");
     formState.setFormStatus(p.status);
-    formState.setFormSizes(p.sizes ? p.sizes.join(", ") : "50ml");
-    formState.setFormOrigin(p.origin || "Tokyo, Japan");
-    formState.setFormTexture(p.texture || "Watery Essence / Lotion");
-    formState.setFormSpf(p.spf || "None");
-    formState.setFormPao(p.pao || "12M");
+    formState.setFormSizes(p.sizes ? p.sizes.join(", ") : "");
+    formState.setFormOrigin(p.origin || "");
+    formState.setFormTexture(p.texture || "");
+    formState.setFormSpf(p.spf || "");
+    formState.setFormPao(p.pao || "");
     const existingCover = (p.image || "").trim();
     const existingGallery = Array.isArray(p.images)
       ? p.images.filter((img): img is string => typeof img === "string" && img.trim().length > 0)
@@ -95,25 +88,14 @@ export function useProductModalForm(
     formState.setFormImage(existingCover || normalizedGallery[0] || "");
     formState.setFormGallery(normalizedGallery);
     formState.setNewGalleryInput("");
-    formState.setFormShort(p.short || PRODUCT_DEFAULT_SHORT);
+    formState.setFormShort(p.short || "");
     formState.setFormDesc(p.description || "");
-    formState.setFormHowTo(p.howTo || PRODUCT_DEFAULT_HOW_TO);
-    formState.setFormSkinTypes(p.skinTypes || ["All Skin Types"]);
-    formState.setFormConcerns(p.concerns || ["Hydration"]);
-    formState.setFormIngredients(
-      p.ingredients || [
-        "Rice Ferment Filtrate",
-        "Hyaluronic Acid (5 Molecular Weights)",
-        "Niacinamide (5%)",
-      ],
-    );
+    formState.setFormHowTo(p.howTo || "");
+    formState.setFormSkinTypes(p.skinTypes || []);
+    formState.setFormConcerns(p.concerns || []);
+    formState.setFormIngredients(p.ingredients || []);
     formState.setNewIngredientInput("");
-    formState.setFormBenefits(
-      p.benefits || [
-        "Deep 72-Hour Cellular Moisture Lock",
-        "Strengthens Damaged Acid Mantle & Lipid Barrier",
-      ],
-    );
+    formState.setFormBenefits(p.benefits || []);
     formState.setNewBenefitInput("");
     setIsModalOpen(true);
   };
@@ -128,8 +110,16 @@ export function useProductModalForm(
     setIsSubmitting(true);
     try {
       const priceNum = parseFloat(formState.formPrice) || 0;
-      const compareAtNum = formState.formCompareAt ? parseFloat(formState.formCompareAt) : undefined;
-      const costNum = parseFloat(formState.formCostPrice) || Math.round(priceNum * 0.6);
+      if (!Number.isFinite(priceNum) || priceNum <= 0) {
+        formState.setFormTab("pricing");
+        toast.error("Product price must be greater than zero.");
+        setIsSubmitting(false);
+        return;
+      }
+      const compareAtNum = formState.formCompareAt
+        ? parseFloat(formState.formCompareAt)
+        : undefined;
+      const costNum = parseFloat(formState.formCostPrice) || 0;
       const stockNum = parseInt(formState.formStock, 10) || 0;
       const lowStockNum = parseInt(formState.formLowStockThreshold, 10) || 5;
 
@@ -145,28 +135,16 @@ export function useProductModalForm(
       if (!cleanCover) {
         formState.setFormTab("media");
         toast.error("Product cover image is required", {
-          description: "Please upload a primary product photo to Cloudinary in the Media & Gallery tab.",
+          description:
+            "Please upload a primary product photo to Cloudinary in the Media & Gallery tab.",
         });
         setIsSubmitting(false);
         return;
       }
-      const allImages: string[] = [
-        cleanCover,
-        ...validGallery.filter((img) => img !== cleanCover),
-      ];
+      const allImages: string[] = [cleanCover, ...validGallery.filter((img) => img !== cleanCover)];
 
-      const cleanIngredients =
-        formState.formIngredients.length > 0
-          ? formState.formIngredients
-          : ["Rice Ferment Filtrate", "Hyaluronic Acid (5 Molecular Weights)"];
-
-      const cleanBenefits =
-        formState.formBenefits.length > 0
-          ? formState.formBenefits
-          : [
-              "Deep 72-Hour Cellular Moisture Lock",
-              "Strengthens Damaged Acid Mantle & Lipid Barrier",
-            ];
+      const cleanIngredients = formState.formIngredients;
+      const cleanBenefits = formState.formBenefits;
 
       const payload = {
         name: formState.formName.trim(),
@@ -174,7 +152,7 @@ export function useProductModalForm(
         category: formState.formCategory,
         productType: formState.formProductType,
         price: priceNum,
-        compareAt: compareAtNum,
+        compareAt: compareAtNum ?? null,
         costPrice: costNum,
         stock: stockNum,
         lowStockThreshold: lowStockNum,
@@ -189,22 +167,26 @@ export function useProductModalForm(
         concerns: formState.formConcerns,
         ingredients: cleanIngredients,
         benefits: cleanBenefits,
-        sizes: sizesArray.length > 0 ? sizesArray : ["50ml"],
+        sizes: sizesArray,
         origin: formState.formOrigin.trim(),
-        texture: formState.formTexture.trim(),
-        spf: formState.formSpf === "None" ? undefined : formState.formSpf,
-        pao: formState.formPao.trim(),
+        texture: formState.formTexture.trim() || null,
+        spf: formState.formSpf.trim() && formState.formSpf !== "None" ? formState.formSpf : null,
+        pao: formState.formPao.trim() || null,
       };
 
       if (editingProduct) {
         await updateProduct(editingProduct.id, {
           ...payload,
-          japaneseName: formState.formJapaneseName.trim() || `${formState.formBrand} プレミアム処方`,
+          japaneseName: formState.formJapaneseName.trim() || null,
           sku: formState.formSku.trim() || editingProduct.sku,
-          barcode: formState.formBarcode.trim() || editingProduct.barcode,
+          barcode: formState.formBarcode.trim() || null,
         });
         const failedCleanup = await cleanupRemovedCloudinaryImages(
-          [editingProduct.image, ...(editingProduct.images || []), ...formState.uploadedCloudinaryImages],
+          [
+            editingProduct.image,
+            ...(editingProduct.images || []),
+            ...formState.uploadedCloudinaryImages,
+          ],
           allImages,
         );
         formState.setUploadedCloudinaryImages(failedCleanup);
@@ -212,14 +194,13 @@ export function useProductModalForm(
       } else {
         await addProduct({
           ...payload,
-          japaneseName: formState.formJapaneseName.trim() || `${formState.formBrand} 公式処方`,
+          japaneseName: formState.formJapaneseName.trim() || null,
           sku:
             formState.formSku.trim() ||
             `${formState.formBrand.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`,
-          barcode:
-            formState.formBarcode.trim() || `4580${Math.floor(10000000 + Math.random() * 90000000)}`,
-          rating: 5.0,
-          reviewsCount: 1,
+          barcode: formState.formBarcode.trim() || null,
+          rating: 0,
+          reviewsCount: 0,
         });
         const failedCleanup = await cleanupRemovedCloudinaryImages(
           formState.uploadedCloudinaryImages,

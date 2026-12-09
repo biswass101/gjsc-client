@@ -6,7 +6,6 @@ import type { UserReview, ReviewReply } from "../types";
 import { feedbackApi } from "@/lib/api";
 import { cleanupRemovedCloudinaryImages } from "@/lib/cloudinary-images";
 import { useShop } from "@/context/shop-context";
-import type { AdminReview } from "@/context/admin-context";
 
 function parseReviewImages(val: unknown): string[] {
   if (!val) return [];
@@ -21,10 +20,16 @@ function parseReviewImages(val: unknown): string[] {
     try {
       const parsed = JSON.parse(trimmed);
       if (Array.isArray(parsed)) {
-        return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+        return parsed.filter(
+          (item): item is string => typeof item === "string" && item.trim().length > 0,
+        );
       }
     } catch {
-      if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+      if (
+        trimmed.startsWith("http://") ||
+        trimmed.startsWith("https://") ||
+        trimmed.startsWith("data:")
+      ) {
         return [trimmed];
       }
     }
@@ -67,7 +72,7 @@ function safeFormatReplies(replies: unknown, reviewId?: string): ReviewReply[] {
     }));
 }
 
-export function useProductReviews(productSlug?: string, _adminReviews?: AdminReview[]) {
+export function useProductReviews(productSlug?: string) {
   const { user } = useShop();
   // Initialize with clean empty array - MySQL database is the sole source of truth
   const [reviewsList, setReviewsList] = useState<UserReview[]>([]);
@@ -95,11 +100,13 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
             userAvatar: r.userAvatar || (r.user?.avatar ? r.user.avatar : undefined),
             userGender: r.userGender || (r.user?.gender ? r.user.gender : null),
             rating: Number(r.rating || 5),
-            date: r.date || new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }),
+            date:
+              r.date ||
+              new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              }),
             verified: Boolean(r.verified),
             skinType: r.skinType || "Combination",
             title: r.title || "Customer Review",
@@ -375,10 +382,12 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
     const isAdmin = (user as any)?.role === "admin";
     const targetReview = reviewsList.find((r) => r.id === reviewId);
     const isSameUserId = Boolean(
-      user?.id && targetReview?.userId && String(user.id) === String(targetReview.userId)
+      user?.id && targetReview?.userId && String(user.id) === String(targetReview.userId),
     );
     const isSameName = Boolean(
-      user?.name && targetReview?.name && user.name.trim().toLowerCase() === targetReview.name.trim().toLowerCase()
+      user?.name &&
+      targetReview?.name &&
+      user.name.trim().toLowerCase() === targetReview.name.trim().toLowerCase(),
     );
     if (!isAdmin && (isSameUserId || isSameName)) {
       toast.error("Self-reply not allowed", {
@@ -388,10 +397,7 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
     }
 
     if (replyTargetUser && !isAdmin) {
-      if (
-        user?.name &&
-        replyTargetUser.trim().toLowerCase() === user.name.trim().toLowerCase()
-      ) {
+      if (user?.name && replyTargetUser.trim().toLowerCase() === user.name.trim().toLowerCase()) {
         toast.error("Self-reply not allowed", {
           description: "You cannot reply to your own comment.",
         });
@@ -440,7 +446,8 @@ export function useProductReviews(productSlug?: string, _adminReviews?: AdminRev
         );
         await fetchReviews(productSlug);
       } catch (err: any) {
-        const errorMsg = err?.response?.data?.error?.message || err?.message || "Could not persist reply";
+        const errorMsg =
+          err?.response?.data?.error?.message || err?.message || "Could not persist reply";
         console.warn("Could not persist reply:", err);
         if (err?.response?.data?.error?.code === "SELF_REPLY_NOT_ALLOWED") {
           toast.error("Self-reply not allowed", { description: errorMsg });

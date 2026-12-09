@@ -6,11 +6,11 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
-  japaneseName?: string | undefined;
+  japaneseName?: string | null | undefined;
   brand: string;
   category: string;
   price: number;
-  compareAt?: number | undefined;
+  compareAt?: number | null | undefined;
   rating: number;
   reviews: number;
   image: string;

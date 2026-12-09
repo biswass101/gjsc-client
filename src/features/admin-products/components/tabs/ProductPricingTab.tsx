@@ -24,7 +24,6 @@ export interface ProductPricingTabProps {
   onSizesChange: (val: string) => void;
   computedMargin: ComputedMarginMetrics;
   onGenerateSku: () => void;
-  onGenerateBarcode: () => void;
 }
 
 export function ProductPricingTab({
@@ -46,7 +45,6 @@ export function ProductPricingTab({
   onSizesChange,
   computedMargin,
   onGenerateSku,
-  onGenerateBarcode,
 }: ProductPricingTabProps) {
   return (
     <div className="space-y-4 animate-fade-in">
@@ -152,18 +150,11 @@ export function ProductPricingTab({
               <Label className="text-xs font-bold text-foreground flex items-center gap-1">
                 JAN Barcode (Japanese Article Number)
               </Label>
-              <button
-                type="button"
-                onClick={onGenerateBarcode}
-                className="text-[10.5px] text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                <RefreshCw className="h-3 w-3" /> Auto-Generate JAN
-              </button>
             </div>
             <Input
               value={barcode}
               onChange={(e) => onBarcodeChange(e.target.value)}
-              placeholder="e.g. 4580123456789"
+              placeholder="Enter the barcode printed on the product"
               className="mt-1.5 h-10 rounded-xl text-xs font-mono"
             />
           </div>

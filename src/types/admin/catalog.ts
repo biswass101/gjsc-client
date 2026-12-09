@@ -2,17 +2,17 @@ export interface AdminProduct {
   id: string;
   slug: string;
   name: string;
-  japaneseName?: string | undefined;
+  japaneseName?: string | null | undefined;
   brand: string;
   category: string;
   productType?: "in-stock" | "pre-order-japan" | "shein" | undefined;
   price: number;
-  compareAt?: number | undefined;
+  compareAt?: number | null | undefined;
   costPrice: number;
   stock: number;
   lowStockThreshold: number;
   sku: string;
-  barcode?: string | undefined;
+  barcode?: string | null | undefined;
   badge?: "Best Seller" | "Flash Sale" | "Trending" | "New" | "Exclusive" | null | undefined;
   status: "active" | "draft" | "archived";
   rating: number;
@@ -28,9 +28,9 @@ export interface AdminProduct {
   concerns: string[];
   sizes: string[];
   origin?: string | undefined;
-  texture?: string | undefined;
-  pao?: string | undefined;
-  spf?: string | undefined;
+  texture?: string | null | undefined;
+  pao?: string | null | undefined;
+  spf?: string | null | undefined;
   createdAt: string;
   salesCount: number;
 }
@@ -98,13 +98,8 @@ export interface AdminPreOrder {
   slotsTotal: number;
   slotsBooked: number;
   batchStatus:
-    | "Booking Open"
-    | "Tokyo Sourcing"
-    | "Air-Freight"
-    | "Customs Cleared"
-    | "Ready for Delivery";
+    "Booking Open" | "Tokyo Sourcing" | "Air-Freight" | "Customs Cleared" | "Ready for Delivery";
   image: string;
   active: boolean;
   notes?: string | undefined;
 }
-

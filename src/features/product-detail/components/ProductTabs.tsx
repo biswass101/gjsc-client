@@ -6,7 +6,6 @@ import type { UserReview } from "../types";
 import { ProductRitualTab } from "./tabs/ProductRitualTab";
 import { ProductIngredientsTab } from "./tabs/ProductIngredientsTab";
 import { ProductReviewsTab } from "./tabs/ProductReviewsTab";
-import { ProductShippingTab } from "./tabs/ProductShippingTab";
 
 interface ProductTabsProps {
   product: Product;
@@ -51,7 +50,7 @@ export function ProductTabs({
 }: ProductTabsProps) {
   return (
     <section id="reviews-section" className="container-lux pb-16">
-      <Tabs defaultValue="reviews" className="w-full">
+      <Tabs defaultValue="details" className="w-full">
         <TabsList className="w-full justify-start overflow-x-auto rounded-full border border-border/60 bg-secondary/40 p-1">
           <TabsTrigger
             value="reviews"
@@ -60,22 +59,16 @@ export function ProductTabs({
             Verified Reviews ({reviewsList.length})
           </TabsTrigger>
           <TabsTrigger
-            value="ritual"
+            value="details"
             className="rounded-full px-5 py-2 text-xs font-medium cursor-pointer"
           >
-            The Layering Ritual
+            Product Details
           </TabsTrigger>
           <TabsTrigger
             value="ingredients"
             className="rounded-full px-5 py-2 text-xs font-medium cursor-pointer"
           >
-            Hero Botanicals & INCI
-          </TabsTrigger>
-          <TabsTrigger
-            value="shipping"
-            className="rounded-full px-5 py-2 text-xs font-medium cursor-pointer"
-          >
-            Shipping & Authenticity
+            Ingredients
           </TabsTrigger>
         </TabsList>
 
@@ -102,16 +95,12 @@ export function ProductTabs({
           />
         </TabsContent>
 
-        <TabsContent value="ritual" className="mt-8">
+        <TabsContent value="details" className="mt-8">
           <ProductRitualTab product={product} />
         </TabsContent>
 
         <TabsContent value="ingredients" className="mt-8">
           <ProductIngredientsTab product={product} />
-        </TabsContent>
-
-        <TabsContent value="shipping" className="mt-8">
-          <ProductShippingTab />
         </TabsContent>
       </Tabs>
     </section>

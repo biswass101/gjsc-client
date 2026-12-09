@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@/lib/navigation";
+import { tokenStorage } from "@/lib/api";
 import { toast } from "sonner";
 import { useShop } from "@/context";
 import { useHeaderVisibility } from "@/hooks/useHeaderVisibility";
@@ -115,8 +116,17 @@ function DropdownRenderer({ label, onMouseEnter, onMouseLeave }: { label: string
 }
 
 export function Header() {
-  const { count, setCartOpen, wishlist, user, logout, notifications, markAllRead, markRead } =
-    useShop();
+  const {
+    count,
+    setCartOpen,
+    wishlist,
+    user,
+    logout,
+    notifications,
+    markAllRead,
+    markRead,
+    isAuthLoading,
+  } = useShop();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -164,12 +174,15 @@ export function Header() {
 
           <div className="flex items-center gap-1 sm:gap-1.5">
             <WishlistButton count={wishlist.length} />
-            <NotificationsDropdown
-              notifications={notifications}
-              unreadCount={unread}
-              markRead={markRead}
-              markAllRead={markAllRead}
-            />
+            {user && tokenStorage.get() && !isAuthLoading && (
+              <NotificationsDropdown
+                notifications={notifications}
+                unreadCount={unread}
+                markRead={markRead}
+                markAllRead={markAllRead}
+                onOpen={handleNavigate}
+              />
+            )}
             <CartButton count={count} onClick={() => setCartOpen(true)} />
             <UserDropdown user={user} onLogout={handleLogout} />
 

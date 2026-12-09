@@ -1,6 +1,14 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Maximize2, Leaf, Droplets, ShieldCheck, Flame } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Leaf,
+  Droplets,
+  ShieldCheck,
+  Flame,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -39,9 +47,11 @@ export function ProductGallery({
             </span>
           ) : (
             <>
-              <span className="rounded-full bg-primary/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground backdrop-blur-xs shadow-xs">
-                {product.badge || "Authentic Japan"}
-              </span>
+              {product.badge && (
+                <span className="rounded-full bg-primary/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground backdrop-blur-xs shadow-xs">
+                  {product.badge}
+                </span>
+              )}
               {discountPct > 0 && (
                 <span className="rounded-full bg-rose px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
                   Save {discountPct}%
@@ -52,10 +62,12 @@ export function ProductGallery({
         </div>
 
         {/* Japanese Provenance Stamp */}
-        <div className="absolute right-3 top-3 z-10 hidden sm:flex items-center gap-1.5 rounded-full border border-border/60 bg-background/90 px-2.5 py-1 text-[9.5px] font-semibold tracking-wider text-foreground backdrop-blur-md shadow-xs pointer-events-none">
-          <span className="inline-block h-2 w-2 rounded-full bg-rose animate-pulse" />
-          東京正規輸入 · TOKYO AUTHENTIC
-        </div>
+        {product.origin && (
+          <div className="absolute right-3 top-3 z-10 hidden sm:flex items-center gap-1.5 rounded-full border border-border/60 bg-background/90 px-2.5 py-1 text-[9.5px] font-semibold tracking-wider text-foreground backdrop-blur-md shadow-xs pointer-events-none">
+            <span className="inline-block h-2 w-2 rounded-full bg-rose animate-pulse" />
+            Origin: {product.origin}
+          </div>
+        )}
 
         {/* Left / Right Navigation Arrow Buttons */}
         {galleryImages.length > 1 && (
@@ -139,21 +151,22 @@ export function ProductGallery({
         ))}
       </div>
 
-      {/* Visual Skincare Attributes Highlights */}
-      <div className="hidden sm:grid grid-cols-3 gap-2 pt-1">
-        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/30 p-2 text-center sm:text-left">
-          <Leaf className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span className="text-[10.5px] font-medium leading-tight">Fermented Botanicals</span>
+      {product.benefits?.length ? (
+        <div className="hidden sm:grid grid-cols-3 gap-2 pt-1">
+          {product.benefits.slice(0, 3).map((benefit, index) => {
+            const BenefitIcon = [Leaf, Droplets, ShieldCheck][index] ?? Leaf;
+            return (
+              <div
+                key={benefit}
+                className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/30 p-2"
+              >
+                <BenefitIcon className="h-3.5 w-3.5 text-primary shrink-0" />
+                <span className="text-[10.5px] font-medium leading-tight">{benefit}</span>
+              </div>
+            );
+          })}
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/30 p-2">
-          <Droplets className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span className="text-[10.5px] font-medium leading-tight">72h Deep Hydration</span>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/30 p-2">
-          <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span className="text-[10.5px] font-medium leading-tight">Dermatologist Tested</span>
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 }

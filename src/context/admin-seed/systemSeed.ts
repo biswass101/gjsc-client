@@ -1,9 +1,4 @@
-import type {
-  AdminMerchandising,
-  AdminSettings,
-  AdminNotification,
-  AdminActivityLog,
-} from "@/types";
+import type { AdminMerchandising, AdminSettings, AdminActivityLog } from "@/types";
 
 export const INITIAL_MERCHANDISING: AdminMerchandising = {
   announcementText:
@@ -61,27 +56,6 @@ export const INITIAL_SETTINGS: AdminSettings = {
   enableWhatsappUpdates: true,
   maintenanceMode: false,
 };
-
-export const INITIAL_NOTIFICATIONS: AdminNotification[] = [
-  {
-    id: "notif-1",
-    title: "New High-Value Order (#GJ-2026-5361)",
-    message: "Sadia Islam placed an order for SK-II Essence (৳11,340) via Card.",
-    time: "10 mins ago",
-    read: false,
-    type: "order",
-    link: "/admin/orders",
-  },
-  {
-    id: "notif-2",
-    title: "Low Stock Alert: Melano CC",
-    message: "Melano CC Vitamin C has only 2 units remaining in Banani warehouse.",
-    time: "45 mins ago",
-    read: false,
-    type: "stock",
-    link: "/admin/products",
-  },
-];
 
 export const INITIAL_LOGS: AdminActivityLog[] = [
   {

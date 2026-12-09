@@ -15,7 +15,6 @@ import type {
   AdminFaq,
   AdminMerchandising,
   AdminSettings,
-  AdminNotification,
   AdminActivityLog,
 } from "@/types";
 
@@ -52,8 +51,6 @@ interface StorageParams {
   setMerchandising: React.Dispatch<React.SetStateAction<AdminMerchandising>>;
   settings: AdminSettings;
   setSettings: React.Dispatch<React.SetStateAction<AdminSettings>>;
-  notifications: AdminNotification[];
-  setNotifications: React.Dispatch<React.SetStateAction<AdminNotification[]>>;
   activityLogs: AdminActivityLog[];
   setActivityLogs: React.Dispatch<React.SetStateAction<AdminActivityLog[]>>;
 }
@@ -91,8 +88,6 @@ export function useAdminStorage(params: StorageParams) {
     setMerchandising,
     settings,
     setSettings,
-    notifications,
-    setNotifications,
     activityLogs,
     setActivityLogs,
   } = params;
@@ -177,7 +172,6 @@ export function useAdminStorage(params: StorageParams) {
         if (parsed.faqs) setFaqs(parsed.faqs);
         if (parsed.merchandising) setMerchandising(parsed.merchandising);
         if (parsed.settings) setSettings((prev) => ({ ...prev, ...parsed.settings }));
-        if (parsed.notifications) setNotifications(parsed.notifications);
         if (parsed.activityLogs) setActivityLogs(parsed.activityLogs);
       }
     } catch (e) {
@@ -201,7 +195,6 @@ export function useAdminStorage(params: StorageParams) {
     setFaqs,
     setMerchandising,
     setSettings,
-    setNotifications,
     setActivityLogs,
   ]);
 
@@ -227,7 +220,6 @@ export function useAdminStorage(params: StorageParams) {
           faqs,
           merchandising,
           settings,
-          notifications,
           activityLogs,
         }),
       );
@@ -250,7 +242,6 @@ export function useAdminStorage(params: StorageParams) {
     faqs,
     merchandising,
     settings,
-    notifications,
     activityLogs,
     isLoaded,
   ]);

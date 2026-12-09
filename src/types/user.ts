@@ -27,5 +27,6 @@ export interface Notification {
   body: string;
   time: string;
   read: boolean;
-  type: "order" | "promo" | "system";
+  type: "order" | "promo" | "payment" | "stock" | "customer" | "system";
+  link?: string | null | undefined;
 }

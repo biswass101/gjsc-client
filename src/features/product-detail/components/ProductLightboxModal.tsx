@@ -30,9 +30,7 @@ export function ProductLightboxModal({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl p-0 overflow-hidden bg-background border-border/80">
         <DialogHeader className="p-4 border-b border-border/50 flex flex-row items-center justify-between">
-          <DialogTitle className="font-display text-lg font-normal">
-            {product.name} — Authentic Tokyo View
-          </DialogTitle>
+          <DialogTitle className="font-display text-lg font-normal">{product.name}</DialogTitle>
         </DialogHeader>
 
         <div className="relative aspect-square max-h-[75vh] w-full flex items-center justify-center bg-cream p-4">

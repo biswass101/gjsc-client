@@ -214,6 +214,7 @@ export function ProductIdentityTab({
             onChange={(e) => onOriginChange(e.target.value)}
             className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3 text-xs font-medium"
           >
+            <option value="">Select origin</option>
             {JAPAN_REGIONS.map((r) => (
               <option key={r} value={r}>
                 {r}

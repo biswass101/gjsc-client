@@ -47,8 +47,8 @@ export interface AdminNotification {
   message: string;
   time: string;
   read: boolean;
-  type: "order" | "stock" | "payment" | "customer";
-  link?: string | undefined;
+  type: "order" | "promo" | "stock" | "payment" | "customer" | "system";
+  link?: string | null | undefined;
 }
 
 export interface AdminActivityLog {
@@ -59,4 +59,3 @@ export interface AdminActivityLog {
   timestamp: string;
   details?: string | undefined;
 }
-

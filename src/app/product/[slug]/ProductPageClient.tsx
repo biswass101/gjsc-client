@@ -6,11 +6,10 @@ import { Link, useNavigate } from "@/lib/navigation";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { PackageSearch, Flame, ArrowRight } from "lucide-react";
-import { PRODUCTS, adminProductToStorefront, mergeStorefrontProducts } from "@/lib/catalog";
+import { adminProductToStorefront } from "@/lib/catalog";
 import { useShop } from "@/context";
-import { useAdmin } from "@/context/admin-context";
 import { catalogApi, systemApi } from "@/lib/api";
-import type { Product, AdminProduct, FlashSaleItem } from "@/types";
+import type { Product, FlashSaleItem } from "@/types";
 import {
   useProductGallery,
   useProductBundle,
@@ -19,7 +18,6 @@ import {
   ProductBreadcrumb,
   ProductGallery,
   ProductBuyBox,
-  ProductBundleDeal,
   ProductTabs,
   ProductRecommendations,
   ProductStickyMobileBar,
@@ -34,11 +32,10 @@ interface ProductPageClientProps {
 }
 
 export function ProductPageClient({ slug, initialProduct }: ProductPageClientProps) {
-  const { products: adminProducts, isLoadingProducts } = useAdmin();
   const [apiProduct, setApiProduct] = useState<Product | null>(null);
   const [isFetchingApi, setIsFetchingApi] = useState<boolean>(!initialProduct);
 
-  // Client-side fallback fetch for dynamic or newly created products
+  // Fetch products created after the server-rendered catalog lookup.
   useEffect(() => {
     if (initialProduct) {
       setIsFetchingApi(false);
@@ -50,18 +47,11 @@ export function ProductPageClient({ slug, initialProduct }: ProductPageClientPro
 
     catalogApi
       .getProductBySlug(slug)
-      .then((res: any) => {
+      .then((res) => {
         if (!isMounted) return;
         const raw = res?.product || (res?.id || res?.slug ? res : null);
         if (raw) {
-          const formatted: Product = {
-            ...raw,
-            id: String(raw.id),
-            type: raw.productType || raw.type || "in-stock",
-            brand: raw.brandName || raw.brand?.name || raw.brand || "Authentic Japan",
-            category: raw.categoryName || raw.category?.name || raw.category || "Skincare",
-          };
-          setApiProduct(formatted);
+          setApiProduct(adminProductToStorefront(raw));
         }
       })
       .catch((err) => {
@@ -76,34 +66,11 @@ export function ProductPageClient({ slug, initialProduct }: ProductPageClientPro
     };
   }, [slug, initialProduct]);
 
-  // Dynamically resolve product strictly by slug: Admin Context (live CRUD) > API > SSR initialProduct
   const product = useMemo<Product | null>(() => {
-    const normalizedSlug = slug.toLowerCase();
-    const initialSlug = initialProduct?.slug?.toLowerCase();
+    return apiProduct || initialProduct || null;
+  }, [apiProduct, initialProduct]);
 
-    if (adminProducts && adminProducts.length > 0) {
-      const exactSlugMatch = adminProducts.find(
-        (ap) =>
-          ap.slug.toLowerCase() === normalizedSlug ||
-          (initialSlug ? ap.slug.toLowerCase() === initialSlug : false),
-      );
-      if (exactSlugMatch) {
-        return adminProductToStorefront(exactSlugMatch);
-      }
-
-      // Only match by numeric ID if the URL slug itself is numeric and no slug matched
-      if (/^\d+$/.test(normalizedSlug)) {
-        const idMatch = adminProducts.find((ap) => ap.id.toLowerCase() === normalizedSlug);
-        if (idMatch) {
-          return adminProductToStorefront(idMatch);
-        }
-      }
-    }
-    if (apiProduct) return apiProduct;
-    return initialProduct || null;
-  }, [adminProducts, apiProduct, initialProduct, slug]);
-
-  const isLoading = !product && (isFetchingApi || Boolean(isLoadingProducts));
+  const isLoading = !product && isFetchingApi;
 
   if (isLoading) {
     return <ProductDetailSkeleton />;
@@ -113,7 +80,7 @@ export function ProductPageClient({ slug, initialProduct }: ProductPageClientPro
     return <ProductNotFoundView slug={slug} />;
   }
 
-  return <ProductDetailContent product={product} adminProducts={adminProducts} />;
+  return <ProductDetailContent product={product} />;
 }
 
 function ProductNotFoundView({ slug }: { slug: string }) {
@@ -129,7 +96,8 @@ function ProductNotFoundView({ slug }: { slug: string }) {
           Formulation Not Found
         </h1>
         <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          The Japanese skincare formulation &ldquo;{slug}&rdquo; could not be located in our active inventory. It may have been updated, renamed, or is currently awaiting restock from Tokyo laboratories.
+          The product &ldquo;{slug}&rdquo; could not be found in the active catalog. It may have
+          been removed or its URL may have changed.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button
@@ -153,13 +121,11 @@ function ProductNotFoundView({ slug }: { slug: string }) {
 
 interface ProductDetailContentProps {
   product: Product;
-  adminProducts: AdminProduct[];
 }
 
-function ProductDetailContent({ product, adminProducts }: ProductDetailContentProps) {
+function ProductDetailContent({ product }: ProductDetailContentProps) {
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, wishlist, addRecent, recent, user } = useShop();
-  const { reviews: adminReviews } = useAdmin();
   const [dbCatalog, setDbCatalog] = useState<Product[]>([]);
   const [activeFlashSale, setActiveFlashSale] = useState<any | null>(null);
   const [isFlashExpired, setIsFlashExpired] = useState(false);
@@ -168,19 +134,13 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
     let active = true;
     catalogApi
       .getProducts({ limit: 50 })
-      .then((res: any) => {
+      .then((res) => {
         if (!active || !Array.isArray(res?.products)) return;
-        setDbCatalog(
-          res.products.map((p: any) => ({
-            ...p,
-            id: String(p.id),
-            brand: p.brandName || p.brand?.name || p.brand || "Authentic Japan",
-            category: p.categoryName || p.category?.name || p.category || "Skincare",
-            reviews: Number(p.reviewsCount ?? p.reviews ?? 0),
-          })),
-        );
+        setDbCatalog(res.products.map(adminProductToStorefront));
       })
-      .catch(() => {});
+      .catch((error) => {
+        console.warn("Could not load catalog recommendations:", error);
+      });
 
     systemApi
       .getActiveFlashSale()
@@ -264,14 +224,11 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
     };
   }, [product, flashDeal]);
 
-  // Synchronized catalog for recommendations and cross-sells (live DB first)
-  const allCatalogProducts = useMemo(() => {
-    const base = dbCatalog.length > 0 ? dbCatalog : PRODUCTS;
-    return mergeStorefrontProducts(adminProducts, base);
-  }, [adminProducts, dbCatalog]);
+  // Recommendations use only products returned by the catalog API.
+  const allCatalogProducts = dbCatalog;
 
   const gallery = useProductGallery(effectiveProduct);
-  const bundle = useProductBundle(effectiveProduct, allCatalogProducts);
+  const bundle = useProductBundle(effectiveProduct);
   const reviews = useProductReviews(effectiveProduct.slug);
 
   useEffect(() => {
@@ -350,31 +307,16 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
     navigate({ to: "/checkout" });
   };
 
-  const handleAddBundleToCart = () => {
-    if (!bundle.companionProduct) return;
-    addToCart(effectiveProduct.slug, 1, bundle.size, effectiveProduct);
-    addToCart(
-      bundle.companionProduct.slug,
-      1,
-      bundle.companionProduct.sizes?.[0] ?? "Standard",
-      bundle.companionProduct,
-    );
-    toast.success("Ritual Bundle added to bag!", {
-      description: `${effectiveProduct.name} + ${bundle.companionProduct.name} added with exclusive bundle discount.`,
-      action: {
-        label: "Checkout",
-        onClick: () => navigate({ to: "/checkout" }),
-      },
-    });
-  };
-
   const scrollToReviews = () => {
     if (typeof document !== "undefined") {
       document.getElementById("reviews-section")?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
-  const totalReviewsCount = Math.max(reviews.reviewsList.length, Number(effectiveProduct.reviews || 0));
+  const totalReviewsCount = Math.max(
+    reviews.reviewsList.length,
+    Number(effectiveProduct.reviews || 0),
+  );
 
   return (
     <Layout>
@@ -396,12 +338,15 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
                 <Flame className="h-3.5 w-3.5 fill-white" />
                 Flash Sale Active
               </span>
-              <span className="font-semibold text-white">
-                {activeFlashSale?.title || "Tokyo Luxury Flash Drop"}
-              </span>
-              <span className="hidden md:inline text-white/80">•</span>
+              {activeFlashSale?.title && (
+                <>
+                  <span className="font-semibold text-white">{activeFlashSale.title}</span>
+                  <span className="hidden md:inline text-white/80">•</span>
+                </>
+              )}
               <span className="hidden md:inline text-white/90">
-                Save <strong>{bundle.discountPct}% OFF</strong> · Tokyo Flash Price: <strong>৳{effectiveProduct.price.toLocaleString()}</strong>
+                Save <strong>{bundle.discountPct}% OFF</strong> · Flash price:{" "}
+                <strong>৳{effectiveProduct.price.toLocaleString()}</strong>
               </span>
             </div>
 
@@ -461,16 +406,6 @@ function ProductDetailContent({ product, adminProducts }: ProductDetailContentPr
           />
         </div>
       </section>
-
-      {/* "Complete the Ritual" / "Frequently Bought Together" Bundle Card */}
-      <ProductBundleDeal
-        product={effectiveProduct}
-        companionProduct={bundle.companionProduct}
-        bundleBaseTotal={bundle.bundleBaseTotal}
-        bundleDiscountedTotal={bundle.bundleDiscountedTotal}
-        bundleSavings={bundle.bundleSavings}
-        onAddBundleToCart={handleAddBundleToCart}
-      />
 
       {/* Structured Skincare Accordions & Tabs */}
       <ProductTabs

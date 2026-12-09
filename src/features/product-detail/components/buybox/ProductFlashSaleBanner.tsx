@@ -73,9 +73,11 @@ export function ProductFlashSaleBanner({
             <Flame className="h-3.5 w-3.5 fill-white" />
             Flash Sale
           </span>
-          <span className="text-xs sm:text-sm font-semibold text-foreground">
-            {campaignTitle || "Tokyo Flash Festival"}
-          </span>
+          {campaignTitle && (
+            <span className="text-xs sm:text-sm font-semibold text-foreground">
+              {campaignTitle}
+            </span>
+          )}
         </div>
 
         <Link
@@ -91,7 +93,10 @@ export function ProductFlashSaleBanner({
       <div className="mt-4 rounded-lg border border-red-500/25 bg-background/80 backdrop-blur-sm p-3.5 space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
-            <Clock className="h-4 w-4 animate-spin text-red-600 dark:text-red-400" style={{ animationDuration: "8s" }} />
+            <Clock
+              className="h-4 w-4 animate-spin text-red-600 dark:text-red-400"
+              style={{ animationDuration: "8s" }}
+            />
             <span>Flash Deal Ends In:</span>
           </span>
           <span className="rounded-full bg-red-600/10 border border-red-600/20 px-2 py-0.5 text-[10px] font-bold text-red-600 dark:text-red-400">
@@ -136,7 +141,8 @@ export function ProductFlashSaleBanner({
           <span className="inline-flex items-center gap-1 font-medium text-foreground">
             <TrendingUp className="h-3.5 w-3.5 text-amber-500" />
             <span>
-              <strong>{deal.claimedCount}</strong> of {deal.allocatedStock} Claimed ({claimedPercent}%)
+              <strong>{deal.claimedCount}</strong> of {deal.allocatedStock} Claimed (
+              {claimedPercent}%)
             </span>
           </span>
 
@@ -162,7 +168,8 @@ export function ProductFlashSaleBanner({
         <p className="text-[10px] sm:text-[11px] text-muted-foreground flex items-center gap-1.5 pt-0.5">
           <Sparkles className="h-3 w-3 text-amber-500 shrink-0" />
           <span>
-            Tokyo Flash discount locked. Price reverts to regular <strong>{formatBDT(deal.compareAt)}</strong> when quota is filled.
+            Tokyo Flash discount locked. Price reverts to regular{" "}
+            <strong>{formatBDT(deal.compareAt)}</strong> when quota is filled.
           </span>
         </p>
       </div>

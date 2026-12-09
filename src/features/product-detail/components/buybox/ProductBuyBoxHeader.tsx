@@ -81,10 +81,11 @@ export function ProductBuyBoxHeader({
         {product.name}
       </h1>
 
-      {/* Japanese Subtitle */}
-      <p className="mt-1 text-xs font-serif tracking-widest text-muted-foreground/80">
-        伝統と科学の調和 · Authentic Japanese Botanical Formula
-      </p>
+      {product.japaneseName && (
+        <p className="mt-1 text-xs font-serif tracking-widest text-muted-foreground/80">
+          {product.japaneseName}
+        </p>
+      )}
 
       {/* Rating & Social Proof Bar */}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
@@ -97,13 +98,6 @@ export function ProductBuyBoxHeader({
           >
             ({reviewsCount} reviews)
           </button>
-        </div>
-
-        <span className="text-muted-foreground/40">•</span>
-
-        <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
-          <Flame className="h-3.5 w-3.5 fill-current" />
-          <span>28 people viewed this hour</span>
         </div>
       </div>
     </>

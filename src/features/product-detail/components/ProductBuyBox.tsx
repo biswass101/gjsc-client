@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, Clock, Minus, Plus, Flame, Zap, Tag, Copy } from "lucide-react";
+import { Check, Minus, Plus, Flame, Zap, Tag, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatBDT } from "@/lib/catalog";
@@ -58,46 +58,48 @@ export function ProductBuyBox({
     code: string;
     label: string;
     description: string;
-  } | null>({
-    code: "TOKYO10",
-    label: "10% OFF",
-    description: "Enjoy 10% off your authentic Japanese beauty ritual orders over ৳2,000.",
-  });
+  } | null>(null);
 
   useEffect(() => {
     let mounted = true;
     systemApi
       .getPublicDiscounts()
       .then((data) => {
-        if (!mounted || !Array.isArray(data) || data.length === 0) return;
-        // Find best discount matching product category, or take the first public one
-        const match =
-          data.find((d: any) => {
-            if (!d.applicableCategories || d.applicableCategories.length === 0) return true;
-            return d.applicableCategories.includes(product.category);
-          }) || data[0];
-
-        if (match) {
-          let label = "";
-          if (match.type === "percentage") label = `${match.value}% OFF`;
-          else if (match.type === "fixed") label = `৳${Number(match.value).toLocaleString()} OFF`;
-          else if (match.type === "free_shipping") label = "FREE SHIPPING";
-          else label = `${match.value} OFF`;
-
-          const minText =
-            match.minOrderAmount && Number(match.minOrderAmount) > 0
-              ? ` on orders over ৳${Number(match.minOrderAmount).toLocaleString()}`
-              : "";
-
-          setFeaturedCoupon({
-            code: match.code,
-            label,
-            description: match.description || `Use code ${match.code} for ${label}${minText}.`,
-          });
+        if (!mounted) return;
+        if (!Array.isArray(data) || data.length === 0) {
+          setFeaturedCoupon(null);
+          return;
         }
+        // Find best discount matching product category, or take the first public one
+        const match = data.find((d: any) => {
+          if (!d.applicableCategories || d.applicableCategories.length === 0) return true;
+          return d.applicableCategories.includes(product.category);
+        });
+
+        if (!match) {
+          setFeaturedCoupon(null);
+          return;
+        }
+
+        let label = "";
+        if (match.type === "percentage") label = `${match.value}% OFF`;
+        else if (match.type === "fixed") label = `৳${Number(match.value).toLocaleString()} OFF`;
+        else if (match.type === "free_shipping") label = "FREE SHIPPING";
+        else label = `${match.value} OFF`;
+
+        const minText =
+          match.minOrderAmount && Number(match.minOrderAmount) > 0
+            ? ` on orders over ৳${Number(match.minOrderAmount).toLocaleString()}`
+            : "";
+
+        setFeaturedCoupon({
+          code: match.code,
+          label,
+          description: match.description || `Use code ${match.code} for ${label}${minText}.`,
+        });
       })
-      .catch(() => {
-        // keep fallback
+      .catch((error) => {
+        console.warn("Could not load product discounts:", error);
       });
 
     return () => {
@@ -230,34 +232,41 @@ export function ProductBuyBox({
         </div>
       )}
 
-      {/* Short Description */}
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{product.short}</p>
+      {product.short && (
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{product.short}</p>
+      )}
 
       {/* Skin Types & Concerns Match */}
-      <div className="mt-4 space-y-2 border-t border-b border-border/50 py-3 text-xs">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-foreground/80 shrink-0">Best For:</span>
-          {product.skinTypes?.map((st) => (
-            <span
-              key={st}
-              className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-foreground"
-            >
-              {st} Skin
-            </span>
-          ))}
+      {product.skinTypes?.length || product.concerns?.length ? (
+        <div className="mt-4 space-y-2 border-t border-b border-border/50 py-3 text-xs">
+          {product.skinTypes?.length ? (
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-foreground/80 shrink-0">Skin Types:</span>
+              {product.skinTypes.map((st) => (
+                <span
+                  key={st}
+                  className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-foreground"
+                >
+                  {st}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {product.concerns?.length ? (
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-foreground/80 shrink-0">Concerns:</span>
+              {product.concerns.map((c) => (
+                <span
+                  key={c}
+                  className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-foreground/80 shrink-0">Concerns:</span>
-          {product.concerns?.map((c) => (
-            <span
-              key={c}
-              className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground"
-            >
-              {c}
-            </span>
-          ))}
-        </div>
-      </div>
+      ) : null}
 
       {/* Variant / Size Selector */}
       {product.sizes && product.sizes.length > 0 && (
@@ -300,13 +309,8 @@ export function ProductBuyBox({
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
-              <span className="font-medium text-foreground">
-                Japan Air-Cargo Pre-Order · Ships to Store from Tokyo (10–14 Days)
-              </span>
+              <span className="font-medium text-foreground">Pre-order · Ships when available</span>
             </div>
-            <p className="text-[11px] text-muted-foreground pl-4">
-              Reserve in advance even while Dhaka stock is 0 — transfers automatically to normal delivery once arrived.
-            </p>
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -324,17 +328,10 @@ export function ProductBuyBox({
               {product.stock === 0
                 ? "Currently out of stock"
                 : product.stock < 10
-                  ? `Only ${product.stock} bottles remaining in stock — order soon!`
-                  : "In stock · Dispatched from Dhaka hub within 24 hours"}
+                  ? `Only ${product.stock} units in stock`
+                  : "In stock"}
             </span>
           </div>
-        )}
-
-        {product.stock > 0 && product.type !== "pre-order-japan" && (
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground pl-4">
-            <Clock className="h-3 w-3 text-primary" />
-            Order within <strong>03h 24m</strong> for immediate priority dispatch.
-          </p>
         )}
       </div>
 
@@ -359,13 +356,18 @@ export function ProductBuyBox({
               onClick={() =>
                 setQty(
                   Math.min(
-                    product.type === "pre-order-japan" ? Math.max(product.stock, 10) : product.stock,
+                    product.type === "pre-order-japan"
+                      ? Math.max(product.stock, 10)
+                      : product.stock,
                     qty + 1,
                   ),
                 )
               }
               disabled={
-                qty >= (product.type === "pre-order-japan" ? Math.max(product.stock, 10) : product.stock) ||
+                qty >=
+                  (product.type === "pre-order-japan"
+                    ? Math.max(product.stock, 10)
+                    : product.stock) ||
                 (product.stock === 0 && product.type !== "pre-order-japan")
               }
               className="grid h-8 w-8 place-items-center rounded-full hover:bg-secondary disabled:opacity-40 transition-colors cursor-pointer"
@@ -378,8 +380,7 @@ export function ProductBuyBox({
           <Button
             className={cn(
               "flex-1 rounded-full py-6 text-xs uppercase tracking-[0.2em] font-bold shadow-md hover:shadow-lg transition-all cursor-pointer",
-              flashDeal &&
-                "bg-red-600 hover:bg-red-700 text-white shadow-red-500/25",
+              flashDeal && "bg-red-600 hover:bg-red-700 text-white shadow-red-500/25",
             )}
             disabled={product.stock === 0 && product.type !== "pre-order-japan"}
             onClick={onAddToCart}

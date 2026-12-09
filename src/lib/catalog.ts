@@ -183,7 +183,8 @@ export const bySlug = (slug: string, source: Product[] = PRODUCTS): Product | un
 };
 
 function parseStringArrayField(val: unknown, fallback: string[] = []): string[] {
-  if (Array.isArray(val)) return val.filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+  if (Array.isArray(val))
+    return val.filter((v): v is string => typeof v === "string" && v.trim().length > 0);
   if (typeof val === "string") {
     try {
       const parsed = JSON.parse(val);
@@ -202,12 +203,12 @@ export function adminProductToStorefront(ap: any): Product {
     (typeof ap.brand === "object" && ap.brand?.name) ||
     ap.brandName ||
     (typeof ap.brand === "string" ? ap.brand : "") ||
-    "Authentic Japan";
+    "";
   const resolvedCategory =
     (typeof ap.category === "object" && (ap.category?.title || ap.category?.name)) ||
     ap.categoryName ||
     (typeof ap.category === "string" ? ap.category : "") ||
-    "Skincare";
+    "";
   const parsedImages = parseStringArrayField(ap.images);
   const primaryImage = ap.image || parsedImages[0] || "";
 
@@ -219,8 +220,9 @@ export function adminProductToStorefront(ap: any): Product {
     brand: resolvedBrand,
     category: resolvedCategory,
     price: Number(ap.price || 0),
-    compareAt: ap.compareAt ? Number(ap.compareAt) : undefined,
-    rating: Number(ap.rating || 5),
+    compareAt:
+      ap.compareAt !== null && ap.compareAt !== undefined ? Number(ap.compareAt) : undefined,
+    rating: Number(ap.rating ?? 0),
     reviews: Number(ap.reviewsCount ?? ap.reviews ?? 0),
     image: primaryImage,
     images: parsedImages.length > 0 ? parsedImages : primaryImage ? [primaryImage] : [],
@@ -233,9 +235,9 @@ export function adminProductToStorefront(ap: any): Product {
     concerns: parseStringArrayField(ap.concerns),
     stock: Number(ap.stock || 0),
     badge: ap.badge || undefined,
-    sizes: parseStringArrayField(ap.sizes, ["Standard"]),
+    sizes: parseStringArrayField(ap.sizes),
     type: ap.productType || ap.type || "in-stock",
-    origin: ap.origin || "Tokyo, Japan",
+    origin: ap.origin || undefined,
     texture: ap.texture || undefined,
     pao: ap.pao || undefined,
     spf: ap.spf || undefined,
