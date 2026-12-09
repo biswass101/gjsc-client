@@ -1,4 +1,4 @@
-import { apiClient } from '../api-client';
+import { apiClient } from "../api-client";
 
 export interface BackendCartProduct {
   id: number | string;
@@ -48,20 +48,20 @@ export interface BackendCartResponse {
 
 export interface CustomerAddress {
   id: number;
-  label: 'Home' | 'Office' | 'Other';
+  label: "Home" | "Office" | "Other";
   name: string;
   phone: string;
   division: string;
   city: string;
   area: string;
   street: string;
-  deliveryZone?: 'dhaka_metro' | 'dhaka_suburbs' | 'outside_dhaka' | undefined;
+  deliveryZone?: "dhaka_metro" | "dhaka_suburbs" | "outside_dhaka" | undefined;
   isDefault: boolean;
 }
 
 export interface VipTierItem {
   level: number;
-  slug: 'sakura_petal' | 'sakura_member' | 'pearl_elite' | 'tokyo_imperial';
+  slug: "sakura_petal" | "sakura_member" | "pearl_elite" | "tokyo_imperial";
   name: string;
   badgeLabel: string;
   minSpend: number;
@@ -81,7 +81,7 @@ export interface PointCriterion {
   maxPoints: number | null;
   achieved: boolean;
   progressLabel: string;
-  actionTab: 'overview' | 'orders' | 'addresses' | 'wishlist' | 'skincare' | 'settings' | null;
+  actionTab: "overview" | "orders" | "addresses" | "wishlist" | "skincare" | "settings" | null;
   actionHref: string | null;
 }
 
@@ -98,6 +98,7 @@ export interface CustomerDashboardResponse {
     reviewsCount: number;
   };
   loyalty: {
+    enabled: boolean;
     currentTier: VipTierItem;
     nextTier: VipTierItem | null;
     tiers: Array<VipTierItem & { unlocked: boolean; isCurrent: boolean }>;
@@ -123,7 +124,7 @@ export interface CustomerDashboardResponse {
 }
 
 export interface UpdatePreferencesPayload {
-  skinType?: 'Dry' | 'Oily' | 'Combination' | 'Sensitive' | 'Normal' | null | undefined;
+  skinType?: "Dry" | "Oily" | "Combination" | "Sensitive" | "Normal" | null | undefined;
   skinConcerns?: string[] | undefined;
   notifSms?: boolean | undefined;
   notifWhatsapp?: boolean | undefined;
@@ -133,20 +134,25 @@ export interface UpdatePreferencesPayload {
 export const customerApi = {
   // Dashboard, Loyalty & Preferences
   getDashboard(): Promise<CustomerDashboardResponse> {
-    return apiClient.get<CustomerDashboardResponse>('/customer/dashboard');
+    return apiClient.get<CustomerDashboardResponse>("/customer/dashboard");
   },
 
   updatePreferences(data: UpdatePreferencesPayload): Promise<CustomerDashboardResponse> {
-    return apiClient.patch<CustomerDashboardResponse>('/customer/preferences', data);
+    return apiClient.patch<CustomerDashboardResponse>("/customer/preferences", data);
   },
 
   // Cart
   getCart(): Promise<BackendCartResponse> {
-    return apiClient.get<BackendCartResponse>('/cart');
+    return apiClient.get<BackendCartResponse>("/cart");
   },
 
-  addToCart(data: { productId?: number; slug?: string; qty?: number; size?: string }): Promise<BackendCartResponse> {
-    return apiClient.post<BackendCartResponse>('/cart', data);
+  addToCart(data: {
+    productId?: number;
+    slug?: string;
+    qty?: number;
+    size?: string;
+  }): Promise<BackendCartResponse> {
+    return apiClient.post<BackendCartResponse>("/cart", data);
   },
 
   updateCartQty(itemId: number, qty: number): Promise<BackendCartResponse> {
@@ -158,30 +164,33 @@ export const customerApi = {
   },
 
   clearCart(): Promise<BackendCartResponse> {
-    return apiClient.delete<BackendCartResponse>('/cart');
+    return apiClient.delete<BackendCartResponse>("/cart");
   },
 
   mergeCart(items: { slug: string; qty: number; size?: string }[]): Promise<BackendCartResponse> {
-    return apiClient.post<BackendCartResponse>('/cart/merge', { items });
+    return apiClient.post<BackendCartResponse>("/cart/merge", { items });
   },
 
   // Wishlist
   getWishlist(): Promise<any[]> {
-    return apiClient.get<any[]>('/wishlist');
+    return apiClient.get<any[]>("/wishlist");
   },
 
-  toggleWishlist(identifier: number | string): Promise<{ inWishlist: boolean; productSlug: string; message: string }> {
-    const payload = typeof identifier === 'number' ? { productId: identifier } : { slug: identifier };
-    return apiClient.post('/wishlist/toggle', payload);
+  toggleWishlist(
+    identifier: number | string,
+  ): Promise<{ inWishlist: boolean; productSlug: string; message: string }> {
+    const payload =
+      typeof identifier === "number" ? { productId: identifier } : { slug: identifier };
+    return apiClient.post("/wishlist/toggle", payload);
   },
 
   // Addresses
   getAddresses(): Promise<CustomerAddress[]> {
-    return apiClient.get<CustomerAddress[]>('/customer/addresses');
+    return apiClient.get<CustomerAddress[]>("/customer/addresses");
   },
 
-  createAddress(data: Omit<CustomerAddress, 'id'>): Promise<CustomerAddress> {
-    return apiClient.post<CustomerAddress>('/customer/addresses', data);
+  createAddress(data: Omit<CustomerAddress, "id">): Promise<CustomerAddress> {
+    return apiClient.post<CustomerAddress>("/customer/addresses", data);
   },
 
   updateAddress(id: number, data: Partial<CustomerAddress>): Promise<CustomerAddress> {
@@ -196,4 +205,3 @@ export const customerApi = {
     return apiClient.delete(`/customer/addresses/${id}`);
   },
 };
-

@@ -74,7 +74,10 @@ export function VideoContentFields({
         setUploadedVideoName(file.name);
 
         // Auto-fill thumbnail from Cloudinary's generated video poster if thumbnail is empty or default
-        if (res.thumbnailUrl && (!thumbnail || thumbnail.includes("unsplash") || thumbnail.startsWith("/hero"))) {
+        if (
+          res.thumbnailUrl &&
+          (!thumbnail || thumbnail.includes("unsplash") || thumbnail.startsWith("/hero"))
+        ) {
           setThumbnail(res.thumbnailUrl);
         }
 
@@ -121,13 +124,13 @@ export function VideoContentFields({
 
   return (
     <div className="p-3 rounded-lg border border-border/80 bg-muted/20 space-y-3">
-      <h4 className="font-semibold text-xs text-foreground flex items-center gap-1.5">
+      <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
         <Film className="h-3.5 w-3.5 text-primary" />
         <span>Video Content & Metadata</span>
       </h4>
 
       <div className="space-y-1.5">
-        <Label htmlFor="vid-title" className="text-xs font-medium">
+        <Label htmlFor="vid-title" className="text-sm font-semibold">
           Video Reel Title *
         </Label>
         <Input
@@ -135,7 +138,7 @@ export function VideoContentFields({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="e.g. My 3-Step Glass Skin Morning Routine"
-          className="text-xs"
+          className="text-sm"
           required
         />
         {thumbnail !== THUMBNAIL_PRESETS[0]?.url && (
@@ -144,7 +147,7 @@ export function VideoContentFields({
             variant="ghost"
             size="sm"
             onClick={() => setThumbnail(THUMBNAIL_PRESETS[0]?.url || "")}
-            className="h-7 px-2 text-[10px]"
+            className="h-7 px-2 text-xs font-semibold"
           >
             Use default poster
           </Button>
@@ -152,7 +155,7 @@ export function VideoContentFields({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="vid-caption" className="text-xs font-medium">
+        <Label htmlFor="vid-caption" className="text-sm font-semibold">
           Quote / Review Caption
         </Label>
         <Textarea
@@ -161,13 +164,13 @@ export function VideoContentFields({
           onChange={(e) => setCaption(e.target.value)}
           placeholder="Creator's quote or experience with the product..."
           rows={2}
-          className="text-xs"
+          className="text-sm"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="vid-duration" className="text-xs font-medium">
+          <Label htmlFor="vid-duration" className="text-sm font-semibold">
             Duration
           </Label>
           <Input
@@ -175,11 +178,11 @@ export function VideoContentFields({
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
             placeholder="0:45"
-            className="text-xs"
+            className="text-sm"
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="vid-views" className="text-xs font-medium">
+          <Label htmlFor="vid-views" className="text-sm font-semibold">
             Views Counter
           </Label>
           <Input
@@ -187,7 +190,7 @@ export function VideoContentFields({
             value={views}
             onChange={(e) => setViews(e.target.value)}
             placeholder="48.2K"
-            className="text-xs"
+            className="text-sm"
           />
         </div>
       </div>
@@ -197,11 +200,13 @@ export function VideoContentFields({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Cloud className="h-3.5 w-3.5 text-primary" />
-            <span className="text-xs font-semibold text-foreground">
+            <span className="text-sm font-bold text-foreground">
               Video Playback & Cloudinary Storage
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground">MP4, WEBM, MOV (Max 100MB)</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            MP4, WEBM, MOV (Max 100MB)
+          </span>
         </div>
 
         {/* Hidden Video File Input */}
@@ -220,7 +225,7 @@ export function VideoContentFields({
             size="sm"
             disabled={isUploadingVideo}
             onClick={() => videoFileInputRef.current?.click()}
-            className="text-xs h-8 border-primary/30 hover:bg-primary/10 text-primary flex items-center gap-1.5 cursor-pointer font-medium"
+            className="text-sm h-8 border-primary/30 hover:bg-primary/10 text-primary flex items-center gap-1.5 cursor-pointer font-semibold"
           >
             {isUploadingVideo ? (
               <>
@@ -236,7 +241,7 @@ export function VideoContentFields({
           </Button>
 
           {videoUrl && (
-            <div className="flex items-center gap-1 text-[11px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded border border-emerald-200 dark:border-emerald-800">
+            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded border border-emerald-200 dark:border-emerald-800">
               <CheckCircle2 className="h-3 w-3 shrink-0" />
               <span className="truncate max-w-[200px]">
                 {uploadedVideoName ? `Cloudinary: ${uploadedVideoName}` : "Video URL Linked"}
@@ -247,7 +252,7 @@ export function VideoContentFields({
 
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <Label htmlFor="vid-url" className="text-[11px] font-medium text-muted-foreground">
+            <Label htmlFor="vid-url" className="text-xs font-semibold text-muted-foreground">
               Direct Video Playback URL (or auto-filled from Cloudinary)
             </Label>
           </div>
@@ -256,22 +261,22 @@ export function VideoContentFields({
             value={videoUrl}
             onChange={(e) => setVideoUrl(e.target.value)}
             placeholder="https://res.cloudinary.com/... or paste video URL"
-            className="text-xs h-8 bg-background"
+            className="text-sm h-8 bg-background"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-1 pt-0.5">
-          <span className="text-[10px] text-muted-foreground mr-1">Presets:</span>
+          <span className="text-xs font-semibold text-muted-foreground mr-1">Presets:</span>
           {SAMPLE_VIDEO_PRESETS.slice(0, 3).map((v) => (
             <button
               key={v.label}
               type="button"
               onClick={() => setVideoUrl(v.url)}
               className={cn(
-                "px-2 py-0.5 rounded text-[10px] border transition-colors cursor-pointer",
+                "px-2 py-0.5 rounded text-xs font-semibold border transition-colors cursor-pointer",
                 videoUrl === v.url
                   ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background hover:bg-muted text-muted-foreground"
+                  : "bg-background hover:bg-muted text-muted-foreground",
               )}
             >
               {v.label}
@@ -283,7 +288,7 @@ export function VideoContentFields({
       {/* Thumbnail Section */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="vid-thumb" className="text-xs font-medium">
+          <Label htmlFor="vid-thumb" className="text-sm font-semibold">
             Thumbnail URL *
           </Label>
           <div className="flex items-center gap-2">
@@ -291,7 +296,7 @@ export function VideoContentFields({
               type="button"
               disabled={isUploadingThumb}
               onClick={() => thumbFileInputRef.current?.click()}
-              className="text-[10px] text-primary hover:underline flex items-center gap-1 cursor-pointer font-medium"
+              className="text-xs text-primary hover:underline flex items-center gap-1 cursor-pointer font-semibold"
             >
               {isUploadingThumb ? (
                 <>
@@ -305,7 +310,7 @@ export function VideoContentFields({
                 </>
               )}
             </button>
-            <span className="text-[10px] text-muted-foreground">9:16 vertical poster</span>
+            <span className="text-xs font-medium text-muted-foreground">9:16 vertical poster</span>
           </div>
         </div>
 
@@ -323,7 +328,7 @@ export function VideoContentFields({
           value={thumbnail}
           onChange={(e) => setThumbnail(e.target.value)}
           placeholder="URL or select from presets below"
-          className="text-xs"
+          className="text-sm"
           required
         />
         <div className="flex flex-wrap gap-1 pt-1">
@@ -333,10 +338,10 @@ export function VideoContentFields({
               type="button"
               onClick={() => setThumbnail(preset.url)}
               className={cn(
-                "px-2 py-0.5 rounded text-[10px] border transition-colors cursor-pointer",
+                "px-2 py-0.5 rounded text-xs font-semibold border transition-colors cursor-pointer",
                 thumbnail === preset.url
                   ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background hover:bg-muted text-muted-foreground"
+                  : "bg-background hover:bg-muted text-muted-foreground",
               )}
             >
               {preset.label}
@@ -347,5 +352,3 @@ export function VideoContentFields({
     </div>
   );
 }
-
-

@@ -1,28 +1,33 @@
-import { apiClient } from '../api-client';
+import { apiClient } from "../api-client";
+
+export interface PublicLoyaltyConfig {
+  enabled: boolean;
+  welcomePoints: number;
+}
 
 export const systemApi = {
   getBanners(pageKey?: string): Promise<any[]> {
-    return apiClient.get('/banners', pageKey ? { pageKey } : undefined);
+    return apiClient.get("/banners", pageKey ? { pageKey } : undefined);
   },
 
   getFaqs(category?: string): Promise<any[]> {
-    return apiClient.get('/faqs', category ? { category } : undefined);
+    return apiClient.get("/faqs", category ? { category } : undefined);
   },
 
   getSettings(): Promise<Record<string, any>> {
-    return apiClient.get('/settings');
+    return apiClient.get("/settings");
   },
 
   getActiveFlashSale(): Promise<any> {
-    return apiClient.get('/flash-sales/active');
+    return apiClient.get("/flash-sales/active");
   },
 
   getPublicDiscounts(): Promise<any[]> {
-    return apiClient.get('/discounts/public');
+    return apiClient.get("/discounts/public");
   },
 
-  getLoyaltyConfig(): Promise<any> {
-    return apiClient.get('/loyalty/config');
+  getLoyaltyConfig(): Promise<PublicLoyaltyConfig> {
+    return apiClient.get("/loyalty/config");
   },
 
   getJournal(params?: {
@@ -31,7 +36,7 @@ export const systemApi = {
     category?: string | undefined;
     search?: string | undefined;
   }): Promise<any> {
-    return apiClient.get('/journal', params);
+    return apiClient.get("/journal", params);
   },
 
   getJournalBySlug(slug: string): Promise<any> {
@@ -45,7 +50,6 @@ export const systemApi = {
     subject: string;
     message: string;
   }): Promise<any> {
-    return apiClient.post('/contact', payload);
+    return apiClient.post("/contact", payload);
   },
 };
-

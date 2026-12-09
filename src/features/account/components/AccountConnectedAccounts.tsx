@@ -1,6 +1,14 @@
 "use client";
 
-import { CheckCircle2, KeyRound, Link2, Mail, PlusCircle, RefreshCw, ShieldAlert } from "lucide-react";
+import {
+  CheckCircle2,
+  KeyRound,
+  Link2,
+  Mail,
+  PlusCircle,
+  RefreshCw,
+  ShieldAlert,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/features/auth/components/GoogleIcon";
 import { FacebookIcon } from "@/features/auth/components/FacebookIcon";
@@ -48,8 +56,8 @@ export function AccountConnectedAccounts({
           Connected Sign-In Methods
         </h3>
         <p className="text-[11px] text-muted-foreground mt-1">
-          Every connected method signs you into this same Glorious Japan profile—keeping your orders,
-          Sakura VIP tier, Ritual Points, and saved wishlist unified without duplicates.
+          Every connected method signs you into this same Glorious Japan profile—keeping your orders
+          and saved wishlist unified without duplicates.
         </p>
       </div>
 
@@ -59,8 +67,8 @@ export function AccountConnectedAccounts({
           <div>
             <p className="font-semibold">Meta did not share your email during Facebook login</p>
             <p className="text-[11px] opacity-90 mt-0.5">
-              Connect your Google account below to verify your real email address and keep your profile
-              automatically unified across devices.
+              Connect your Google account below to verify your real email address and keep your
+              profile automatically unified across devices.
             </p>
           </div>
         </div>

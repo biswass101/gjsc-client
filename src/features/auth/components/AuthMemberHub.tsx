@@ -40,6 +40,7 @@ export function AuthMemberHub({ user, wishlistCount, onLogout }: AuthMemberHubPr
   const availablePoints = dashboard?.points.availablePoints;
   const bdtValue = dashboard?.points.bdtValue ?? 0;
   const activeOrders = dashboard?.stats.activeOrders;
+  const loyaltyEnabled = dashboard?.loyalty.enabled ?? false;
   const tierLabel = dashboard?.loyalty.currentTier.badgeLabel || "Sakura Petal Member";
   const resolvedWishlistCount = dashboard?.stats.wishlistCount ?? wishlistCount;
 
@@ -47,8 +48,8 @@ export function AuthMemberHub({ user, wishlistCount, onLogout }: AuthMemberHubPr
     user.linkedProviders && user.linkedProviders.length > 0
       ? user.linkedProviders
       : user.authProvider
-      ? [user.authProvider]
-      : [];
+        ? [user.authProvider]
+        : [];
 
   return (
     <div className="container-lux py-12 sm:py-20">
@@ -64,33 +65,37 @@ export function AuthMemberHub({ user, wishlistCount, onLogout }: AuthMemberHubPr
 
         <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
           <span className="eyebrow text-primary">Member Portal</span>
-          <span className="text-muted-foreground/40">•</span>
           {linkedProviders.includes("google") && (
             <>
+              <span className="text-muted-foreground/40">•</span>
               <span className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
                 <GoogleIcon className="h-2.5 w-2.5" /> Google
               </span>
-              <span className="text-muted-foreground/40">•</span>
             </>
           )}
           {linkedProviders.includes("facebook") && (
             <>
+              <span className="text-muted-foreground/40">•</span>
               <span className="rounded-full bg-[#1877F2]/10 border border-[#1877F2]/25 px-2 py-0.5 text-[10px] font-semibold text-[#1877F2] flex items-center gap-1">
                 <FacebookIcon className="h-2.5 w-2.5" /> Facebook
               </span>
-              <span className="text-muted-foreground/40">•</span>
             </>
           )}
-          <span
-            className={cn(
-              "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-              user.role === "admin"
-                ? "bg-purple-500/15 text-purple-700 dark:text-purple-300"
-                : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-            )}
-          >
-            {user.role === "admin" ? "🛡️ Verified Admin" : `🌸 ${tierLabel}`}
-          </span>
+          {(user.role === "admin" || loyaltyEnabled) && (
+            <>
+              <span className="text-muted-foreground/40">•</span>
+              <span
+                className={cn(
+                  "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+                  user.role === "admin"
+                    ? "bg-purple-500/15 text-purple-700 dark:text-purple-300"
+                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+                )}
+              >
+                {user.role === "admin" ? "🛡️ Verified Admin" : `🌸 ${tierLabel}`}
+              </span>
+            </>
+          )}
         </div>
 
         <h1 className="mt-2 font-display text-3xl sm:text-4xl font-normal tracking-tight text-foreground">
@@ -109,19 +114,28 @@ export function AuthMemberHub({ user, wishlistCount, onLogout }: AuthMemberHubPr
         )}
 
         {/* Quick Balance / Stats Grid (Real Backend Data) */}
-        <div className="mt-8 grid grid-cols-3 gap-3 text-left">
-          <div className="rounded-xl border border-border/70 bg-secondary/30 p-4">
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-primary" />
-              Ritual Points
-            </span>
-            <p className="mt-1 text-lg font-bold text-foreground">
-              {availablePoints !== undefined ? `${availablePoints.toLocaleString("en-US")} Pts` : "—"}
-            </p>
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-              {availablePoints !== undefined ? `Worth ${formatBDT(bdtValue)}` : "Loading..."}
-            </p>
-          </div>
+        <div
+          className={cn(
+            "mt-8 grid grid-cols-2 gap-3 text-left",
+            loyaltyEnabled ? "sm:grid-cols-3" : "sm:grid-cols-2",
+          )}
+        >
+          {loyaltyEnabled && (
+            <div className="rounded-xl border border-border/70 bg-secondary/30 p-4">
+              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-primary" />
+                Ritual Points
+              </span>
+              <p className="mt-1 text-lg font-bold text-foreground">
+                {availablePoints !== undefined
+                  ? `${availablePoints.toLocaleString("en-US")} Pts`
+                  : "—"}
+              </p>
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                {availablePoints !== undefined ? `Worth ${formatBDT(bdtValue)}` : "Loading..."}
+              </p>
+            </div>
+          )}
 
           <div className="rounded-xl border border-border/70 bg-secondary/30 p-4">
             <span className="text-[11px] text-muted-foreground flex items-center gap-1">

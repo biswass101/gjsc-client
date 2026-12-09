@@ -25,14 +25,14 @@ export function VideoCreatorFields({
 }: VideoCreatorFieldsProps) {
   return (
     <div className="p-3 rounded-lg border border-border/80 bg-muted/20 space-y-3">
-      <h4 className="font-semibold text-xs text-foreground flex items-center gap-1.5">
+      <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
         <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
         <span>Beauty Creator Profile</span>
       </h4>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="vid-cname" className="text-xs font-medium">
+          <Label htmlFor="vid-cname" className="text-sm font-semibold">
             Creator Name *
           </Label>
           <Input
@@ -40,12 +40,12 @@ export function VideoCreatorFields({
             value={creatorName}
             onChange={(e) => setCreatorName(e.target.value)}
             placeholder="Tasnim Rahman"
-            className="text-xs"
+            className="text-sm"
             required
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="vid-chandle" className="text-xs font-medium">
+          <Label htmlFor="vid-chandle" className="text-sm font-semibold">
             Handle (@)
           </Label>
           <Input
@@ -53,13 +53,13 @@ export function VideoCreatorFields({
             value={creatorHandle}
             onChange={(e) => setCreatorHandle(e.target.value)}
             placeholder="@tasnim.glows"
-            className="text-xs"
+            className="text-sm"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="vid-cavatar" className="text-xs font-medium">
+        <Label htmlFor="vid-cavatar" className="text-sm font-semibold">
           Avatar URL
         </Label>
         <Input
@@ -67,10 +67,10 @@ export function VideoCreatorFields({
           value={creatorAvatar}
           onChange={(e) => setCreatorAvatar(e.target.value)}
           placeholder="Avatar image URL"
-          className="text-xs"
+          className="text-sm"
         />
         <div className="flex items-center gap-2 pt-1">
-          <span className="text-[10px] text-muted-foreground">Presets:</span>
+          <span className="text-xs font-semibold text-muted-foreground">Presets:</span>
           <div className="flex items-center gap-1.5">
             {AVATAR_PRESETS.map((av) => (
               <button
@@ -80,16 +80,14 @@ export function VideoCreatorFields({
                   setCreatorAvatar(av.url);
                   if (!creatorName || creatorName === "Ayesha Rahman") {
                     setCreatorName(av.name);
-                    setCreatorHandle(
-                      `@${av.name.toLowerCase().replace(/[^a-z0-9]/g, "")}_beauty`
-                    );
+                    setCreatorHandle(`@${av.name.toLowerCase().replace(/[^a-z0-9]/g, "")}_beauty`);
                   }
                 }}
                 className={cn(
                   "relative h-6 w-6 rounded-full overflow-hidden border-2 transition-transform cursor-pointer",
                   creatorAvatar === av.url
                     ? "border-primary scale-110"
-                    : "border-border hover:border-primary/50"
+                    : "border-border hover:border-primary/50",
                 )}
                 title={av.name}
               >
@@ -102,4 +100,3 @@ export function VideoCreatorFields({
     </div>
   );
 }
-

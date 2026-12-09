@@ -12,6 +12,7 @@ export interface AccountSkincareTabProps {
   onToggleConcern: (concern: string) => void;
   onSaveProfile: () => void;
   isSaving?: boolean | undefined;
+  loyaltyEnabled?: boolean | undefined;
 }
 
 export function AccountSkincareTab({
@@ -21,6 +22,7 @@ export function AccountSkincareTab({
   onToggleConcern,
   onSaveProfile,
   isSaving,
+  loyaltyEnabled = true,
 }: AccountSkincareTabProps) {
   return (
     <div className="space-y-6">
@@ -117,16 +119,23 @@ export function AccountSkincareTab({
                 {" "}
                 and focus on <strong>{concerns.join(", ")}</strong>
               </>
-            ) : (
+            ) : loyaltyEnabled ? (
               " (select 1+ concern above to unlock +150 Ritual Points)"
-            )}
+            ) : null}
             , our dermatological algorithm prioritizes fermented sake koji toners, ceramide barrier
             creams, and SPF50+ lightweight watery essences.
           </p>
         ) : (
           <p className="text-muted-foreground leading-relaxed">
             Select your primary skin type and at least 1 concern above, then click Save to store
-            your diagnostics profile in your account and earn <strong>+150 Ritual Points</strong>.
+            your diagnostics profile in your account
+            {loyaltyEnabled && (
+              <>
+                {" "}
+                and earn <strong>+150 Ritual Points</strong>.
+              </>
+            )}
+            {!loyaltyEnabled && "."}
           </p>
         )}
       </div>

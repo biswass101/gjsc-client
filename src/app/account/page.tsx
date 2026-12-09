@@ -139,8 +139,8 @@ export default function AccountPage() {
               Sign In to Your Member Account
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Access your real-time Glorious Sakura VIP Club tier progress, Ritual Points, saved
-              delivery addresses, order history, wishlist, and personalized skin diagnostics.
+              Access your order history, saved delivery addresses, wishlist, and personalized skin
+              diagnostics.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Button asChild className="rounded-full px-7 text-xs font-semibold">
@@ -165,6 +165,7 @@ export default function AccountPage() {
         avatar={avatar}
         tierLabel={dashboard?.loyalty.currentTier.badgeLabel}
         availablePoints={dashboard?.points.availablePoints}
+        loyaltyEnabled={dashboard?.loyalty.enabled ?? false}
       />
 
       <div className="container-lux py-8 sm:py-12">
@@ -234,6 +235,7 @@ export default function AccountPage() {
                 onToggleConcern={handleToggleConcern}
                 onSaveProfile={handleSaveSkincareProfile}
                 isSaving={isSavingSkincare}
+                loyaltyEnabled={dashboard?.loyalty.enabled ?? false}
               />
             </TabsContent>
 
@@ -298,7 +300,9 @@ export default function AccountPage() {
         onPayOrder={handlePayPendingOrder}
         onCancelOrder={handleCancelOrder}
         isPaying={Boolean(selectedOrderReceipt && payingOrderId === selectedOrderReceipt.id)}
-        isCancelling={Boolean(selectedOrderReceipt && cancellingOrderId === selectedOrderReceipt.id)}
+        isCancelling={Boolean(
+          selectedOrderReceipt && cancellingOrderId === selectedOrderReceipt.id,
+        )}
       />
 
       {/* Add / Edit Address Modal */}

@@ -57,8 +57,9 @@ export function useAuthForm() {
   // OAuth & Loading States
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
-  const [completingOAuthProvider, setCompletingOAuthProvider] =
-    useState<OAuthProvider | null>(null);
+  const [completingOAuthProvider, setCompletingOAuthProvider] = useState<OAuthProvider | null>(
+    null,
+  );
   const [completingOAuthMode, setCompletingOAuthMode] = useState<OAuthMode>("login");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -70,8 +71,7 @@ export function useAuthForm() {
     const code = params.get("code");
     const state = params.get("state");
     const oauthError = params.get("error");
-    const oauthErrorDesc =
-      params.get("error_description") || params.get("error_message");
+    const oauthErrorDesc = params.get("error_description") || params.get("error_message");
 
     if (!code && !oauthError) return;
 
@@ -266,19 +266,10 @@ export function useAuthForm() {
     setIsLoading(true);
     try {
       const u = registerUser
-        ? await registerUser(
-            regName,
-            regEmail,
-            regPass,
-            cleanPhone,
-            regGender || undefined,
-          )
+        ? await registerUser(regName, regEmail, regPass, cleanPhone, regGender || undefined)
         : await login(regEmail, regPass);
       setIsLoading(false);
-      toast.success(`Account created! Welcome, ${regName || u.name}`, {
-        description:
-          "You've unlocked +100 Welcome Ritual Points (complete onboarding for up to 500 Pts).",
-      });
+      toast.success(`Account created! Welcome, ${regName || u.name}`);
       const redirectParam =
         typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("redirect")

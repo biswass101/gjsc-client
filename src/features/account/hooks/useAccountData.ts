@@ -20,13 +20,7 @@ import { useAccountAddresses } from "./useAccountAddresses";
 import { useAccountProfile } from "./useAccountProfile";
 
 export type OrderFilterValue =
-  | "all"
-  | "pending_payment"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "expired";
+  "all" | "pending_payment" | "processing" | "shipped" | "delivered" | "cancelled" | "expired";
 
 const ACCOUNT_TAB_VALUES = [
   "overview",
@@ -142,8 +136,15 @@ function escapeHtml(text: string): string {
 
 export function useAccountData() {
   const navigate = useNavigate();
-  const { user, isAuthLoading, logout, wishlist, addToCart, updateUserProfile, refreshUserProfile } =
-    useShop();
+  const {
+    user,
+    isAuthLoading,
+    logout,
+    wishlist,
+    addToCart,
+    updateUserProfile,
+    refreshUserProfile,
+  } = useShop();
 
   const [activeTab, setActiveTabState] = useState<AccountTabValue>("overview");
   const [dashboard, setDashboard] = useState<CustomerDashboardResponse | null>(null);
@@ -286,7 +287,12 @@ export function useAccountData() {
   }, []);
 
   const profile = useAccountProfile(user, updateUserProfile, refreshDashboardOnly);
-  const address = useAccountAddresses(profile.name, profile.phone, user?.email, refreshDashboardOnly);
+  const address = useAccountAddresses(
+    profile.name,
+    profile.phone,
+    user?.email,
+    refreshDashboardOnly,
+  );
 
   // Wishlist mapped products (prefers live DB product objects, falls back to local catalog metadata)
   const wishlistProducts = useMemo(() => {
@@ -381,9 +387,11 @@ export function useAccountData() {
       await refreshUserProfile?.();
       toast.success("Skincare diagnostics profile saved!", {
         description:
-          concerns.length > 0
-            ? "Your Tokyo ritual & +150 Skin Diagnostics Ritual Points are synced with your account."
-            : "Add at least 1 skin concern too to unlock the +150 Ritual Points milestone!",
+          updated.loyalty.enabled === false
+            ? "Your personalized skincare recommendations are updated."
+            : concerns.length > 0
+              ? "Your Tokyo ritual & +150 Skin Diagnostics Ritual Points are synced with your account."
+              : "Add at least 1 skin concern too to unlock the +150 Ritual Points milestone!",
       });
     } catch (err: any) {
       toast.error("Failed to save skincare profile", {

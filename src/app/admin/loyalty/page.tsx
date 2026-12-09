@@ -6,6 +6,7 @@ import { adminApi } from "@/lib/api/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Crown, Loader2, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 
@@ -21,6 +22,7 @@ interface VipTier {
 }
 
 interface LoyaltyConfigForm {
+  enabled: boolean;
   pointValueBdt: number;
   pointsPer100Bdt: number;
   welcomePoints: number;
@@ -57,10 +59,7 @@ export default function AdminLoyaltyPage() {
     };
   }, []);
 
-  const updateField = <K extends keyof LoyaltyConfigForm>(
-    key: K,
-    val: LoyaltyConfigForm[K],
-  ) => {
+  const updateField = <K extends keyof LoyaltyConfigForm>(key: K, val: LoyaltyConfigForm[K]) => {
     setForm((prev) => (prev ? { ...prev, [key]: val } : prev));
   };
 
@@ -98,9 +97,7 @@ export default function AdminLoyaltyPage() {
   const removeTier = (idx: number) => {
     setForm((prev) => {
       if (!prev || prev.tiers.length <= 1) return prev;
-      const next = prev.tiers
-        .filter((_, i) => i !== idx)
-        .map((t, i) => ({ ...t, level: i + 1 }));
+      const next = prev.tiers.filter((_, i) => i !== idx).map((t, i) => ({ ...t, level: i + 1 }));
       return { ...prev, tiers: next };
     });
   };
@@ -156,6 +153,24 @@ export default function AdminLoyaltyPage() {
         </Button>
       </div>
 
+      <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
+        <div className="space-y-1">
+          <Label htmlFor="loyalty-enabled" className="text-sm font-semibold">
+            Enable Ritual Points & VIP Tiers
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Turn the customer-facing loyalty program on or off. Existing points and tier data are
+            preserved.
+          </p>
+        </div>
+        <Switch
+          id="loyalty-enabled"
+          checked={form.enabled}
+          onCheckedChange={(enabled) => updateField("enabled", enabled)}
+          aria-label="Enable Ritual Points and VIP Tiers"
+        />
+      </section>
+
       <form onSubmit={handleSave} className="space-y-8">
         {/* Points Valuation & Earning Rules */}
         <section className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-5">
@@ -205,9 +220,7 @@ export default function AdminLoyaltyPage() {
                 type="number"
                 min="0"
                 value={form.profileCompletePoints}
-                onChange={(e) =>
-                  updateField("profileCompletePoints", Number(e.target.value) || 0)
-                }
+                onChange={(e) => updateField("profileCompletePoints", Number(e.target.value) || 0)}
                 className="mt-1.5 h-9 text-xs"
               />
             </div>
@@ -227,9 +240,7 @@ export default function AdminLoyaltyPage() {
                 type="number"
                 min="0"
                 value={form.skinDiagnosticsPoints}
-                onChange={(e) =>
-                  updateField("skinDiagnosticsPoints", Number(e.target.value) || 0)
-                }
+                onChange={(e) => updateField("skinDiagnosticsPoints", Number(e.target.value) || 0)}
                 className="mt-1.5 h-9 text-xs"
               />
             </div>
@@ -269,9 +280,7 @@ export default function AdminLoyaltyPage() {
                 type="number"
                 min="1"
                 value={form.maxRewardableReviews}
-                onChange={(e) =>
-                  updateField("maxRewardableReviews", Number(e.target.value) || 1)
-                }
+                onChange={(e) => updateField("maxRewardableReviews", Number(e.target.value) || 1)}
                 className="mt-1.5 h-9 text-xs"
               />
             </div>
@@ -345,9 +354,7 @@ export default function AdminLoyaltyPage() {
                       step="0.05"
                       min="0.5"
                       value={tier.multiplier}
-                      onChange={(e) =>
-                        updateTier(idx, { multiplier: Number(e.target.value) || 1 })
-                      }
+                      onChange={(e) => updateTier(idx, { multiplier: Number(e.target.value) || 1 })}
                       className="mt-1 h-8 text-xs"
                     />
                   </div>
