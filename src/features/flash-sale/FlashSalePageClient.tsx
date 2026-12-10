@@ -12,6 +12,7 @@ import { FlashSaleFilterSort } from "./components/FlashSaleFilterSort";
 import { FlashSaleDealCard } from "./components/FlashSaleDealCard";
 import { FlashSaleEmptyState } from "./components/FlashSaleEmptyState";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 const FLASH_ITEMS_PER_PAGE = 12;
 
@@ -31,7 +32,7 @@ export function FlashSalePageClient() {
   const [loading, setLoading] = useState(true);
   const [selectedBrand, setSelectedBrand] = useState("All");
   const [sortBy, setSortBy] = useState("discount");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page: currentPage, pageSize, setPage } = useUrlPagination(FLASH_ITEMS_PER_PAGE);
 
   const [timeLeft, setTimeLeft] = useState({
     hours: 0,
@@ -126,7 +127,7 @@ export function FlashSalePageClient() {
   const displayedItems = useMemo(() => {
     if (!campaign?.items) return [];
 
-    let filtered = campaign.items.filter((it) => {
+    const filtered = campaign.items.filter((it) => {
       if (selectedBrand !== "All" && it.brand !== selectedBrand) return false;
       return true;
     });
@@ -148,12 +149,16 @@ export function FlashSalePageClient() {
     });
   }, [campaign?.items, selectedBrand, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(displayedItems.length / FLASH_ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(displayedItems.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedItems = useMemo(() => {
-    const start = (safePage - 1) * FLASH_ITEMS_PER_PAGE;
-    return displayedItems.slice(start, start + FLASH_ITEMS_PER_PAGE);
-  }, [displayedItems, safePage]);
+    const start = (safePage - 1) * pageSize;
+    return displayedItems.slice(start, start + pageSize);
+  }, [displayedItems, pageSize, safePage]);
+
+  useEffect(() => {
+    if (!loading && campaign && currentPage > totalPages) setPage(totalPages, true);
+  }, [campaign, currentPage, loading, setPage, totalPages]);
 
   // Handlers
   const handleClaimDeal = (item: FlashSaleItem) => {
@@ -225,12 +230,12 @@ export function FlashSalePageClient() {
                 selectedBrand={selectedBrand}
                 onSelectBrand={(brand) => {
                   setSelectedBrand(brand);
-                  setCurrentPage(1);
+                  setPage(1);
                 }}
                 sortBy={sortBy}
                 onSortByChange={(sort) => {
                   setSortBy(sort);
-                  setCurrentPage(1);
+                  setPage(1);
                 }}
               />
 
@@ -251,7 +256,7 @@ export function FlashSalePageClient() {
                 safePage={safePage}
                 totalPages={totalPages}
                 onPageChange={(page) => {
-                  setCurrentPage(page);
+                  setPage(page);
                   window.scrollTo({ top: 320, behavior: "smooth" });
                 }}
               />
@@ -264,4 +269,3 @@ export function FlashSalePageClient() {
     </Layout>
   );
 }
-

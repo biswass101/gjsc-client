@@ -25,12 +25,12 @@ export function BrandDirectoryCard({ brand, count }: BrandDirectoryCardProps) {
           <div className="absolute inset-0 bg-linear-to-t from-background/90 via-background/20 to-transparent" />
 
           {/* Kanji Badge */}
-          <span className="absolute top-2 right-2 rounded-full bg-background/85 backdrop-blur-xs px-2 py-0.5 text-[10px] font-medium text-foreground border border-border/50">
+          <span className="absolute top-2 right-2 w-fit max-w-[80%] truncate rounded-full bg-background/85 backdrop-blur-xs px-1.5 md:px-2 py-0.5 text-left text-[8px] sm:text-[9px] md:text-[10px] font-medium text-foreground border border-border/50">
             {brand.kanji}
           </span>
 
           {/* Category Tag */}
-          <span className="absolute bottom-2 left-2 rounded-full bg-primary/90 text-primary-foreground text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 backdrop-blur-xs shadow-2xs">
+          <span className="absolute bottom-2 left-2 w-fit max-w-[80%] truncate rounded-full bg-primary/90 text-primary-foreground text-[7px] sm:text-[8px] md:text-[9px] font-semibold uppercase tracking-normal md:tracking-wider px-1.5 md:px-2 py-0.5 text-left backdrop-blur-xs shadow-2xs">
             {brand.category}
           </span>
         </div>

@@ -3,7 +3,9 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useNavigate } from "@/lib/navigation";
 import { Search, Sparkles, X } from "lucide-react";
-import { PRODUCTS, formatBDT } from "@/lib/catalog";
+import { formatBDT } from "@/lib/catalog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useProductSearch } from "@/features/search/hooks/useProductSearch";
 
 const TRENDING = ["Serum", "Sunscreen", "Sakura", "Gift Sets", "Essence"];
 
@@ -56,16 +58,11 @@ export function InlineSearch() {
     return () => document.removeEventListener("keydown", handler);
   }, []);
 
-  const normalResults = useMemo(() => {
-    if (!q.trim()) return [];
-    const term = q.toLowerCase();
-    return PRODUCTS.filter(
-      (p) =>
-        p.name.toLowerCase().includes(term) ||
-        p.category.toLowerCase().includes(term) ||
-        p.brand.toLowerCase().includes(term),
-    ).slice(0, 6);
-  }, [q]);
+  const {
+    products: normalResults,
+    isLoading: isSearching,
+    error: searchError,
+  } = useProductSearch(q, focused && !aiMode);
 
   const aiSuggestions = useMemo(() => (aiMode ? getAISuggestions(q) : []), [q, aiMode]);
 
@@ -109,7 +106,10 @@ export function InlineSearch() {
         {q && (
           <button
             type="button"
-            onClick={() => { setQ(""); inputRef.current?.focus(); }}
+            onClick={() => {
+              setQ("");
+              inputRef.current?.focus();
+            }}
             className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="h-3.5 w-3.5" />
@@ -180,7 +180,10 @@ export function InlineSearch() {
                     {TRENDING.map((t) => (
                       <button
                         key={t}
-                        onClick={() => { setQ(t); inputRef.current?.focus(); }}
+                        onClick={() => {
+                          setQ(t);
+                          inputRef.current?.focus();
+                        }}
                         className="rounded-full border border-border px-3 py-1 text-xs transition-colors hover:border-primary hover:text-primary"
                       >
                         {t}
@@ -191,7 +194,25 @@ export function InlineSearch() {
               )}
 
               {/* Results */}
-              {q.trim() && normalResults.length === 0 && (
+              {q.trim() && isSearching && (
+                <div className="space-y-2 px-4 py-3" role="status" aria-label="Searching products">
+                  {Array.from({ length: 3 }, (_, index) => (
+                    <div key={index} className="flex items-center gap-3">
+                      <Skeleton className="h-12 w-12 shrink-0 rounded-lg" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {q.trim() && searchError && (
+                <p className="py-6 text-center text-sm text-destructive">{searchError}</p>
+              )}
+
+              {q.trim() && !isSearching && !searchError && normalResults.length === 0 && (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   No products match "{q}".
                 </p>
@@ -217,7 +238,9 @@ export function InlineSearch() {
                         <span className="block truncate font-display text-sm leading-tight">
                           {p.name}
                         </span>
-                        <span className="block text-[11px] text-muted-foreground">{p.category}</span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {p.category}
+                        </span>
                       </span>
                       <span className="shrink-0 text-xs font-semibold">{formatBDT(p.price)}</span>
                     </button>
@@ -231,4 +254,3 @@ export function InlineSearch() {
     </div>
   );
 }
-

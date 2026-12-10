@@ -50,7 +50,7 @@ export function ProductStickyMobileBar({
 
         <Button
           className={cn(
-            "rounded-full px-5 py-5 text-[11px] uppercase tracking-wider font-bold shrink-0 shadow-sm cursor-pointer",
+            "rounded-full px-5 py-3 sm:py-5 text-[11px] uppercase tracking-wider font-bold shrink-0 shadow-sm cursor-pointer",
             isFlashSale &&
               "bg-red-600 hover:bg-red-700 text-white shadow-red-500/30",
           )}

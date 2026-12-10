@@ -54,11 +54,11 @@ export function ProductCard({
           />
 
           {/* Top Left Badges */}
-          <div className="absolute left-1.5 top-1.5 sm:left-2.5 sm:top-2.5 flex flex-col gap-1 z-10 pointer-events-none">
+          <div className="absolute left-1.5 top-1.5 sm:left-2.5 sm:top-2.5 flex w-[72%] flex-col items-start gap-1 z-10 pointer-events-none md:w-auto">
             {product.badge && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 sm:px-2 py-0.5 text-[7px] sm:text-[9px] uppercase tracking-wider font-semibold backdrop-blur-xs shadow-xs",
+                  "self-start w-fit max-w-full truncate rounded-full px-1 sm:px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] uppercase tracking-normal md:tracking-wider font-semibold backdrop-blur-xs shadow-xs",
                   product.badge === "Flash Sale"
                     ? "bg-red-600 text-white border border-red-700 font-bold shadow-red-500/30 animate-pulse"
                     : "bg-background/90 text-foreground border border-border/40",
@@ -68,7 +68,7 @@ export function ProductCard({
               </span>
             )}
             {off > 0 && (
-              <span className="rounded-full bg-primary px-1.5 sm:px-2 py-0.5 text-[7px] sm:text-[9px] uppercase tracking-wider font-bold text-primary-foreground shadow-xs">
+              <span className="self-start w-fit max-w-full truncate rounded-full bg-primary px-1 sm:px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] uppercase tracking-normal md:tracking-wider font-bold text-primary-foreground shadow-xs">
                 -{off}%
               </span>
             )}
@@ -76,12 +76,12 @@ export function ProductCard({
 
           {/* Availability / Pre-Order indicator */}
           {product.type === "pre-order-japan" ? (
-            <span className="absolute inset-x-0 bottom-0 bg-amber-600/90 py-0.5 sm:py-1 text-center text-[7.5px] sm:text-[10px] uppercase tracking-[0.2em] font-medium text-white backdrop-blur-xs z-10">
+            <span className="absolute bottom-1.5 left-1.5 z-10 w-fit max-w-[80%] truncate rounded-full bg-amber-600/90 px-1.5 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[10px] lg:inset-x-0 lg:bottom-0 lg:left-0 lg:w-full lg:max-w-none lg:rounded-none lg:py-1 lg:text-center lg:text-[11px] lg:tracking-[0.2em] font-medium lg:font-semibold text-white backdrop-blur-xs">
               Pre-Order · Japan
             </span>
           ) : (
             product.stock === 0 && (
-              <span className="absolute inset-x-0 bottom-0 bg-foreground/80 py-0.5 sm:py-1 text-center text-[7.5px] sm:text-[10px] uppercase tracking-[0.2em] font-medium text-background backdrop-blur-xs z-10">
+              <span className="absolute bottom-1.5 left-1.5 z-10 w-fit max-w-[80%] truncate rounded-full bg-foreground/80 px-1.5 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[10px] lg:inset-x-0 lg:bottom-0 lg:left-0 lg:w-full lg:max-w-none lg:rounded-none lg:py-1 lg:text-center lg:text-[11px] lg:tracking-[0.2em] font-medium lg:font-semibold text-background backdrop-blur-xs">
                 Out of stock
               </span>
             )
@@ -117,7 +117,7 @@ export function ProductCard({
 
         {/* Product Details with Readable Typography */}
         <div className={cn("p-2 sm:p-3", view === "list" && "sm:flex-1 sm:justify-center")}>
-          <p className="text-[8px] sm:text-[9.5px] uppercase tracking-[0.2em] font-medium text-muted-foreground truncate">
+          <p className="text-[8px] sm:text-[9.5px] lg:text-[10px] uppercase tracking-[0.2em] font-medium lg:font-semibold text-muted-foreground truncate">
             {product.brand}
           </p>
 
@@ -127,7 +127,7 @@ export function ProductCard({
             </Link>
           </h3>
 
-          <p className="mt-1 line-clamp-1 text-[10.5px] sm:text-[11.5px] text-muted-foreground hidden sm:block">
+          <p className="mt-1 line-clamp-1 text-[10.5px] sm:text-[11.5px] lg:text-[12px] lg:font-medium text-muted-foreground hidden sm:block">
             {product.short}
           </p>
         </div>
@@ -136,15 +136,15 @@ export function ProductCard({
       {/* Rating & Price Bottom Bar */}
       <div className="px-2 pb-2 sm:px-3 sm:pb-3 pt-0">
         <div className="flex items-center justify-between gap-1 sm:gap-1.5 pt-1.5 border-t border-border/50">
-          <div className="flex items-center gap-0.5 sm:gap-1 text-[9.5px] sm:text-[11px] text-amber-500 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1 text-[9.5px] sm:text-[11px] lg:text-xs text-amber-500 shrink-0">
             <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-amber-400 text-amber-400" />
-            <span className="font-semibold text-foreground text-[9.5px] sm:text-xs">{product.rating}</span>
-            <span className="text-[8px] sm:text-[9px] text-muted-foreground hidden sm:inline">({product.reviews})</span>
+            <span className="font-semibold text-foreground text-[9.5px] sm:text-xs lg:text-[13px]">{product.rating}</span>
+            <span className="text-[8px] sm:text-[9px] lg:text-[10px] lg:font-medium text-muted-foreground hidden sm:inline">({product.reviews})</span>
           </div>
 
           <div className="flex items-baseline gap-1 sm:gap-1.5 shrink-0 text-right">
             {product.compareAt && (
-              <span className="text-[9px] sm:text-[11px] text-muted-foreground line-through whitespace-nowrap">
+              <span className="text-[9px] sm:text-[11px] lg:text-xs lg:font-medium text-muted-foreground line-through whitespace-nowrap">
                 {formatBDT(product.compareAt)}
               </span>
             )}

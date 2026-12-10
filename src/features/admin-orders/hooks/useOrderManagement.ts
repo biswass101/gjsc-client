@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import type { AdminOrder } from "@/context/admin-context";
 import type { PipelineStage, OrderSortOption } from "../types";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 export function useOrderManagement(
   orders: AdminOrder[],
@@ -19,8 +20,7 @@ export function useOrderManagement(
   const [methodFilter, setMethodFilter] = useState("All");
   const [courierFilter, setCourierFilter] = useState("All");
   const [sort, setSort] = useState<OrderSortOption>("newest");
-  const [page, setPage] = useState(1);
-  const pageSize = 8;
+  const { page, pageSize, setPage } = useUrlPagination(8, 100);
 
   // Detail Modal State
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);

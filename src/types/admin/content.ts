@@ -9,6 +9,9 @@ export interface AdminDiscount {
   status: "active" | "expired" | "scheduled";
   startDate: string;
   endDate: string;
+  description?: string | null | undefined;
+  maxDiscount?: number | null | undefined;
+  isPublic?: boolean | undefined;
 }
 
 export type BannerPageKey =
@@ -115,3 +118,21 @@ export interface AdminMerchandising {
   freeShippingThreshold: number;
 }
 
+export interface StoreAnnouncement {
+  active: boolean;
+  title: string;
+  message: string;
+  imageUrl: string;
+  link: string;
+  ctaText: string;
+}
+
+export interface BogoCampaign {
+  active: boolean;
+  title: string;
+  description: string;
+  useAutomaticProducts: boolean;
+  productSlugs: string[];
+  gifts?: string[] | undefined;
+  eligibleProductSlugs?: string[] | undefined;
+}

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { OffersPageClient } from "@/features/offers/OffersPageClient";
+import { LoadingScreen } from "@/components/common";
 
 export const metadata: Metadata = {
   title: "Special Offers & Deals | Glorious Japan Skin Care",
@@ -19,6 +21,9 @@ export const metadata: Metadata = {
 };
 
 export default function OffersPage() {
-  return <OffersPageClient />;
+  return (
+    <Suspense fallback={<LoadingScreen message="Curating current offers..." />}>
+      <OffersPageClient />
+    </Suspense>
+  );
 }
-

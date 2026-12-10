@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useMemo, useCallback } from "react";
+import { Suspense } from "react";
 import { toast } from "sonner";
 import { useAdmin, AdminCustomer } from "@/context/admin-context";
 import { adminApi } from "@/lib/api/admin";
+import { LoadingScreen } from "@/components/common";
 import {
   useCustomersFilter,
   useAddCustomerForm,
@@ -16,6 +18,14 @@ import {
 } from "@/features/admin-customers";
 
 export default function AdminCustomersPage() {
+  return (
+    <Suspense fallback={<LoadingScreen message="Loading customer directory..." />}>
+      <AdminCustomersContent />
+    </Suspense>
+  );
+}
+
+function AdminCustomersContent() {
   const { customers, orders, addCustomer, updateCustomer } = useAdmin();
 
   const filterState = useCustomersFilter(customers);
@@ -139,7 +149,10 @@ export default function AdminCustomersPage() {
           filterState.setPage(1);
         }}
         sort={filterState.sort}
-        onSortChange={filterState.setSort}
+        onSortChange={(sort) => {
+          filterState.setSort(sort);
+          filterState.setPage(1);
+        }}
         citiesList={filterState.citiesList}
       />
 

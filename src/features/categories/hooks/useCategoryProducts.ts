@@ -1,11 +1,12 @@
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminProductToStorefront } from "@/lib/catalog";
-import { catalogApi } from "@/lib/api/catalog";
+import { fetchAllCatalogProducts } from "@/lib/api/catalog";
 import type { Product } from "@/types";
 import type { CategoryMeta } from "../data/categoryMetadata";
 import type { CategoryFilterState } from "../components/CategoryFilters";
 import type { SortOption } from "../components/CategoryActiveFilters";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 export const ITEMS_PER_PAGE = 12;
 
@@ -13,17 +14,16 @@ export function useCategoryProducts(meta: CategoryMeta) {
   const searchParams = useSearchParams();
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasCompleteProductSet, setHasCompleteProductSet] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    catalogApi
-      .getProducts({ limit: 100 })
-      .then((res: any) => {
+    fetchAllCatalogProducts()
+      .then((products) => {
         if (!isMounted) return;
-        if (res && Array.isArray(res.products)) {
-          setAllProducts(res.products.map(adminProductToStorefront));
-        }
+        setAllProducts(products.map(adminProductToStorefront));
+        setHasCompleteProductSet(true);
       })
       .catch((err) => {
         console.warn("Failed to load category products from API:", err);
@@ -84,11 +84,11 @@ export function useCategoryProducts(meta: CategoryMeta) {
 
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page, pageSize, setPage } = useUrlPagination(ITEMS_PER_PAGE);
 
   const handleFilterChange = (updates: Partial<CategoryFilterState>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const handleResetFilters = () => {
@@ -103,7 +103,7 @@ export function useCategoryProducts(meta: CategoryMeta) {
       inStockOnly: false,
       onSaleOnly: false,
     });
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const availableBrands = useMemo(() => {
@@ -210,11 +210,16 @@ export function useCategoryProducts(meta: CategoryMeta) {
     }
   }, [filteredProducts, sortBy]);
 
-  const totalPages = Math.ceil(sortedProducts.length / ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / pageSize));
+  const safePage = Math.min(page, totalPages);
   const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return sortedProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [sortedProducts, currentPage]);
+    const start = (safePage - 1) * pageSize;
+    return sortedProducts.slice(start, start + pageSize);
+  }, [pageSize, safePage, sortedProducts]);
+
+  useEffect(() => {
+    if (hasCompleteProductSet && page > totalPages) setPage(totalPages, true);
+  }, [hasCompleteProductSet, page, setPage, totalPages]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -241,8 +246,8 @@ export function useCategoryProducts(meta: CategoryMeta) {
     filteredProducts,
     sortedProducts,
     paginatedProducts,
-    currentPage,
-    setCurrentPage,
+    currentPage: safePage,
+    setCurrentPage: setPage,
     totalPages,
     activeFilterCount,
     sortBy,
@@ -252,4 +257,3 @@ export function useCategoryProducts(meta: CategoryMeta) {
     isLoading,
   };
 }
-

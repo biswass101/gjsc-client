@@ -3,8 +3,10 @@ import type { Product } from "@/types";
 
 export interface CatalogQuery {
   [key: string]: string | number | boolean | undefined | null;
+  p?: number | undefined;
   page?: number | undefined;
   limit?: number | undefined;
+  pageSize?: number | undefined;
   search?: string | undefined;
   category?: string | undefined;
   brand?: string | undefined;
@@ -66,8 +68,10 @@ export const catalogApi = {
   },
 
   getBrands(params?: {
+    p?: number | undefined;
     page?: number | undefined;
     limit?: number | undefined;
+    pageSize?: number | undefined;
     search?: string | undefined;
     featured?: boolean | undefined;
   }): Promise<any> {
@@ -79,8 +83,10 @@ export const catalogApi = {
   },
 
   getCategories(params?: {
+    p?: number | undefined;
     page?: number | undefined;
     limit?: number | undefined;
+    pageSize?: number | undefined;
     search?: string | undefined;
     parent?: string | undefined;
   }): Promise<any> {
@@ -92,8 +98,10 @@ export const catalogApi = {
   },
 
   getCollections(params?: {
+    p?: number | undefined;
     page?: number | undefined;
     limit?: number | undefined;
+    pageSize?: number | undefined;
     search?: string | undefined;
   }): Promise<any> {
     return apiClient.get<any>("/collections", params);
@@ -107,3 +115,57 @@ export const catalogApi = {
     return apiClient.get<any[]>("/pre-orders");
   },
 };
+
+export async function fetchAllCatalogProducts(params?: CatalogQuery): Promise<Product[]> {
+  const limit = 100;
+  const firstPage = await catalogApi.getProducts({ ...params, page: 1, limit });
+  const totalPages = firstPage.pagination?.totalPages;
+  const total = firstPage.pagination?.total;
+
+  if (
+    typeof totalPages !== "number" ||
+    !Number.isInteger(totalPages) ||
+    totalPages < 0 ||
+    typeof total !== "number" ||
+    !Number.isInteger(total) ||
+    total < 0 ||
+    totalPages !== Math.ceil(total / limit)
+  ) {
+    throw new Error("Catalog pagination metadata is unavailable.");
+  }
+  if (totalPages === 0) {
+    if (firstPage.products.length > 0 || total !== 0) {
+      throw new Error("Catalog pagination metadata does not match the returned products.");
+    }
+    return [];
+  }
+
+  const products = [...firstPage.products];
+  const batchSize = 5;
+  for (let firstPageNumber = 2; firstPageNumber <= totalPages; firstPageNumber += batchSize) {
+    const pageNumbers = Array.from(
+      { length: Math.min(batchSize, totalPages - firstPageNumber + 1) },
+      (_, index) => firstPageNumber + index,
+    );
+    const responses = await Promise.all(
+      pageNumbers.map((page) => catalogApi.getProducts({ ...params, page, limit })),
+    );
+
+    responses.forEach((response, index) => {
+      const expectedPage = pageNumbers[index];
+      if (
+        response.pagination?.page !== expectedPage ||
+        response.pagination?.total !== total ||
+        response.pagination?.totalPages !== totalPages
+      ) {
+        throw new Error("Catalog pagination metadata changed while loading all products.");
+      }
+      products.push(...response.products);
+    });
+  }
+
+  if (products.length !== total) {
+    throw new Error("Catalog pagination returned an incomplete product set.");
+  }
+  return products;
+}

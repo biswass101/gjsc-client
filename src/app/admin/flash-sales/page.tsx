@@ -12,8 +12,9 @@ import {
   CreateCampaignModal,
   AddProductModal,
 } from "@/features/admin-flash-sales";
-import { Zap, Loader2 } from "lucide-react";
+import { Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminFlashSalesPage() {
   const { products } = useAdmin();
@@ -143,24 +144,30 @@ export default function AdminFlashSalesPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-      <FlashSaleHeader
-        onOpenCreate={() => setIsCreateOpen(true)}
-        activeCount={liveCount}
-      />
+      <FlashSaleHeader onOpenCreate={() => setIsCreateOpen(true)} activeCount={liveCount} />
 
       <FlashSaleStats campaigns={campaigns} />
 
       {/* Campaigns Listing */}
       <div className="space-y-6">
         {loading ? (
-          <div className="surface-card rounded-2xl border border-border/70 p-12 text-center space-y-3">
-            <Loader2 className="h-8 w-8 animate-spin text-rose-500 mx-auto" />
-            <p className="text-xs font-semibold text-foreground">
-              Loading Flash Sales from Database...
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              Connecting to MySQL to fetch live active campaigns and deal allocations.
-            </p>
+          <div className="space-y-6">
+            {Array.from({ length: 2 }, (_, index) => (
+              <div key={index} className="space-y-5 rounded-2xl border border-border/70 p-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-56 max-w-full" />
+                    <Skeleton className="h-4 w-72 max-w-full" />
+                  </div>
+                  <Skeleton className="h-9 w-24 rounded-full" />
+                </div>
+                <Skeleton className="h-24 w-full rounded-xl" />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Skeleton className="h-24 rounded-xl" />
+                  <Skeleton className="h-24 rounded-xl" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : campaigns.length === 0 ? (
           <div className="surface-card rounded-2xl border border-dashed border-border/80 p-12 text-center space-y-3">
@@ -171,7 +178,8 @@ export default function AdminFlashSalesPage() {
               No Flash Sale Campaigns in Database
             </h3>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Create your first Tokyo flash drop to broadcast urgency deals, stock quotas, and a live countdown to customer storefronts.
+              Create your first Tokyo flash drop to broadcast urgency deals, stock quotas, and a
+              live countdown to customer storefronts.
             </p>
             <Button
               size="sm"

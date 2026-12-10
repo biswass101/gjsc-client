@@ -1,12 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const ANNOUNCEMENTS_TEXT = "Free nationwide delivery on orders over ৳5,000  ·  100% authentic Japanese formulas  ·  Cash on Delivery & bKash  ·  Stay Glorious, Shine with Confidence  ·  ";
+import { systemApi } from "@/lib/api/system";
+import type { StoreAnnouncement } from "@/types";
 
 export function AnnouncementBar() {
   const [isPaused, setIsPaused] = useState(false);
+  const [announcement, setAnnouncement] = useState<StoreAnnouncement | null>(null);
   const marqueeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    systemApi
+      .getSettings()
+      .then((settings) => {
+        const savedAnnouncement = settings["storeAnnouncement"] as StoreAnnouncement | undefined;
+        const hasText = Boolean(
+          savedAnnouncement?.message?.trim() || savedAnnouncement?.title?.trim(),
+        );
+        if (active && savedAnnouncement?.active && hasText) {
+          setAnnouncement(savedAnnouncement);
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not load the storefront announcement bar:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const el = marqueeRef.current;
@@ -22,7 +45,24 @@ export function AnnouncementBar() {
       el.removeEventListener("mouseenter", handleMouseEnter);
       el.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, []);
+  }, [announcement]);
+
+  if (!announcement) return null;
+
+  const announcementText = announcement.message.trim() || announcement.title.trim();
+  const ticker = (
+    <div
+      ref={marqueeRef}
+      className={`flex animate-marquee whitespace-nowrap ${isPaused ? "animation-paused" : ""}`}
+      style={{ animationPlayState: isPaused ? "paused" : "running" }}
+    >
+      {[0, 1, 2, 3].map((copy) => (
+        <span key={copy} className="px-2 shrink-0">
+          {announcementText} ·
+        </span>
+      ))}
+    </div>
+  );
 
   return (
     <div
@@ -31,16 +71,7 @@ export function AnnouncementBar() {
       aria-live="polite"
       aria-label="Announcements"
     >
-      <div
-        ref={marqueeRef}
-        className={`flex animate-marquee whitespace-nowrap ${isPaused ? "animation-paused" : ""}`}
-        style={{ animationPlayState: isPaused ? "paused" : "running" }}
-      >
-        <span className="px-2 shrink-0">{ANNOUNCEMENTS_TEXT}</span>
-        <span className="px-2 shrink-0">{ANNOUNCEMENTS_TEXT}</span>
-        <span className="px-2 shrink-0">{ANNOUNCEMENTS_TEXT}</span>
-        <span className="px-2 shrink-0">{ANNOUNCEMENTS_TEXT}</span>
-      </div>
+      {announcement.link ? <a href={announcement.link}>{ticker}</a> : ticker}
     </div>
   );
 }

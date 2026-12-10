@@ -1,29 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminProductToStorefront } from "@/lib/catalog";
-import { catalogApi } from "@/lib/api/catalog";
+import { fetchAllCatalogProducts } from "@/lib/api/catalog";
 import type { Product } from "@/types";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 export const PRE_ORDER_PER_PAGE = 12;
 
 export function usePreOrderProducts() {
   const [preOrderProducts, setPreOrderProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasCompleteProductSet, setHasCompleteProductSet] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<string>("popular");
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const { page, pageSize, setPage } = useUrlPagination(PRE_ORDER_PER_PAGE);
 
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    catalogApi
-      .getProducts({ productType: "pre-order-japan", limit: 100 })
-      .then((res: any) => {
+    fetchAllCatalogProducts({ productType: "pre-order-japan" })
+      .then((products) => {
         if (!isMounted) return;
-        if (res && Array.isArray(res.products)) {
-          setPreOrderProducts(res.products.map(adminProductToStorefront));
-        }
+        setPreOrderProducts(products.map(adminProductToStorefront));
+        setHasCompleteProductSet(true);
       })
       .catch((err) => {
         console.warn("Failed to load live pre-order products:", err);
@@ -75,30 +75,34 @@ export function usePreOrderProducts() {
     }
   }, [filteredProducts, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / PRE_ORDER_PER_PAGE));
-  const safePage = Math.min(currentPage, totalPages);
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / pageSize));
+  const safePage = Math.min(page, totalPages);
   const paginatedProducts = useMemo(() => {
-    const start = (safePage - 1) * PRE_ORDER_PER_PAGE;
-    return sortedProducts.slice(start, start + PRE_ORDER_PER_PAGE);
-  }, [sortedProducts, safePage]);
+    const start = (safePage - 1) * pageSize;
+    return sortedProducts.slice(start, start + pageSize);
+  }, [pageSize, sortedProducts, safePage]);
+
+  useEffect(() => {
+    if (hasCompleteProductSet && page > totalPages) setPage(totalPages, true);
+  }, [hasCompleteProductSet, page, setPage, totalPages]);
 
   return {
     selectedBrand,
     setSelectedBrand: (b: string) => {
       setSelectedBrand(b);
-      setCurrentPage(1);
+      setPage(1);
     },
     selectedCategory,
     setSelectedCategory: (c: string) => {
       setSelectedCategory(c);
-      setCurrentPage(1);
+      setPage(1);
     },
     view,
     setView,
     sortBy,
     setSortBy: (s: string) => {
       setSortBy(s);
-      setCurrentPage(1);
+      setPage(1);
     },
     brands,
     categories,
@@ -106,8 +110,7 @@ export function usePreOrderProducts() {
     paginatedProducts,
     currentPage: safePage,
     totalPages,
-    setCurrentPage,
+    setCurrentPage: setPage,
     isLoading,
   };
 }
-

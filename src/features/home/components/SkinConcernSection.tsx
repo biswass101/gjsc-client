@@ -115,13 +115,13 @@ function CardGrid({
       {/* Header */}
       <div className="flex items-end justify-between gap-2">
         <div>
-          <span className="eyebrow text-[10px] sm:text-xs text-primary font-medium tracking-[0.2em]">
+          <span className="eyebrow hidden md:inline text-xs text-primary font-medium tracking-[0.2em]">
             {eyebrow}
           </span>
-          <h3 className="mt-0.5 font-display text-lg sm:text-2xl md:text-3xl text-foreground font-bold tracking-tight">
+          <h3 className="mt-0.5 font-display text-xl sm:text-2xl md:text-3xl text-foreground font-bold tracking-tight">
             {title}
           </h3>
-          <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground hidden sm:block">{subtitle}</p>
+          <p className="mt-0.5 hidden md:block text-xs text-muted-foreground">{subtitle}</p>
         </div>
         <Link
           to="/collections/skin-concern"
@@ -153,9 +153,9 @@ function CardGrid({
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/45" />
 
             {/* Top Japanese Kanji Tag */}
-            <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-[8px] sm:text-[9px] font-medium text-foreground backdrop-blur-md border border-white/10 shadow-xs">
-                <Sparkles className="h-2.5 w-2.5 text-primary" />
+            <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 max-w-[80%]">
+              <span className="inline-flex w-fit max-w-full items-center justify-start gap-1 truncate rounded-full bg-background/80 px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] font-medium text-foreground backdrop-blur-md border border-white/10 shadow-xs">
+                <Sparkles className="h-2 w-2 sm:h-2.5 sm:w-2.5 text-primary" />
                 <span>{item.kanji}</span>
               </span>
             </div>

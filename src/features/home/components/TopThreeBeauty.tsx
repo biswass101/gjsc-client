@@ -7,12 +7,14 @@ import { Trophy } from "lucide-react";
 import type { Product } from "@/types";
 import type { PodiumProduct } from "./top-three/podiumData";
 import { TopThreeCard } from "./top-three/TopThreeCard";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface TopThreeBeautyProps {
   products?: Product[];
+  isLoading?: boolean;
 }
 
-export function TopThreeBeauty({ products = [] }: TopThreeBeautyProps) {
+export function TopThreeBeauty({ products = [], isLoading = false }: TopThreeBeautyProps) {
   const { toggleWishlist, wishlist } = useShop();
 
   const podiumItems = useMemo<PodiumProduct[]>(() => {
@@ -59,7 +61,25 @@ export function TopThreeBeauty({ products = [] }: TopThreeBeautyProps) {
     }));
   }, [products]);
 
-  if (podiumItems.length === 0) return null;
+  if (podiumItems.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="border-y border-border/40 bg-cream/40 py-8 sm:py-12">
+        <div className="container-lux">
+          <div className="mx-auto mb-6 max-w-2xl space-y-2 text-center">
+            <Skeleton className="mx-auto h-4 w-40" />
+            <Skeleton className="mx-auto h-8 w-48 sm:w-64" />
+            <Skeleton className="mx-auto h-4 w-full max-w-xl" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <Skeleton key={index} className="h-80 rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const handleToggle = (slug: string) => {
     const saved = wishlist.includes(slug);
@@ -72,7 +92,7 @@ export function TopThreeBeauty({ products = [] }: TopThreeBeautyProps) {
       <div className="container-lux">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-primary text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
+          <div className="hidden items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary md:inline-flex md:text-xs">
             <Trophy className="h-3.5 w-3.5 text-primary" />
             <span>ANNUAL TOKYO BEAUTY AWARDS</span>
           </div>
@@ -81,7 +101,7 @@ export function TopThreeBeauty({ products = [] }: TopThreeBeautyProps) {
             Top 3 Of Beauty
           </h2>
 
-          <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          <p className="mt-1.5 hidden text-xs text-muted-foreground leading-relaxed md:block md:text-sm">
             The three crowning holy grail Japanese formulations chosen by customer acclaim, repeat
             orders, and verified reviews.
           </p>

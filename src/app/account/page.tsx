@@ -1,7 +1,8 @@
 "use client";
 
-import { Lock, RefreshCw } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Layout } from "@/components/layout";
+import { LoadingScreen } from "@/components/common";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/navigation";
@@ -115,14 +116,7 @@ export default function AccountPage() {
   if (isAuthLoading) {
     return (
       <Layout>
-        <div className="container-lux py-24 text-center">
-          <div className="mx-auto max-w-md rounded-xl border border-border/80 bg-card p-10 space-y-3">
-            <RefreshCw className="mx-auto h-7 w-7 animate-spin text-primary" />
-            <p className="text-sm font-medium text-foreground">
-              Loading your Glorious Japan sanctuary...
-            </p>
-          </div>
-        </div>
+        <LoadingScreen message="Loading your Glorious Japan account" />
       </Layout>
     );
   }

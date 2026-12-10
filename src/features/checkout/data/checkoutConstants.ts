@@ -1,40 +1,46 @@
-import type { CouponRule } from "../types";
+import { districts_en, divisions_en, upazilas_en } from "bangladesh-location-data";
+import type { LocationItem, LocationMap } from "bangladesh-location-data";
 
-export const BD_DIVISIONS = [
-  "Dhaka",
-  "Chattogram",
-  "Rajshahi",
-  "Khulna",
-  "Sylhet",
-  "Barishal",
-  "Rangpur",
-  "Mymensingh",
-];
+export interface CheckoutLocationOption {
+  value: string;
+  title: string;
+}
 
-export const POPULAR_DHAKA_AREAS = [
-  "Dhanmondi",
-  "Gulshan 1",
-  "Gulshan 2",
-  "Banani",
-  "Uttara",
-  "Mirpur",
-  "Mohammadpur",
-  "Bashundhara R/A",
-  "Badda / Rampura",
-  "Motijheel / Dilkusha",
-  "Khilgaon",
-  "Malibagh / Shantinagar",
-  "Baridhara DOHS",
-  "Mirpur DOHS",
-  "Mohakhali DOHS",
-  "Lalmatia",
-  "Wari / Old Dhaka",
-  "Tejgaon Industrial Area",
-];
+function toLocationOptions(locations: LocationItem[]): CheckoutLocationOption[] {
+  return locations.map(({ value, title }) => ({ value: String(value), title }));
+}
 
-export const VALID_COUPONS: Record<string, CouponRule> = {
-  GLORIOUS10: { type: "percent", value: 10, label: "10% Off Entire Ritual" },
-  SAKURA200: { type: "fixed", value: 200, label: "৳200 Tokyo Welcome Voucher" },
-  FREESHIP: { type: "free_shipping", value: 0, label: "Free Nationwide Shipping" },
-};
+function toLocationMap(locations: LocationMap): Record<string, CheckoutLocationOption[]> {
+  return Object.fromEntries(
+    Object.entries(locations).map(([parentId, children]) => [
+      parentId,
+      toLocationOptions(children),
+    ]),
+  );
+}
 
+export const BD_DIVISIONS = toLocationOptions(divisions_en);
+
+const districtsByDivision = toLocationMap(districts_en);
+const areasByDistrict = toLocationMap(upazilas_en);
+
+export function findLocationOption(
+  options: CheckoutLocationOption[],
+  title: string,
+): CheckoutLocationOption | undefined {
+  const normalizedTitle = title.trim().toLowerCase();
+  return options.find((option) => option.title.toLowerCase() === normalizedTitle);
+}
+
+export function getDistrictsForDivision(divisionTitle: string): CheckoutLocationOption[] {
+  const division = findLocationOption(BD_DIVISIONS, divisionTitle);
+  return division ? (districtsByDivision[division.value] ?? []) : [];
+}
+
+export function getAreasForDistrict(
+  divisionTitle: string,
+  districtTitle: string,
+): CheckoutLocationOption[] {
+  const district = findLocationOption(getDistrictsForDivision(divisionTitle), districtTitle);
+  return district ? (areasByDistrict[district.value] ?? []) : [];
+}

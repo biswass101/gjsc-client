@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { BookOpen, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface JournalFormState {
   title: string;
@@ -169,8 +170,18 @@ export default function AdminJournalPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="overflow-hidden rounded-xl border border-border/70">
+              <Skeleton className="aspect-[16/10] w-full rounded-none" />
+              <div className="space-y-3 p-4">
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-8 w-28 rounded-full" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -279,9 +290,18 @@ export default function AdminJournalPage() {
                   placeholder="https://res.cloudinary.com/..."
                 />
                 <label className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 cursor-pointer hover:bg-muted shrink-0">
-                  {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  {uploading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
                   <span>Upload</span>
-                  <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageUpload}
+                  />
                 </label>
               </div>
             </div>

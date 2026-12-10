@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { formatBDT } from "@/lib/catalog";
 import type { CheckoutCartItem, DeliveryZone, PaymentMethod } from "../types";
-import { VALID_COUPONS } from "../data/checkoutConstants";
 
 export interface CheckoutOrderSummaryProps {
   lines: CheckoutCartItem[];
@@ -15,10 +14,12 @@ export interface CheckoutOrderSummaryProps {
   couponInput: string;
   onCouponInputChange: (val: string) => void;
   appliedCoupon: string | null;
+  isFreeShippingCoupon: boolean;
   appliedCouponLabel?: string | undefined;
   onApplyCoupon: (e: React.FormEvent) => void;
   onRemoveCoupon: () => void;
   couponDiscount: number;
+  bogoDiscount: number;
   baseShippingFee: number;
   zone: DeliveryZone;
   giftWrap: boolean;
@@ -33,10 +34,12 @@ export function CheckoutOrderSummary({
   couponInput,
   onCouponInputChange,
   appliedCoupon,
+  isFreeShippingCoupon,
   appliedCouponLabel,
   onApplyCoupon,
   onRemoveCoupon,
   couponDiscount,
+  bogoDiscount,
   baseShippingFee,
   zone,
   giftWrap,
@@ -74,7 +77,7 @@ export function CheckoutOrderSummary({
           <div className="flex justify-between items-center text-[11.5px]">
             <span className="font-semibold text-foreground flex items-center gap-1.5">
               <Truck className="h-3.5 w-3.5 text-primary" />
-              {subtotal >= 5000 || appliedCoupon === "FREESHIP"
+              {subtotal >= 5000 || isFreeShippingCoupon
                 ? "🎉 Free Nationwide Shipping Unlocked!"
                 : `Add ${formatBDT(amountToFreeShipping)} more for FREE Delivery`}
             </span>
@@ -83,7 +86,7 @@ export function CheckoutOrderSummary({
           <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${appliedCoupon === "FREESHIP" ? 100 : freeShippingProgress}%` }}
+              style={{ width: `${isFreeShippingCoupon ? 100 : freeShippingProgress}%` }}
             />
           </div>
         </div>
@@ -169,7 +172,7 @@ export function CheckoutOrderSummary({
             <Input
               value={couponInput}
               onChange={(e) => onCouponInputChange(e.target.value)}
-              placeholder="Coupon Code (e.g. GLORIOUS10)"
+              placeholder="Enter coupon code"
               className="rounded-full text-xs h-9 uppercase"
             />
             <Button
@@ -184,7 +187,7 @@ export function CheckoutOrderSummary({
 
           {appliedCoupon && (
             <div className="flex items-center justify-between rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-400">
-              <span>✓ {appliedCouponLabel || VALID_COUPONS[appliedCoupon]?.label || `${appliedCoupon} Applied`}</span>
+              <span>✓ {appliedCouponLabel || `${appliedCoupon} Applied`}</span>
               <button
                 type="button"
                 onClick={onRemoveCoupon}
@@ -204,6 +207,13 @@ export function CheckoutOrderSummary({
             <dt>Subtotal</dt>
             <dd className="font-medium text-foreground">{formatBDT(subtotal)}</dd>
           </div>
+
+          {bogoDiscount > 0 && (
+            <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+              <dt>BOGO Discount</dt>
+              <dd>-{formatBDT(bogoDiscount)}</dd>
+            </div>
+          )}
 
           {couponDiscount > 0 && (
             <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
@@ -252,7 +262,7 @@ export function CheckoutOrderSummary({
         <Button
           type="submit"
           disabled={isSubmitting || lines.length === 0}
-          className={`mt-5 w-full rounded-full py-6 text-xs uppercase tracking-[0.15em] font-bold shadow-md hover:shadow-lg transition-all ${
+          className={`mt-5 w-full rounded-full py-4 sm:py-6 text-xs uppercase tracking-[0.15em] font-bold shadow-md hover:shadow-lg transition-all ${
             payment === "bkash"
               ? "bg-[#E2136E] text-white hover:bg-[#E2136E]/90 hover:brightness-105"
               : payment === "nagad"

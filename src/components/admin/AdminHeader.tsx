@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Search } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   AdminHeaderBreadcrumbs,
   AdminHeaderQuickActions,
@@ -64,6 +65,17 @@ export function AdminHeader({
           onOpenQuickNewOrder={onOpenQuickNewOrder}
           onOpenQuickNewDiscount={onOpenQuickNewDiscount}
         />
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => window.location.reload()}
+          aria-label="Reload admin page data"
+          title="Reload page data"
+        >
+          <RefreshCw className="h-4 w-4" />
+        </Button>
 
         <AdminNotificationsPopover />
 

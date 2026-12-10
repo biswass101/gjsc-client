@@ -6,13 +6,17 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { DeliveryZone } from "../types";
-import { BD_DIVISIONS, POPULAR_DHAKA_AREAS } from "../data/checkoutConstants";
+import {
+  BD_DIVISIONS,
+  getAreasForDistrict,
+  getDistrictsForDivision,
+} from "../data/checkoutConstants";
 
 export interface CheckoutShippingFormProps {
   zone: DeliveryZone;
   onZoneChange: (zone: DeliveryZone) => void;
   subtotal: number;
-  appliedCoupon: string | null;
+  isFreeShippingCoupon: boolean;
   division: string;
   onDivisionChange: (val: string) => void;
   cityDistrict: string;
@@ -29,7 +33,7 @@ export function CheckoutShippingForm({
   zone,
   onZoneChange,
   subtotal,
-  appliedCoupon,
+  isFreeShippingCoupon,
   division,
   onDivisionChange,
   cityDistrict,
@@ -41,7 +45,9 @@ export function CheckoutShippingForm({
   deliveryNote,
   onDeliveryNoteChange,
 }: CheckoutShippingFormProps) {
-  const isFreeDelivery = subtotal >= 5000 || appliedCoupon === "FREESHIP";
+  const isFreeDelivery = subtotal >= 5000 || isFreeShippingCoupon;
+  const districts = getDistrictsForDivision(division);
+  const areas = getAreasForDistrict(division, cityDistrict);
 
   return (
     <section className="rounded-xl border border-border/80 bg-card p-6 sm:p-7 shadow-xs">
@@ -152,12 +158,16 @@ export function CheckoutShippingForm({
           <select
             id="division"
             value={division}
-            onChange={(e) => onDivisionChange(e.target.value)}
+            onChange={(e) => {
+              onDivisionChange(e.target.value);
+              onCityDistrictChange("");
+              onAreaChange("");
+            }}
             className="mt-1.5 w-full rounded-full border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           >
-            {BD_DIVISIONS.map((d) => (
-              <option key={d} value={d}>
-                {d} Division
+            {BD_DIVISIONS.map((location) => (
+              <option key={location.value} value={location.title}>
+                {location.title} Division
               </option>
             ))}
           </select>
@@ -165,36 +175,47 @@ export function CheckoutShippingForm({
 
         <div>
           <Label htmlFor="district" className="text-xs font-semibold">
-            District / City <span className="text-rose">*</span>
+            District <span className="text-rose">*</span>
           </Label>
-          <Input
+          <select
             id="district"
             required
             value={cityDistrict}
-            onChange={(e) => onCityDistrictChange(e.target.value)}
-            placeholder="e.g. Dhaka, Chattogram, Sylhet"
-            className="mt-1.5 rounded-full text-xs"
-          />
+            onChange={(e) => {
+              onCityDistrictChange(e.target.value);
+              onAreaChange("");
+            }}
+            disabled={!division}
+            className="mt-1.5 w-full rounded-full border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <option value="">Select a district</option>
+            {districts.map((location) => (
+              <option key={location.value} value={location.title}>
+                {location.title}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="sm:col-span-2">
           <Label htmlFor="area" className="text-xs font-semibold">
-            Thana / Area <span className="text-rose">*</span>
+            Area / Upazila <span className="text-rose">*</span>
           </Label>
-          <Input
+          <select
             id="area"
             required
-            list="dhaka-areas"
             value={area}
             onChange={(e) => onAreaChange(e.target.value)}
-            placeholder="e.g. Dhanmondi, Gulshan, Uttara, Halishahar"
-            className="mt-1.5 rounded-full text-xs"
-          />
-          <datalist id="dhaka-areas">
-            {POPULAR_DHAKA_AREAS.map((a) => (
-              <option key={a} value={a} />
+            disabled={!cityDistrict || areas.length === 0}
+            className="mt-1.5 w-full rounded-full border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <option value="">Select an area / upazila</option>
+            {areas.map((location) => (
+              <option key={location.value} value={location.title}>
+                {location.title}
+              </option>
             ))}
-          </datalist>
+          </select>
         </div>
 
         <div className="sm:col-span-2">
@@ -231,4 +252,3 @@ export function CheckoutShippingForm({
     </section>
   );
 }
-

@@ -6,6 +6,7 @@ import type { AdminProduct } from "@/context/admin-context";
 import { DEFAULT_PAGE_SIZE } from "../data/productConstants";
 import { adminApi } from "@/lib/api";
 import { formatApiProduct } from "@/context/admin-slices/useProductSlice";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 interface ProductAdminQueryParams {
   page: number;
@@ -33,8 +34,7 @@ export function useProductList(
   );
   const [selectedBadge, setSelectedBadge] = useState("All");
   const [sort, setSort] = useState("newest");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const { page, pageSize, setPage, setPageSize } = useUrlPagination(DEFAULT_PAGE_SIZE, 50);
 
   // Server-side State
   const [serverProducts, setServerProducts] = useState<AdminProduct[] | null>(null);

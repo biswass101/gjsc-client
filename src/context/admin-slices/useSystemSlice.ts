@@ -31,10 +31,16 @@ function parseReviewImages(val: unknown): string[] {
     try {
       const parsed = JSON.parse(trimmed);
       if (Array.isArray(parsed)) {
-        return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+        return parsed.filter(
+          (item): item is string => typeof item === "string" && item.trim().length > 0,
+        );
       }
     } catch {
-      if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+      if (
+        trimmed.startsWith("http://") ||
+        trimmed.startsWith("https://") ||
+        trimmed.startsWith("data:")
+      ) {
         return [trimmed];
       }
     }
@@ -48,6 +54,7 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
   const [faqs, setFaqs] = useState<AdminFaq[]>(INITIAL_FAQS);
   const [merchandising, setMerchandising] = useState<AdminMerchandising>(INITIAL_MERCHANDISING);
   const [settings, setSettings] = useState<AdminSettings>(INITIAL_SETTINGS);
+  const [isLoadingSettings, setIsLoadingSettings] = useState(true);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
 
   const settingsRef = useRef<AdminSettings>(settings);
@@ -129,7 +136,12 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
         if (!isMounted || !data) return;
         setSettings((prev) => ({ ...prev, ...data }));
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        console.warn("Could not load store settings:", error);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingSettings(false);
+      });
 
     return () => {
       isMounted = false;
@@ -152,11 +164,13 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
               productSlug: r.productSlug || "",
               customerName: r.name || "Customer",
               rating: r.rating || 5,
-              date: r.date || new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              }),
+              date:
+                r.date ||
+                new Date(r.createdAt || Date.now()).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }),
               comment: r.comment || "",
               verified: Boolean(r.verified),
               status: r.status || "approved",
@@ -270,7 +284,9 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
         if (status === "hidden") {
           window.dispatchEvent(new CustomEvent("gjsc_review_deleted", { detail: { id } }));
         } else {
-          window.dispatchEvent(new CustomEvent("gjsc_review_status_updated", { detail: { id, status } }));
+          window.dispatchEvent(
+            new CustomEvent("gjsc_review_status_updated", { detail: { id, status } }),
+          );
         }
       }
     },
@@ -477,6 +493,7 @@ export function useSystemSlice(addActivityLog: AddActivityLogFn) {
     setMerchandising,
     settings,
     setSettings,
+    isLoadingSettings,
     notifications,
     setNotifications,
     unreadNotifCount,

@@ -30,27 +30,31 @@ export function QuickAddDiscountModal({ open, onOpenChange }: QuickAddDiscountMo
   const [discMinSpend, setDiscMinSpend] = useState("2500");
   const [discLimit, setDiscLimit] = useState("200");
 
-  const handleCreateDiscount = (e: React.FormEvent) => {
+  const handleCreateDiscount = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!discCode.trim()) {
       toast.error("Please enter a coupon code.");
       return;
     }
 
-    addDiscount({
-      code: discCode.trim().toUpperCase(),
-      type: discType,
-      value: parseFloat(discValue) || 10,
-      minSpend: parseFloat(discMinSpend) || 0,
-      usageLimit: parseInt(discLimit, 10) || 100,
-      status: "active",
-      startDate: new Date().toISOString().slice(0, 10),
-      endDate: "2026-12-31",
-    });
+    try {
+      await addDiscount({
+        code: discCode.trim().toUpperCase(),
+        type: discType,
+        value: parseFloat(discValue) || 10,
+        minSpend: parseFloat(discMinSpend) || 0,
+        usageLimit: parseInt(discLimit, 10) || 100,
+        status: "active",
+        startDate: new Date().toISOString().slice(0, 10),
+        endDate: "",
+      });
 
-    toast.success(`Coupon code ${discCode.toUpperCase()} activated! 🎉`);
-    onOpenChange(false);
-    setDiscCode("");
+      toast.success(`Coupon code ${discCode.toUpperCase()} activated! 🎉`);
+      onOpenChange(false);
+      setDiscCode("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not create coupon.");
+    }
   };
 
   return (

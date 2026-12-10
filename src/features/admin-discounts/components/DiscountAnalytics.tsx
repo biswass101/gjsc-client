@@ -42,7 +42,7 @@ export function DiscountAnalytics({
           Top Performing Code
         </p>
         <p className="mt-1 font-display text-2xl font-bold text-primary font-mono">
-          {topDiscount?.code || "TOKYO10"}
+          {topDiscount?.code || "No coupons yet"}
         </p>
         <p className="text-[11px] text-muted-foreground mt-0.5">
           {topDiscount?.usageCount || 0} redemptions in Bangladesh

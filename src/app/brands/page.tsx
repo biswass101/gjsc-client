@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BrandsDirectoryClient } from "@/features/brands";
+import { LoadingScreen } from "@/components/common";
 
 export const metadata: Metadata = {
   title: "All Japanese Brands | Glorious Japan Skin Care",
@@ -19,6 +21,9 @@ export const metadata: Metadata = {
 };
 
 export default function BrandsPage() {
-  return <BrandsDirectoryClient />;
+  return (
+    <Suspense fallback={<LoadingScreen message="Curating Japanese Brands..." />}>
+      <BrandsDirectoryClient />
+    </Suspense>
+  );
 }
-

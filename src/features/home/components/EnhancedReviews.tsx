@@ -3,21 +3,24 @@
 import { useMemo, useState } from "react";
 import { CheckCircle2, Sparkles, Star, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ReviewItem } from "./reviews/reviewsData";
 import { ReviewCard } from "./reviews/ReviewCard";
 
 interface EnhancedReviewsProps {
   reviews?: any[];
+  isLoading?: boolean;
 }
 
 function classifyReviewTag(text: string): ReviewItem["tag"] {
   const lower = text.toLowerCase();
   if (lower.includes("acne") || lower.includes("pore") || lower.includes("blemish")) return "acne";
-  if (lower.includes("sensitive") || lower.includes("calm") || lower.includes("redness")) return "sensitive";
+  if (lower.includes("sensitive") || lower.includes("calm") || lower.includes("redness"))
+    return "sensitive";
   return "radiance";
 }
 
-export function EnhancedReviews({ reviews = [] }: EnhancedReviewsProps) {
+export function EnhancedReviews({ reviews = [], isLoading = false }: EnhancedReviewsProps) {
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [helpfulVotes, setHelpfulVotes] = useState<Record<string, number>>({});
   const [voted, setVoted] = useState<Record<string, boolean>>({});
@@ -25,10 +28,21 @@ export function EnhancedReviews({ reviews = [] }: EnhancedReviewsProps) {
   const normalizedReviews = useMemo<ReviewItem[]>(() => {
     return reviews.map((rev, idx) => {
       const comment = String(rev.comment || rev.content || "");
-      const headline = String(rev.title || rev.headline || comment.slice(0, 64) || "Verified Japanese skincare experience");
+      const headline = String(
+        rev.title ||
+          rev.headline ||
+          comment.slice(0, 64) ||
+          "Verified Japanese skincare experience",
+      );
       const productName = String(rev.product?.name || rev.productName || "Japanese Formulation");
       const productSlug = String(rev.product?.slug || rev.productSlug || "shop");
-      const createdAt = rev.createdAt ? new Date(rev.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Verified Buyer";
+      const createdAt = rev.createdAt
+        ? new Date(rev.createdAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "Verified Buyer";
       return {
         id: String(rev.id ?? `db-rev-${idx}`),
         name: String(rev.user?.name || rev.customerName || rev.name || "Verified Customer"),
@@ -46,7 +60,24 @@ export function EnhancedReviews({ reviews = [] }: EnhancedReviewsProps) {
     });
   }, [reviews]);
 
-  if (normalizedReviews.length === 0) return null;
+  if (normalizedReviews.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="border-t border-border/40 bg-cream/40 py-8 sm:py-12">
+        <div className="container-lux space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-8 w-56 sm:w-72" />
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <Skeleton key={index} className="h-48 rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const avgRating = (
     normalizedReviews.reduce((acc, r) => acc + r.rating, 0) / normalizedReviews.length
@@ -74,12 +105,12 @@ export function EnhancedReviews({ reviews = [] }: EnhancedReviewsProps) {
           <div>
             <div className="inline-flex items-center gap-1.5 text-primary text-[10px] sm:text-xs font-semibold tracking-[0.2em] uppercase">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>COMMUNITY STORIES</span>
+              <span className="hidden md:inline">COMMUNITY STORIES</span>
             </div>
             <h2 className="mt-1 font-display text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
               Loved in Bangladesh
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
+            <p className="mt-0.5 hidden text-xs text-muted-foreground md:block md:text-sm">
               Real results from verified customers using authentic Japanese skincare across
               Bangladesh.
             </p>
@@ -101,7 +132,9 @@ export function EnhancedReviews({ reviews = [] }: EnhancedReviewsProps) {
               </div>
             </div>
             <div className="space-y-0.5 text-[10px] sm:text-xs text-muted-foreground">
-              <p className="font-semibold text-foreground">{normalizedReviews.length}+ Verified Reviews</p>
+              <p className="font-semibold text-foreground">
+                {normalizedReviews.length}+ Verified Reviews
+              </p>
               <div className="flex items-center gap-2.5 text-[10px]">
                 <span className="flex items-center gap-1 text-emerald-600 font-medium">
                   <CheckCircle2 className="h-3 w-3" /> 100% Genuine

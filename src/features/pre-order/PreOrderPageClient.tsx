@@ -1,7 +1,7 @@
 "use client";
 
 import { Layout, GoToTop } from "@/components/layout";
-import { ProductCard } from "@/features/products";
+import { ProductCard, ProductCardSkeleton } from "@/features/products";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { cn } from "@/lib/utils";
 import { PreOrderHero } from "./components/PreOrderHero";
@@ -62,11 +62,8 @@ export function PreOrderPageClient() {
 
         {isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-72 rounded-xl border border-border/50 bg-secondary/40 animate-pulse"
-              />
+            {Array.from({ length: 4 }, (_, index) => (
+              <ProductCardSkeleton key={index} view={view} />
             ))}
           </div>
         ) : sortedProducts.length === 0 ? (
@@ -75,7 +72,8 @@ export function PreOrderPageClient() {
               No active pre-order products match your filters
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              All currently active Japanese pre-order catalog formulations appear here as soon as they are published.
+              All currently active Japanese pre-order catalog formulations appear here as soon as
+              they are published.
             </p>
           </div>
         ) : (

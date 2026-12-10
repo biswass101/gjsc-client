@@ -34,6 +34,12 @@ export default function AdminSettingsPage() {
     setExpressDeliveryRate,
     freeShippingMin,
     setFreeShippingMin,
+    deliveryInfoActive,
+    setDeliveryInfoActive,
+    deliveryInfoTitle,
+    setDeliveryInfoTitle,
+    deliveryInfoDescription,
+    setDeliveryInfoDescription,
     defaultCourier,
     setDefaultCourier,
     autoAssignCourier,
@@ -120,6 +126,12 @@ export default function AdminSettingsPage() {
           setExpressDeliveryRate={setExpressDeliveryRate}
           freeShippingMin={freeShippingMin}
           setFreeShippingMin={setFreeShippingMin}
+          deliveryInfoActive={deliveryInfoActive}
+          setDeliveryInfoActive={setDeliveryInfoActive}
+          deliveryInfoTitle={deliveryInfoTitle}
+          setDeliveryInfoTitle={setDeliveryInfoTitle}
+          deliveryInfoDescription={deliveryInfoDescription}
+          setDeliveryInfoDescription={setDeliveryInfoDescription}
           defaultCourier={defaultCourier}
           setDefaultCourier={setDefaultCourier}
           autoAssignCourier={autoAssignCourier}

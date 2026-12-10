@@ -5,7 +5,9 @@ import { Layout, GoToTop } from "@/components/layout";
 import { StorefrontPageBanner } from "@/components/common";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { systemApi } from "@/lib/api/system";
-import { Loader2, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
+import { useUrlPagination } from "@/lib/url-pagination";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ARTICLES_PER_PAGE = 9;
 
@@ -27,8 +29,9 @@ interface JournalArticleRecord {
 export function BlogClient() {
   const [articles, setArticles] = useState<JournalArticleRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page: currentPage, pageSize, setPage } = useUrlPagination(ARTICLES_PER_PAGE, 50);
   const [totalPages, setTotalPages] = useState(1);
+  const [hasPaginationMetadata, setHasPaginationMetadata] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeArticle, setActiveArticle] = useState<JournalArticleRecord | null>(null);
 
@@ -38,23 +41,30 @@ export function BlogClient() {
     systemApi
       .getJournal({
         page: currentPage,
-        limit: ARTICLES_PER_PAGE,
+        limit: pageSize,
         search: searchQuery.trim() || undefined,
       })
       .then((res) => {
         if (!mounted) return;
         if (res && Array.isArray(res.articles)) {
           setArticles(res.articles);
-          setTotalPages(Math.max(1, res.pagination?.totalPages ?? 1));
+          if (Number.isInteger(res.pagination?.totalPages) && res.pagination.totalPages >= 0) {
+            setTotalPages(Math.max(1, res.pagination.totalPages));
+            setHasPaginationMetadata(true);
+          } else {
+            setHasPaginationMetadata(false);
+          }
         } else if (Array.isArray(res)) {
           setArticles(res);
           setTotalPages(1);
+          setHasPaginationMetadata(false);
         }
       })
       .catch(() => {
         if (mounted) {
           setArticles([]);
           setTotalPages(1);
+          setHasPaginationMetadata(false);
         }
       })
       .finally(() => {
@@ -63,7 +73,11 @@ export function BlogClient() {
     return () => {
       mounted = false;
     };
-  }, [currentPage, searchQuery]);
+  }, [currentPage, pageSize, searchQuery]);
+
+  useEffect(() => {
+    if (!loading && hasPaginationMetadata && currentPage > totalPages) setPage(totalPages, true);
+  }, [currentPage, hasPaginationMetadata, loading, setPage, totalPages]);
 
   return (
     <Layout>
@@ -89,7 +103,7 @@ export function BlogClient() {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setCurrentPage(1);
+                setPage(1);
               }}
               placeholder="Search beauty notes..."
               className="w-full rounded-full border border-border bg-card pl-10 pr-4 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
@@ -98,8 +112,18 @@ export function BlogClient() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          <div className="grid gap-6 md:grid-cols-3">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="overflow-hidden rounded-xl border border-border/60">
+                <Skeleton className="aspect-[16/10] w-full rounded-none" />
+                <div className="space-y-3 p-6">
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-6 w-4/5" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : articles.length === 0 ? (
           <div className="surface-card rounded-2xl p-10 text-center">
@@ -156,7 +180,7 @@ export function BlogClient() {
               safePage={currentPage}
               totalPages={totalPages}
               onPageChange={(page) => {
-                setCurrentPage(page);
+                setPage(page);
                 window.scrollTo({ top: 280, behavior: "smooth" });
               }}
             />

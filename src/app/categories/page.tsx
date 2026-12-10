@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CategoriesDirectoryClient } from "@/features/categories";
+import { LoadingScreen } from "@/components/common";
 
 export const metadata: Metadata = {
   title: "All Categories & Japanese Rituals | Glorious Japan Skin Care",
@@ -7,8 +9,7 @@ export const metadata: Metadata = {
     "Explore authentic Japanese skincare, haircare, and cosmetic categories. Curated by formula type and traditional J-Beauty layering steps.",
   openGraph: {
     title: "All Japanese Beauty Categories | Glorious Japan",
-    description:
-      "Browse Japanese cleansers, serums, sunscreens, toners, and full ritual sets.",
+    description: "Browse Japanese cleansers, serums, sunscreens, toners, and full ritual sets.",
     type: "website",
   },
   twitter: {
@@ -19,5 +20,9 @@ export const metadata: Metadata = {
 };
 
 export default function CategoriesPage() {
-  return <CategoriesDirectoryClient />;
+  return (
+    <Suspense fallback={<LoadingScreen message="Curating Japanese Categories..." />}>
+      <CategoriesDirectoryClient />
+    </Suspense>
+  );
 }

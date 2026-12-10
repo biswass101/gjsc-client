@@ -8,13 +8,14 @@ import { ArrowRight, Flame, Zap } from "lucide-react";
 import { systemApi } from "@/lib/api";
 import type { FlashItem } from "./flash-sale/flashData";
 import { FlashCard } from "./flash-sale/FlashCard";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function FlashSaleSection() {
   const { addToCart, toggleWishlist, wishlist } = useShop();
 
   const [campaignTitle, setCampaignTitle] = useState("Flash Sale");
   const [campaignDesc, setCampaignDesc] = useState(
-    "Deepest discounts on Tokyo favorites. Prices revert once timer ends or stock is claimed."
+    "Deepest discounts on Tokyo favorites. Prices revert once timer ends or stock is claimed.",
   );
   const [items, setItems] = useState<FlashItem[]>([]);
   const [endsAtDate, setEndsAtDate] = useState<Date | null>(null);
@@ -94,7 +95,22 @@ export function FlashSaleSection() {
   }, [endsAtDate]);
 
   if (!isLoaded) {
-    return null;
+    return (
+      <section className="border-y border-border/40 bg-cream/40 py-10 sm:py-14">
+        <div className="container-lux space-y-4">
+          <div className="mx-auto space-y-2 text-center">
+            <Skeleton className="mx-auto h-4 w-36" />
+            <Skeleton className="mx-auto h-8 w-64" />
+            <Skeleton className="mx-auto h-4 w-full max-w-lg" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-64 rounded-lg sm:h-80" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
   }
 
   if (!isVisible) {
@@ -109,7 +125,9 @@ export function FlashSaleSection() {
             No Active Flash Sale Right Now
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            All limited Tokyo flash drops have concluded and item pricing has reverted to our standard authentic rates. Our Ginza curation team is curating the next seasonal flash festival.
+            All limited Tokyo flash drops have concluded and item pricing has reverted to our
+            standard authentic rates. Our Ginza curation team is curating the next seasonal flash
+            festival.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
@@ -177,12 +195,12 @@ export function FlashSaleSection() {
           <div>
             <div className="inline-flex items-center gap-1.5 text-rose-600 font-semibold text-[10px] sm:text-xs tracking-[0.25em] uppercase">
               <Flame className="h-4 w-4 fill-rose-500 text-rose-500 animate-pulse" />
-              <span>LIMITED QUANTITY DROPS</span>
+              <span className="hidden md:inline">LIMITED QUANTITY DROPS</span>
             </div>
             <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
               {campaignTitle}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+            <p className="mt-1 hidden text-xs text-muted-foreground md:block md:text-sm">
               {campaignDesc}
             </p>
           </div>
@@ -235,4 +253,3 @@ export function FlashSaleSection() {
     </section>
   );
 }
-

@@ -4,20 +4,20 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/lib/navigation";
 import { Layout, GoToTop } from "@/components/layout";
 import { catalogApi } from "@/lib/api/catalog";
-import { Search, ArrowRight, Loader2 } from "lucide-react";
+import { useUrlPagination } from "@/lib/url-pagination";
+import { Search, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import { CategoryDirectoryHero } from "./CategoryDirectoryHero";
 import { LayeringRitualRibbon } from "./LayeringRitualRibbon";
 import { CategoryDirectoryCard, type UnifiedCategoryCardItem } from "./CategoryDirectoryCard";
 import { CategoryAssuranceBanner } from "./CategoryAssuranceBanner";
 
-const CATEGORIES_PER_PAGE = 12;
-
 export function CategoriesDirectoryClient() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page: currentPage, pageSize, setPage } = useUrlPagination(12);
   const [allCategories, setAllCategories] = useState<any[]>([]);
   const [pagedCategories, setPagedCategories] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -47,7 +47,7 @@ export function CategoriesDirectoryClient() {
     catalogApi
       .getCategories({
         page: currentPage,
-        limit: CATEGORIES_PER_PAGE,
+        limit: pageSize,
         search: searchQuery.trim() || undefined,
         parent: selectedDepartment !== "All" ? selectedDepartment : undefined,
       })
@@ -77,7 +77,11 @@ export function CategoriesDirectoryClient() {
     return () => {
       mounted = false;
     };
-  }, [currentPage, searchQuery, selectedDepartment]);
+  }, [currentPage, pageSize, searchQuery, selectedDepartment]);
+
+  useEffect(() => {
+    if (!isLoading && currentPage > totalPages) setPage(totalPages, true);
+  }, [currentPage, isLoading, setPage, totalPages]);
 
   const mapCategoryCard = (c: any): UnifiedCategoryCardItem => ({
     name: c.title,
@@ -95,10 +99,7 @@ export function CategoriesDirectoryClient() {
     ritualStep: c.ritualStep || null,
   });
 
-  const displayCategories = useMemo(
-    () => pagedCategories.map(mapCategoryCard),
-    [pagedCategories]
-  );
+  const displayCategories = useMemo(() => pagedCategories.map(mapCategoryCard), [pagedCategories]);
 
   const departmentCounts = useMemo(() => {
     const map: Record<string, number> = { All: allCategories.length };
@@ -115,12 +116,12 @@ export function CategoriesDirectoryClient() {
 
   const handleSearchChange = (q: string) => {
     setSearchQuery(q);
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const handleDepartmentChange = (dept: string) => {
     setSelectedDepartment(dept);
-    setCurrentPage(1);
+    setPage(1);
   };
 
   return (
@@ -165,6 +166,11 @@ export function CategoriesDirectoryClient() {
                 </button>
               );
             })}
+            {isLoading &&
+              allCategories.length === 0 &&
+              Array.from({ length: 4 }, (_, index) => (
+                <Skeleton key={index} className="h-8 w-20 shrink-0 rounded-full" />
+              ))}
           </div>
         </div>
       </div>
@@ -172,11 +178,18 @@ export function CategoriesDirectoryClient() {
       {/* Main Category Cards Grid */}
       <main className="container-lux py-10 sm:py-16">
         <div className="mb-6 sm:mb-8 flex items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Showing{" "}
-            <span className="font-semibold text-foreground">{displayCategories.length}</span>{" "}
-            of <span className="font-semibold text-foreground">{totalCount}</span> Japanese categories
-          </p>
+          <div className="text-xs sm:text-sm text-muted-foreground">
+            {isLoading ? (
+              <Skeleton className="h-4 w-56" />
+            ) : (
+              <>
+                Showing{" "}
+                <span className="font-semibold text-foreground">{displayCategories.length}</span> of{" "}
+                <span className="font-semibold text-foreground">{totalCount}</span> Japanese
+                categories
+              </>
+            )}
+          </div>
 
           <Link
             to="/shop"
@@ -188,8 +201,17 @@ export function CategoriesDirectoryClient() {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="overflow-hidden rounded-xl border border-border/60">
+                <Skeleton className="aspect-[16/9] w-full rounded-none" />
+                <div className="space-y-2 p-4">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : displayCategories.length === 0 ? (
           <div className="text-center py-20 bg-card rounded-xl border border-border p-8">
@@ -204,7 +226,7 @@ export function CategoriesDirectoryClient() {
               onClick={() => {
                 setSearchQuery("");
                 setSelectedDepartment("All");
-                setCurrentPage(1);
+                setPage(1);
               }}
               className="mt-4 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-xs"
             >
@@ -231,7 +253,7 @@ export function CategoriesDirectoryClient() {
               safePage={currentPage}
               totalPages={totalPages}
               onPageChange={(page) => {
-                setCurrentPage(page);
+                setPage(page);
                 window.scrollTo({ top: 320, behavior: "smooth" });
               }}
             />

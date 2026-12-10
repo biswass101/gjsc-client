@@ -30,7 +30,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useAdmin } from "@/context/admin-context";
 import { adminApi } from "@/lib/api";
-import { POPULAR_DHAKA_AREAS } from "@/features/checkout/data/checkoutConstants";
+import { POPULAR_DHAKA_AREAS } from "@/features/checkout/data/popularDhakaAreas";
 import { toast } from "sonner";
 
 interface QuickAddOrderModalProps {
@@ -76,7 +76,11 @@ function getSafeSizes(product: any): string[] {
       if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(String);
       if (typeof parsed === "string" && parsed.trim()) return [parsed.trim()];
     } catch {
-      if (trimmed.includes(",")) return trimmed.split(",").map((s) => s.trim()).filter(Boolean);
+      if (trimmed.includes(","))
+        return trimmed
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
       return [trimmed];
     }
   }
@@ -102,7 +106,9 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
   const [fulfillmentStatus, setFulfillmentStatus] = useState<
     "Pending" | "Processing" | "Quality Checked" | "Dispatched" | "Delivered"
   >("Pending");
-  const [courier, setCourier] = useState<"Pathao Express" | "Steadfast" | "In-House" | "None">("Pathao Express");
+  const [courier, setCourier] = useState<"Pathao Express" | "Steadfast" | "In-House" | "None">(
+    "Pathao Express",
+  );
   const [orderShipping, setOrderShipping] = useState("60");
 
   // Server-side Product Search State (300ms Debounce, 15 items per request)
@@ -233,7 +239,11 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
         {
           slug: selectedProduct.slug,
           name: selectedProduct.name,
-          brand: selectedProduct.brandName || selectedProduct.brand?.name || selectedProduct.brand || "Authentic Japan",
+          brand:
+            selectedProduct.brandName ||
+            selectedProduct.brand?.name ||
+            selectedProduct.brand ||
+            "Authentic Japan",
           price: Number(selectedProduct.price),
           qty: selectedQty,
           size: chosenSize,
@@ -360,7 +370,8 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
             Create Manual Customer Order
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Record direct phone, WhatsApp, showroom, or VIP orders with multi-product line items synced to MySQL.
+            Record direct phone, WhatsApp, showroom, or VIP orders with multi-product line items
+            synced to MySQL.
           </DialogDescription>
         </DialogHeader>
 
@@ -507,14 +518,19 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                 <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl border border-border/80 bg-popover text-popover-foreground shadow-2xl max-h-72 overflow-y-auto divide-y divide-border/40">
                   <div className="px-3 py-1.5 bg-muted/40 text-[10px] font-semibold text-muted-foreground flex justify-between items-center sticky top-0 backdrop-blur-sm">
                     <span>
-                      {searchResults.length} available {searchResults.length === 1 ? "product" : "products"} from database
+                      {searchResults.length} available{" "}
+                      {searchResults.length === 1 ? "product" : "products"} from database
                     </span>
-                    {isSearching && <span className="text-primary font-mono text-[9px]">Querying MySQL...</span>}
+                    {isSearching && (
+                      <span className="text-primary font-mono text-[9px]">Querying MySQL...</span>
+                    )}
                   </div>
 
                   {searchResults.length === 0 ? (
                     <div className="p-4 text-center text-xs text-muted-foreground">
-                      {isSearching ? "Searching database..." : `No available products found matching "${searchQuery}"`}
+                      {isSearching
+                        ? "Searching database..."
+                        : `No available products found matching "${searchQuery}"`}
                     </div>
                   ) : (
                     searchResults.map((prod: any) => {
@@ -591,7 +607,9 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                           (Stock: {selectedProduct.stock})
                         </span>
                       </div>
-                      <p className="font-semibold text-xs text-foreground truncate">{selectedProduct.name}</p>
+                      <p className="font-semibold text-xs text-foreground truncate">
+                        {selectedProduct.name}
+                      </p>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -603,7 +621,9 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1 border-t border-border/40">
                   <div className="sm:col-span-5">
-                    <Label className="text-[10px] font-semibold text-muted-foreground">Select Size / Variant</Label>
+                    <Label className="text-[10px] font-semibold text-muted-foreground">
+                      Select Size / Variant
+                    </Label>
                     <select
                       value={selectedSize}
                       onChange={(e) => setSelectedSize(e.target.value)}
@@ -618,7 +638,9 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                   </div>
 
                   <div className="sm:col-span-3">
-                    <Label className="text-[10px] font-semibold text-muted-foreground">Quantity</Label>
+                    <Label className="text-[10px] font-semibold text-muted-foreground">
+                      Quantity
+                    </Label>
                     <div className="mt-1 flex items-center rounded-md border border-border bg-secondary/20 h-8">
                       <button
                         type="button"
@@ -645,9 +667,7 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                       <button
                         type="button"
                         onClick={() =>
-                          setSelectedQty((prev) =>
-                            Math.min(selectedProduct.stock || 99, prev + 1),
-                          )
+                          setSelectedQty((prev) => Math.min(selectedProduct.stock || 99, prev + 1))
                         }
                         className="h-8 w-7 grid place-items-center hover:bg-secondary text-muted-foreground hover:text-foreground"
                       >
@@ -664,7 +684,8 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                       className="h-8 w-full rounded-md text-xs font-semibold gap-1 bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      Add to Order (৳{(Number(selectedProduct.price) * selectedQty).toLocaleString("en-BD")})
+                      Add to Order (৳
+                      {(Number(selectedProduct.price) * selectedQty).toLocaleString("en-BD")})
                     </Button>
                   </div>
                 </div>
@@ -683,7 +704,10 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
             ) : (
               <div className="divide-y divide-border/60 rounded-lg border border-border/80 bg-background overflow-hidden">
                 {orderItems.map((item, idx) => (
-                  <div key={`${item.slug}-${item.size}-${idx}`} className="p-2.5 flex items-center justify-between gap-3 text-xs">
+                  <div
+                    key={`${item.slug}-${item.size}-${idx}`}
+                    className="p-2.5 flex items-center justify-between gap-3 text-xs"
+                  >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={item.image}
@@ -693,7 +717,8 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                       <div className="min-w-0">
                         <p className="font-semibold text-foreground truncate">{item.name}</p>
                         <p className="text-[11px] text-muted-foreground">
-                          {item.brand} • <span className="font-medium text-foreground">{item.size}</span>
+                          {item.brand} •{" "}
+                          <span className="font-medium text-foreground">{item.size}</span>
                         </p>
                       </div>
                     </div>
@@ -723,9 +748,7 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
                         <p className="font-bold text-foreground font-mono">
                           ৳{(item.price * item.qty).toLocaleString("en-BD")}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          ৳{item.price} each
-                        </p>
+                        <p className="text-[10px] text-muted-foreground">৳{item.price} each</p>
                       </div>
 
                       <button
@@ -835,11 +858,15 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2">
             <div className="flex justify-between text-xs text-muted-foreground">
               <span>Items Subtotal ({orderItems.reduce((acc, it) => acc + it.qty, 0)} items)</span>
-              <span className="font-mono text-foreground">৳{itemsSubtotal.toLocaleString("en-BD")}</span>
+              <span className="font-mono text-foreground">
+                ৳{itemsSubtotal.toLocaleString("en-BD")}
+              </span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground">
               <span>Delivery Fee ({custCity})</span>
-              <span className="font-mono text-foreground">৳{shippingNum.toLocaleString("en-BD")}</span>
+              <span className="font-mono text-foreground">
+                ৳{shippingNum.toLocaleString("en-BD")}
+              </span>
             </div>
             <div className="border-t border-border/60 pt-2 flex justify-between text-sm font-bold text-foreground">
               <span>Grand Total</span>
@@ -866,7 +893,9 @@ export function QuickAddOrderModal({ open, onOpenChange }: QuickAddOrderModalPro
               className="rounded-full text-xs px-6 bg-primary text-primary-foreground hover:bg-primary/90"
               disabled={isSubmitting || orderItems.length === 0}
             >
-              {isSubmitting ? "Persisting Order..." : `Place Manual Order (৳${grandTotal.toLocaleString("en-BD")})`}
+              {isSubmitting
+                ? "Persisting Order..."
+                : `Place Manual Order (৳${grandTotal.toLocaleString("en-BD")})`}
             </Button>
           </DialogFooter>
         </form>

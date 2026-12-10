@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useShop } from "@/context";
 import { formatBDT } from "@/lib/catalog";
 import { Link } from "@/lib/navigation";
@@ -8,13 +8,22 @@ import { toast } from "sonner";
 import { ArrowRight, Gift, Heart, Plus, Star } from "lucide-react";
 import type { Product } from "@/types";
 import { cn } from "@/lib/utils";
+import { systemApi } from "@/lib/api/system";
+import { catalogApi } from "@/lib/api/catalog";
+import { adminProductToStorefront } from "@/lib/catalog";
+import type { BogoCampaign } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const COMPLIMENTARY_GIFTS = [
-  "Free Sakura Petal Lip Balm",
-  "Free Micro-Foam Cleansing Net",
-  "Free Japanese Silk Sleep Mask",
-  "Free Travel Size Rice Cleanser",
-];
+const DEFAULT_CAMPAIGN: BogoCampaign = {
+  active: true,
+  title: "Buy One Get One",
+  description: "Buy one eligible product and get a second unit of the same product free.",
+  useAutomaticProducts: true,
+  productSlugs: [],
+  eligibleProductSlugs: [],
+};
+const LEGACY_GIFT_DESCRIPTION =
+  "Order your favourite Japanese holy grail and receive a complimentary full-sized gift with your shipment.";
 
 interface BogoSectionProps {
   products?: Product[];
@@ -22,10 +31,57 @@ interface BogoSectionProps {
 
 export function BogoSection({ products = [] }: BogoSectionProps) {
   const { addToCart, toggleWishlist, wishlist } = useShop();
+  const [campaign, setCampaign] = useState<BogoCampaign>(DEFAULT_CAMPAIGN);
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([systemApi.getSettings(), catalogApi.getProducts({ limit: 100 })])
+      .then(([settings, result]) => {
+        if (!active) return;
+        if (settings?.["bogoCampaign"]) {
+          const savedCampaign = settings["bogoCampaign"] as BogoCampaign;
+          setCampaign({
+            ...DEFAULT_CAMPAIGN,
+            ...savedCampaign,
+            description:
+              typeof savedCampaign.description !== "string" ||
+              savedCampaign.description === LEGACY_GIFT_DESCRIPTION
+                ? DEFAULT_CAMPAIGN.description
+                : savedCampaign.description,
+          });
+        }
+        if (result && Array.isArray(result.products)) {
+          setCatalogProducts(result.products.map(adminProductToStorefront));
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not load the BOGO campaign or product list:", error);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const bogoItems = useMemo(() => {
-    return products.slice(0, 4).map((p, idx) => {
-      const giftValue = p.compareAt && p.compareAt > p.price ? p.compareAt - p.price : Math.round(p.price * 0.25);
+    if (!campaign.active) return [];
+    const productBySlug = new Map(
+      [...catalogProducts, ...products].map((product) => [product.slug, product]),
+    );
+    const eligibleSlugs =
+      campaign.eligibleProductSlugs ||
+      (campaign.useAutomaticProducts
+        ? products.map((product) => product.slug)
+        : campaign.productSlugs);
+    const featuredProducts = eligibleSlugs
+      .slice(0, 4)
+      .map((slug) => productBySlug.get(slug))
+      .filter((product): product is Product => Boolean(product));
+    return featuredProducts.slice(0, 4).map((p) => {
       return {
         id: p.id,
         slug: p.slug,
@@ -35,19 +91,36 @@ export function BogoSection({ products = [] }: BogoSectionProps) {
         rating: p.rating || 4.8,
         reviews: p.reviews || 0,
         image: p.image,
-        freeGift: COMPLIMENTARY_GIFTS[idx % COMPLIMENTARY_GIFTS.length]!,
-        giftValue,
+        freeGift: "Second unit free",
+        giftValue: p.price,
         product: p,
       };
     });
-  }, [products]);
+  }, [campaign, catalogProducts, products]);
 
-  if (bogoItems.length === 0) return null;
+  if (bogoItems.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="border-y border-border/40 bg-cream/40 py-8 sm:py-12">
+        <div className="container-lux space-y-4">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-8 w-56 sm:w-72" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-64 rounded-lg sm:h-80" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const handleClaim = (item: (typeof bogoItems)[number]) => {
-    addToCart(item.slug, 1, item.product.sizes?.[0] || "Standard", item.product);
+    addToCart(item.slug, 2, item.product.sizes?.[0] || "Standard", item.product);
     toast.success(`Claimed BOGO Offer for ${item.name}!`, {
-      description: `${item.freeGift} (Valued at ${formatBDT(item.giftValue)}) will be included in your package.`,
+      description: `Add a pair and the second unit is free, saving ${formatBDT(item.giftValue)}.`,
     });
   };
 
@@ -59,15 +132,15 @@ export function BogoSection({ products = [] }: BogoSectionProps) {
           <div>
             <div className="flex items-center gap-1.5 text-primary">
               <Gift className="h-3.5 w-3.5" />
-              <span className="eyebrow text-[10px] sm:text-xs tracking-[0.25em] font-semibold">
+              <span className="eyebrow hidden md:inline text-xs tracking-[0.25em] font-semibold">
                 DOUBLE THE RADIANCE
               </span>
             </div>
-            <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight">
-              Buy One Get One
+            <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
+              {campaign.title || "Buy One Get One"}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-              Order your favourite Japanese holy grail and receive a complimentary full-sized gift with your shipment.
+            <p className="mt-1 hidden text-xs text-muted-foreground md:block md:text-sm">
+              {campaign.description}
             </p>
           </div>
 
@@ -104,7 +177,7 @@ export function BogoSection({ products = [] }: BogoSectionProps) {
 
                     {/* Top BOGO Badge */}
                     <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10">
-                      <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[8.5px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+                      <span className="inline-flex w-fit max-w-[80%] items-center justify-start truncate rounded-full bg-rose-600 px-1.5 py-0.5 text-left text-[7px] sm:text-[8px] md:px-2 md:text-[10px] font-bold uppercase tracking-normal md:tracking-wider text-white shadow-xs">
                         BOGO Deal
                       </span>
                     </div>
@@ -123,7 +196,7 @@ export function BogoSection({ products = [] }: BogoSectionProps) {
                       <Heart
                         className={cn(
                           "h-3 w-3 sm:h-3.5 sm:w-3.5",
-                          saved ? "fill-rose text-rose" : "text-muted-foreground"
+                          saved ? "fill-rose text-rose" : "text-muted-foreground",
                         )}
                       />
                     </button>
@@ -166,14 +239,14 @@ export function BogoSection({ products = [] }: BogoSectionProps) {
                   <div className="flex items-baseline justify-between border-t border-border/60 pt-2 mb-2 sm:pt-2 sm:mb-2">
                     <div>
                       <span className="text-[8.5px] sm:text-[8.5px] text-muted-foreground uppercase tracking-wider block">
-                        Pay Only
+                        Price per paid unit
                       </span>
                       <span className="font-display text-xs sm:text-sm font-bold text-foreground">
                         {formatBDT(item.price)}
                       </span>
                     </div>
                     <span className="text-[9px] sm:text-[9.5px] text-muted-foreground line-through">
-                      Worth {formatBDT(item.price + item.giftValue)}
+                      Pair value {formatBDT(item.price + item.giftValue)}
                     </span>
                   </div>
 

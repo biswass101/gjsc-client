@@ -1,29 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminProductToStorefront } from "@/lib/catalog";
-import { catalogApi } from "@/lib/api/catalog";
+import { fetchAllCatalogProducts } from "@/lib/api/catalog";
 import type { Product } from "@/types";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 export const OFFERS_PER_PAGE = 12;
 
 export function useOffersProducts() {
   const [offerProducts, setOfferProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasCompleteProductSet, setHasCompleteProductSet] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedDealType, setSelectedDealType] = useState<string>("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<string>("discount");
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const { page, pageSize, setPage } = useUrlPagination(OFFERS_PER_PAGE);
 
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    catalogApi
-      .getProducts({ discountOnly: true, limit: 100 })
-      .then((res: any) => {
+    fetchAllCatalogProducts({ discountOnly: true })
+      .then((products) => {
         if (!isMounted) return;
-        if (res && Array.isArray(res.products)) {
-          setOfferProducts(res.products.map(adminProductToStorefront));
-        }
+        setOfferProducts(products.map(adminProductToStorefront));
+        setHasCompleteProductSet(true);
       })
       .catch((err) => {
         console.warn("Failed to load offers products:", err);
@@ -88,26 +88,30 @@ export function useOffersProducts() {
     }
   }, [filteredProducts, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / OFFERS_PER_PAGE));
-  const safePage = Math.min(currentPage, totalPages);
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / pageSize));
+  const safePage = Math.min(page, totalPages);
   const paginatedProducts = useMemo(() => {
-    const start = (safePage - 1) * OFFERS_PER_PAGE;
-    return sortedProducts.slice(start, start + OFFERS_PER_PAGE);
-  }, [sortedProducts, safePage]);
+    const start = (safePage - 1) * pageSize;
+    return sortedProducts.slice(start, start + pageSize);
+  }, [pageSize, sortedProducts, safePage]);
+
+  useEffect(() => {
+    if (hasCompleteProductSet && page > totalPages) setPage(totalPages, true);
+  }, [hasCompleteProductSet, page, setPage, totalPages]);
 
   const handleSelectCategory = (cat: string) => {
     setSelectedCategory(cat);
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const handleSelectDealType = (deal: string) => {
     setSelectedDealType(deal);
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const handleSortByChange = (sort: string) => {
     setSortBy(sort);
-    setCurrentPage(1);
+    setPage(1);
   };
 
   return {
@@ -126,8 +130,7 @@ export function useOffersProducts() {
     paginatedProducts,
     currentPage: safePage,
     totalPages,
-    setCurrentPage,
+    setCurrentPage: setPage,
     isLoading,
   };
 }
-

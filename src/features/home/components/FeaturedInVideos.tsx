@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { useShop } from "@/context";
-import { useAdmin, AdminFeaturedVideo } from "@/context/admin-context";
+import type { AdminFeaturedVideo } from "@/context/admin-context";
+import { feedbackApi } from "@/lib/api";
+import { formatApiVideo } from "@/context/admin-slices/useMarketingSlice";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Video } from "lucide-react";
 import { FeaturedVideoCard } from "./videos/FeaturedVideoCard";
 import { FeaturedVideoModal } from "./videos/FeaturedVideoModal";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function FeaturedInVideos() {
-  const { featuredVideos } = useAdmin();
+  const [featuredVideos, setFeaturedVideos] = useState<AdminFeaturedVideo[]>([]);
+  const [isLoadingVideos, setIsLoadingVideos] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [activeModalVideo, setActiveModalVideo] = useState<AdminFeaturedVideo | null>(null);
@@ -17,11 +21,31 @@ export function FeaturedInVideos() {
   const touchEndX = useRef<number | null>(null);
   const { addToCart } = useShop();
 
+  useEffect(() => {
+    let isMounted = true;
+    feedbackApi
+      .getVideos()
+      .then((data) => {
+        if (isMounted && Array.isArray(data)) {
+          setFeaturedVideos(data.map(formatApiVideo));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Could not load featured videos:", error);
+        if (isMounted) setFeaturedVideos([]);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingVideos(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const videos = useMemo(() => {
     const list = featuredVideos && featuredVideos.length > 0 ? featuredVideos : [];
-    return list
-      .filter((v) => v.active !== false)
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return list.filter((v) => v.active !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, [featuredVideos]);
 
   const total = videos.length;
@@ -78,6 +102,21 @@ export function FeaturedInVideos() {
   };
 
   if (total === 0) {
+    if (isLoadingVideos) {
+      return (
+        <section className="relative overflow-hidden border-y border-border/40 bg-gradient-to-b from-cream/30 via-cream/60 to-background py-6 sm:py-10 lg:py-14">
+          <div className="container-lux mb-4 space-y-3 sm:mb-6">
+            <Skeleton className="h-7 w-48 sm:h-8 sm:w-64" />
+            <Skeleton className="h-4 w-full max-w-md" />
+          </div>
+          <div className="container-lux grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="aspect-[9/13] rounded-lg" />
+            ))}
+          </div>
+        </section>
+      );
+    }
     return null;
   }
 
@@ -89,14 +128,14 @@ export function FeaturedInVideos() {
       <div className="container-lux mb-4 sm:mb-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-center sm:text-left">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] mb-1.5">
+            <div className="hidden items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary mb-1.5 md:inline-flex md:text-xs">
               <Video className="w-3.5 h-3.5 text-primary fill-primary/30" />
               <span>REAL ROUTINES & REVIEWS</span>
             </div>
             <h2 className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
               Featured In Videos
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+            <p className="mt-1 hidden text-xs text-muted-foreground md:block md:text-sm">
               Watch real beauty creators demonstrate textures, unboxings, and results with our
               authentic Japanese skincare.
             </p>

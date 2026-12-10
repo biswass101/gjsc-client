@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { Suspense } from "react";
 import { toast } from "sonner";
 import { useAdmin } from "@/context/admin-context";
+import { LoadingScreen } from "@/components/common";
 import {
   ProductHeader,
   ProductInventoryHealth,
@@ -16,6 +18,14 @@ import {
 } from "@/features/admin-products";
 
 export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<LoadingScreen message="Loading product catalog..." />}>
+      <AdminProductsContent />
+    </Suspense>
+  );
+}
+
+function AdminProductsContent() {
   const {
     products,
     addProduct,
@@ -99,6 +109,8 @@ export default function AdminProductsPage() {
         productsCount={totalCount || products.length}
         onExportCsv={handleExportFilteredCSV}
         onOpenAdd={modal.handleOpenAdd}
+        onRefresh={refetch}
+        isRefreshing={isLoading}
       />
 
       {/* Inventory Health Strip */}
@@ -165,10 +177,7 @@ export default function AdminProductsPage() {
 
         <ProductPagination
           pageSize={pageSize}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
+          onPageSizeChange={setPageSize}
           filteredCount={filteredCount}
           totalCount={totalCount}
           currentPage={currentPage}

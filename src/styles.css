@@ -182,6 +182,10 @@
   [class*="text-[11px]"],
   [class*="text-[12px]"],
   [class*="text-[13px]"] {
+    font-weight: 550;
+  }
+
+  [class*="text-xs"].admin-sidebar-link {
     font-weight: 600;
   }
 

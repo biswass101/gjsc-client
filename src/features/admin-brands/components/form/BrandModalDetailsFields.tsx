@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useRef, useState } from "react";
+import { Loader2, Upload } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { adminApi } from "@/lib/api";
+import { toast } from "sonner";
 
 interface BrandModalDetailsFieldsProps {
   tagline: string;
@@ -29,6 +33,29 @@ export function BrandModalDetailsFields({
   itemCount,
   setItemCount,
 }: BrandModalDetailsFieldsProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      setIsUploading(true);
+      const uploaded = await adminApi.uploadImage(file);
+      if (!uploaded?.url) {
+        throw new Error("Image upload did not return a URL.");
+      }
+      setLogo(uploaded.url);
+      toast.success("Brand logo uploaded.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not upload brand logo.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <>
       {/* Tagline */}
@@ -60,9 +87,33 @@ export function BrandModalDetailsFields({
 
       {/* Logo URL & Live Preview */}
       <div className="space-y-2">
-        <Label htmlFor="brand-logo" className="text-xs font-semibold">
-          Brand Logo Image URL <span className="text-rose-500">*</span>
-        </Label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/jpg"
+          className="hidden"
+          onChange={handleLogoUpload}
+        />
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="brand-logo" className="text-xs font-semibold">
+            Brand Logo Image URL <span className="text-rose-500">*</span>
+          </Label>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="h-7 gap-1 px-2 text-[11px] text-primary"
+          >
+            {isUploading ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Upload className="h-3 w-3" />
+            )}
+            {isUploading ? "Uploading..." : "Upload image"}
+          </Button>
+        </div>
         <div className="flex gap-3 items-center">
           <Input
             id="brand-logo"

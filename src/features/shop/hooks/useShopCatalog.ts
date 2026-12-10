@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { adminProductToStorefront } from "@/lib/catalog";
 import { catalogApi, type CatalogQuery } from "@/lib/api/catalog";
+import { readUrlPagination, writeUrlPagination } from "@/lib/url-pagination";
 import type { ShopFilterState, ShopSortOption } from "../types";
 import type { Product } from "@/types";
 import { useShopFacets } from "./useShopFacets";
@@ -23,11 +24,6 @@ const FILTER_QUERY_KEYS = [
   "inStockOnly",
   "onSale",
 ] as const;
-
-function parsePageValue(value: string | null, fallback: number, max = Number.MAX_SAFE_INTEGER) {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, max) : fallback;
-}
 
 function parseNumberValue(value: string | null, fallback: number) {
   const parsed = Number(value);
@@ -120,13 +116,15 @@ export function useShopCatalog() {
   const pathname = usePathname();
   const searchParamsString = searchParams?.toString() ?? "";
 
-  const page = parsePageValue(new URLSearchParams(searchParamsString).get("page"), 1);
-  const limit = parsePageValue(new URLSearchParams(searchParamsString).get("limit"), PER_PAGE, 100);
+  const { page, pageSize: limit } = readUrlPagination(
+    new URLSearchParams(searchParamsString),
+    PER_PAGE,
+  );
   const sortBy = parseSort(new URLSearchParams(searchParamsString).get("sortBy"));
 
   const filterSearchKey = useMemo(() => {
     const params = new URLSearchParams(searchParamsString);
-    ["page", "limit", "sortBy"].forEach((key) => params.delete(key));
+    ["p", "page", "limit", "pageSize", "sortBy"].forEach((key) => params.delete(key));
     return params.toString();
   }, [searchParamsString]);
 
@@ -257,8 +255,7 @@ export function useShopCatalog() {
   useEffect(() => {
     if (isLoading || page === safePage) return;
     const params = new URLSearchParams(searchParamsString);
-    params.set("page", String(safePage));
-    params.set("limit", String(limit));
+    writeUrlPagination(params, safePage, limit);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [isLoading, limit, page, pathname, router, safePage, searchParamsString]);
@@ -267,31 +264,27 @@ export function useShopCatalog() {
     const nextFilters = { ...filters, ...updates };
     const params = new URLSearchParams(searchParamsString);
     syncFilterParams(params, nextFilters, priceBounds);
-    params.set("page", "1");
-    params.set("limit", String(limit));
+    writeUrlPagination(params, 1, limit);
     navigateWithParams(params, true);
   };
 
   const handleResetFilters = () => {
     const params = new URLSearchParams(searchParamsString);
     FILTER_QUERY_KEYS.forEach((key) => params.delete(key));
-    params.set("page", "1");
-    params.set("limit", String(limit));
+    writeUrlPagination(params, 1, limit);
     navigateWithParams(params, true);
   };
 
   const setSortBy = (nextSort: ShopSortOption) => {
     const params = new URLSearchParams(searchParamsString);
     params.set("sortBy", nextSort);
-    params.set("page", "1");
-    params.set("limit", String(limit));
+    writeUrlPagination(params, 1, limit);
     navigateWithParams(params, true);
   };
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParamsString);
-    params.set("page", String(Math.max(1, Math.min(totalPages, newPage))));
-    params.set("limit", String(limit));
+    writeUrlPagination(params, Math.max(1, Math.min(totalPages, newPage)), limit);
     navigateWithParams(params);
     window.scrollTo({ top: 320, behavior: "smooth" });
   };

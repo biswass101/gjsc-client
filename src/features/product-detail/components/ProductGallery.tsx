@@ -161,7 +161,9 @@ export function ProductGallery({
                 className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/30 p-2"
               >
                 <BenefitIcon className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span className="text-[10.5px] font-medium leading-tight">{benefit}</span>
+                <span className="text-[11px] sm:text-[11.5px] lg:text-xs font-semibold leading-tight">
+                  {benefit}
+                </span>
               </div>
             );
           })}

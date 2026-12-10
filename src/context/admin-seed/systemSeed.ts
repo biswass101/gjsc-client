@@ -26,6 +26,12 @@ export const INITIAL_SETTINGS: AdminSettings = {
   outsideDhakaRate: 120,
   expressDeliveryRate: 150,
   freeShippingMin: 5000,
+  deliveryInformation: {
+    active: true,
+    title: "Free Delivery & Nationwide Shipping",
+    description:
+      "Choose standard delivery across Bangladesh or express delivery within Dhaka. Free delivery applies to qualifying orders.",
+  },
   codEnabled: true,
   codMinAmount: 0,
   codMaxAmount: 30000,

@@ -47,9 +47,9 @@ export function FlashSaleDealCard({
 
           {/* Discount Badge */}
           {item.discount > 0 && (
-            <div className="absolute top-3 left-3 z-10">
-              <span className="rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white shadow-md flex items-center gap-1">
-                <Flame className="h-3.5 w-3.5 fill-white" />
+            <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10">
+              <span className="inline-flex w-fit max-w-[80%] items-center justify-start truncate rounded-full bg-rose-600 px-1.5 py-0.5 text-left text-[9px] md:px-2.5 md:py-1 md:text-xs font-bold text-white shadow-md gap-1">
+                <Flame className="h-3 w-3 md:h-3.5 md:w-3.5 fill-white" />
                 <span>-{item.discount}% OFF</span>
               </span>
             </div>

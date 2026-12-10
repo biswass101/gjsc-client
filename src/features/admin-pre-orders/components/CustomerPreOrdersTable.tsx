@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRightLeft, ExternalLink, Eye, Plane } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatBDT } from "@/lib/catalog";
 import type { AdminOrder, PreOrderPipelineStatus } from "@/types";
 import { PRE_ORDER_STAGE_OPTIONS, PRE_ORDER_STAGE_STYLES } from "../constants";
@@ -41,11 +42,15 @@ export function CustomerPreOrdersTable({
 
           <tbody className="divide-y divide-border/50">
             {isLoading && preOrders.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="py-12 text-center text-muted-foreground">
-                  Loading customer pre-orders...
-                </td>
-              </tr>
+              Array.from({ length: 5 }, (_, row) => (
+                <tr key={row}>
+                  {Array.from({ length: 7 }, (_, column) => (
+                    <td key={column} className="px-4 py-4">
+                      <Skeleton className={cn("h-4", column === 2 ? "w-40" : "w-24")} />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : preOrders.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center space-y-2">
@@ -54,8 +59,8 @@ export function CustomerPreOrdersTable({
                     No customer pre-orders match your filters
                   </p>
                   <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-                    When customers place orders for catalog items marked as Japanese Pre-Order,
-                    they arrive here first until ready for delivery.
+                    When customers place orders for catalog items marked as Japanese Pre-Order, they
+                    arrive here first until ready for delivery.
                   </p>
                 </td>
               </tr>
@@ -147,10 +152,7 @@ export function CustomerPreOrdersTable({
                             value={currentStage}
                             disabled={isUpdating || isCancelled}
                             onChange={(e) =>
-                              void onUpdateStage(
-                                order,
-                                e.target.value as PreOrderPipelineStatus,
-                              )
+                              void onUpdateStage(order, e.target.value as PreOrderPipelineStatus)
                             }
                             className={cn(
                               "h-8 rounded-lg border px-2 text-[11px] font-semibold focus:outline-none cursor-pointer disabled:opacity-60",
@@ -223,4 +225,3 @@ export function CustomerPreOrdersTable({
     </div>
   );
 }
-

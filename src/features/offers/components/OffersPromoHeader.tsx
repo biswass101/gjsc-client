@@ -10,33 +10,17 @@ import { resolveBannerImageUrl } from "@/features/admin-banners";
 import { DatabaseBannerMedia } from "@/components/common";
 import { systemApi } from "@/lib/api/system";
 
-export const PROMO_CODES = [
-  {
-    code: "GLORIOUS10",
-    discount: "10% OFF",
-    minSpend: "No minimum spend",
-    description: "Enjoy 10% off your first authentic Japanese beauty ritual order.",
-    icon: Sparkles,
-  },
-  {
-    code: "TOKYOFREE",
-    discount: "FREE SHIPPING",
-    minSpend: "On orders over ৳3,000",
-    description: "Complimentary express delivery across Dhaka and all Bangladesh districts.",
-    icon: Truck,
-  },
-  {
-    code: "SAKURA500",
-    discount: "৳500 OFF",
-    minSpend: "On orders over ৳8,000",
-    description: "Special seasonal discount on luxury Tokyo essence and serum collections.",
-    icon: Gift,
-  },
-];
+type PublicPromo = {
+  code: string;
+  discount: string;
+  minSpend: string;
+  description: string;
+  icon: typeof Sparkles;
+};
 
 export function OffersPromoHeader() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [discounts, setDiscounts] = useState(PROMO_CODES);
+  const [discounts, setDiscounts] = useState<PublicPromo[]>([]);
 
   useEffect(() => {
     let mounted = true;
@@ -44,8 +28,8 @@ export function OffersPromoHeader() {
       .getPublicDiscounts()
       .then((data) => {
         if (!mounted) return;
-        if (Array.isArray(data) && data.length > 0) {
-          const formatted = data.map((d: any) => {
+        if (Array.isArray(data)) {
+          const formatted = data.map((d) => {
             let discountLabel = "";
             let icon = Sparkles;
             if (d.type === "percentage") {
@@ -62,8 +46,8 @@ export function OffersPromoHeader() {
             }
 
             const minSpend =
-              d.minOrderAmount && Number(d.minOrderAmount) > 0
-                ? `On orders over ৳${Number(d.minOrderAmount).toLocaleString()}`
+              d.minSpend && Number(d.minSpend) > 0
+                ? `On orders over ৳${Number(d.minSpend).toLocaleString()}`
                 : "No minimum spend";
 
             return {
@@ -82,7 +66,8 @@ export function OffersPromoHeader() {
         }
       })
       .catch((err) => {
-        console.warn("Failed to fetch public discounts, using defaults:", err);
+        console.warn("Failed to fetch public discounts:", err);
+        if (mounted) setDiscounts([]);
       });
 
     return () => {
@@ -102,12 +87,14 @@ export function OffersPromoHeader() {
     .filter((b) => b.pageKey === "offers" && b.active !== false)
     .sort((a, b) => (a.order || 0) - (b.order || 0))[0];
 
-  const offersImgUrl = !isLoadingBanners && offersBanner?.imageUrl
-    ? resolveBannerImageUrl(offersBanner.imageUrl)
-    : undefined;
-  const mobileImgUrl = !isLoadingBanners && offersBanner?.mobileImageUrl
-    ? resolveBannerImageUrl(offersBanner.mobileImageUrl)
-    : undefined;
+  const offersImgUrl =
+    !isLoadingBanners && offersBanner?.imageUrl
+      ? resolveBannerImageUrl(offersBanner.imageUrl)
+      : undefined;
+  const mobileImgUrl =
+    !isLoadingBanners && offersBanner?.mobileImageUrl
+      ? resolveBannerImageUrl(offersBanner.mobileImageUrl)
+      : undefined;
 
   return (
     <div className="relative overflow-hidden border-b border-border bg-linear-to-b from-rose-500/10 via-cream/40 to-background py-10 sm:py-14">
@@ -145,9 +132,13 @@ export function OffersPromoHeader() {
           </p>
         </div>
 
-
         {/* Active Promo Codes Carousel / Grid */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+          {discounts.length === 0 && (
+            <p className="md:col-span-3 rounded-xl border border-border/70 bg-card/70 p-4 text-sm text-muted-foreground">
+              No public coupon offers are available right now. Check back soon for new promotions.
+            </p>
+          )}
           {discounts.map((promo) => {
             const isCopied = copiedCode === promo.code;
             return (
@@ -201,4 +192,3 @@ export function OffersPromoHeader() {
     </div>
   );
 }
-

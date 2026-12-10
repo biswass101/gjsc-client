@@ -27,8 +27,8 @@ export function TopThreeCard({ item, saved, onToggleWishlist }: TopThreeCardProp
       {/* Floating Banner for Middle #1 Card */}
       {isFirst && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap">
-          <span className="inline-flex items-center gap-1 rounded-full bg-linear-to-r from-amber-500 via-primary to-amber-600 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-            <Crown className="h-3 w-3 text-amber-200 fill-amber-200" />
+          <span className="inline-flex w-fit items-center justify-start gap-1 rounded-full bg-linear-to-r from-amber-500 via-primary to-amber-600 px-2 md:px-3 py-0.5 text-left text-[8px] md:text-[10px] font-bold uppercase tracking-normal md:tracking-wider text-white shadow-sm">
+            <Crown className="h-2.5 w-2.5 md:h-3 md:w-3 text-amber-200 fill-amber-200" />
             #1 Champion
           </span>
         </div>
@@ -38,17 +38,17 @@ export function TopThreeCard({ item, saved, onToggleWishlist }: TopThreeCardProp
         {/* Top Rank Badge Header */}
         <div className="flex items-center justify-center mb-2">
           {isFirst ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2.5 py-0.5 text-[11px] font-bold text-primary uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2 md:px-2.5 py-0.5 text-[9px] md:text-[11px] font-bold text-primary uppercase tracking-normal md:tracking-wider">
               <Trophy className="h-3 w-3 text-primary" />
               Grand Gold Winner
             </span>
           ) : item.rank === 2 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 px-2 md:px-2.5 py-0.5 text-[8px] md:text-[10px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-normal md:tracking-wider">
               <Medal className="h-3 w-3 text-slate-400" />
               Rank #2 · Silver
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/10 dark:bg-amber-900/30 border border-amber-800/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/10 dark:bg-amber-900/30 border border-amber-800/20 px-2 md:px-2.5 py-0.5 text-[8px] md:text-[10px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-normal md:tracking-wider">
               <Award className="h-3 w-3 text-amber-700" />
               Rank #3 · Bronze
             </span>
@@ -90,7 +90,7 @@ export function TopThreeCard({ item, saved, onToggleWishlist }: TopThreeCardProp
           </button>
 
           {/* Volume Pill */}
-          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-background/90 px-1.5 py-0.5 text-[8px] font-medium text-foreground backdrop-blur-xs border border-border/60">
+          <span className="absolute bottom-1.5 left-1.5 w-fit max-w-[80%] truncate rounded-full bg-background/90 px-1.5 py-0.5 text-left text-[8px] font-medium text-foreground backdrop-blur-xs border border-border/60">
             {item.volume}
           </span>
         </div>

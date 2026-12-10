@@ -3,6 +3,7 @@
 import { Link } from "@/lib/navigation";
 import { ArrowRight, Compass } from "lucide-react";
 import { slugify } from "@/lib/catalog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface HomeBrandItem {
   id?: number | string;
@@ -19,10 +20,32 @@ export interface HomeBrandItem {
 
 interface OurBrandsSectionProps {
   brands?: HomeBrandItem[];
+  isLoading?: boolean;
 }
 
-export function OurBrandsSection({ brands = [] }: OurBrandsSectionProps) {
-  if (brands.length === 0) return null;
+export function OurBrandsSection({ brands = [], isLoading = false }: OurBrandsSectionProps) {
+  if (brands.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="bg-background py-8 sm:py-12 lg:py-16">
+        <div className="container-lux">
+          <div className="mb-6 space-y-2 sm:mb-8">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-7 w-36 sm:h-8 sm:w-48" />
+          </div>
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-4 md:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="aspect-[4/3] rounded-lg" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-background py-8 sm:py-12 lg:py-16">
@@ -32,15 +55,16 @@ export function OurBrandsSection({ brands = [] }: OurBrandsSectionProps) {
           <div>
             <div className="flex items-center gap-1.5 text-primary">
               <Compass className="h-3.5 w-3.5" />
-              <span className="eyebrow text-[10px] sm:text-xs tracking-[0.25em] font-semibold">
+              <span className="eyebrow hidden md:inline text-xs tracking-[0.25em] font-semibold">
                 PROVENANCE & INTEGRITY
               </span>
             </div>
-            <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight">
+            <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
               Our Brands
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-              Formulated in Tokyo, Kyoto, and Osaka. Sourced exclusively from certified Japanese partner laboratories.
+            <p className="mt-1 hidden text-xs text-muted-foreground md:block md:text-sm">
+              Formulated in Tokyo, Kyoto, and Osaka. Sourced exclusively from certified Japanese
+              partner laboratories.
             </p>
           </div>
 
@@ -78,23 +102,23 @@ export function OurBrandsSection({ brands = [] }: OurBrandsSectionProps) {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
                     {/* Badges on Image */}
-                    <div className="absolute top-2.5 left-2.5 z-10">
-                      <span className="rounded-full bg-background/90 px-2 py-0.5 text-[9px] font-medium text-foreground backdrop-blur-xs border border-border/40">
+                    <div className="absolute top-2.5 left-2.5 z-10 max-w-[75%]">
+                      <span className="inline-flex w-fit max-w-full truncate rounded-full bg-background/90 px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] font-medium text-foreground backdrop-blur-xs border border-border/40">
                         {brand.origin || "Tokyo, Japan"}
                       </span>
                     </div>
 
                     {brand.kanji && (
-                      <div className="absolute top-2.5 right-2.5 z-10">
-                        <span className="rounded-full bg-black/60 px-2 py-0.5 font-mono text-[9px] font-semibold text-white/90 backdrop-blur-xs">
+                      <div className="absolute top-2.5 right-2.5 z-10 max-w-[75%]">
+                        <span className="inline-flex w-fit max-w-full truncate rounded-full bg-black/60 px-1.5 md:px-2 py-0.5 text-left font-mono text-[7px] sm:text-[8px] md:text-[9px] font-semibold text-white/90 backdrop-blur-xs">
                           {brand.kanji}
                         </span>
                       </div>
                     )}
 
                     {/* Brand Category Tag */}
-                    <div className="absolute bottom-2 left-2.5 z-10">
-                      <span className="rounded-md bg-primary/90 px-2 py-0.5 text-[8px] sm:text-[9px] uppercase tracking-wider font-semibold text-primary-foreground backdrop-blur-xs">
+                    <div className="absolute bottom-2 left-2.5 z-10 max-w-[75%]">
+                      <span className="inline-flex w-fit max-w-full truncate rounded-md bg-primary/90 px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] uppercase tracking-normal md:tracking-wider font-semibold text-primary-foreground backdrop-blur-xs">
                         {brand.category || "J-Beauty"}
                       </span>
                     </div>

@@ -7,17 +7,20 @@ import { Link } from "@/lib/navigation";
 import { toast } from "sonner";
 import { Check, ShoppingBag, Sparkles, Star } from "lucide-react";
 import type { Product } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface OffersToSayYesProps {
   products?: Product[];
+  isLoading?: boolean;
 }
 
-export function OffersToSayYes({ products = [] }: OffersToSayYesProps) {
+export function OffersToSayYes({ products = [], isLoading = false }: OffersToSayYesProps) {
   const { addToCart } = useShop();
 
   const deals = useMemo(() => {
     return products.slice(0, 4).map((p) => {
-      const originalPrice = p.compareAt && p.compareAt > p.price ? p.compareAt : Math.round(p.price * 1.15);
+      const originalPrice =
+        p.compareAt && p.compareAt > p.price ? p.compareAt : Math.round(p.price * 1.15);
       const savings = Math.max(0, originalPrice - p.price);
       const items =
         p.benefits && p.benefits.length >= 2
@@ -41,7 +44,24 @@ export function OffersToSayYes({ products = [] }: OffersToSayYesProps) {
     });
   }, [products]);
 
-  if (deals.length === 0) return null;
+  if (deals.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="bg-background py-5 sm:py-8 lg:py-10">
+        <div className="container-lux">
+          <div className="mb-3 space-y-2 sm:mb-5">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-7 w-48 sm:h-8 sm:w-64" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-56 rounded-lg sm:h-72" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const handleAddBundle = (deal: (typeof deals)[number]) => {
     addToCart(deal.slug, 1, deal.product.sizes?.[0] || "Standard", deal.product);
@@ -58,15 +78,16 @@ export function OffersToSayYes({ products = [] }: OffersToSayYesProps) {
           <div>
             <div className="flex items-center gap-1.5 text-primary">
               <Sparkles className="h-3.5 w-3.5" />
-              <span className="eyebrow text-[10px] sm:text-xs tracking-[0.2em] font-semibold">
+              <span className="eyebrow hidden md:inline text-xs tracking-[0.2em] font-semibold">
                 CURATED VALUE BUNDLES
               </span>
             </div>
-            <h2 className="mt-0.5 font-display text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+            <h2 className="mt-0.5 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Offers To Say Yes
             </h2>
-            <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground hidden sm:block">
-              Hand-picked Japanese skincare routines paired together for maximum results and maximum savings.
+            <p className="mt-0.5 hidden md:block text-xs text-muted-foreground">
+              Hand-picked Japanese skincare routines paired together for maximum results and maximum
+              savings.
             </p>
           </div>
           <Link
@@ -93,11 +114,11 @@ export function OffersToSayYes({ products = [] }: OffersToSayYesProps) {
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     loading="lazy"
                   />
-                  <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 z-10">
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[7.5px] sm:text-[9px] font-semibold uppercase tracking-wider text-primary-foreground shadow-xs">
+                  <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex w-fit max-w-[80%] flex-col items-start gap-1 z-10">
+                    <span className="inline-flex w-fit max-w-full truncate rounded-full bg-primary px-1.5 py-0.5 text-left text-[7px] md:px-2 md:text-[9px] font-semibold uppercase tracking-normal md:tracking-wider text-primary-foreground shadow-xs">
                       Save {formatBDT(deal.savings)}
                     </span>
-                    <span className="rounded-full bg-background/90 px-2 py-0.5 text-[7.5px] sm:text-[9px] uppercase tracking-wider text-foreground backdrop-blur-xs">
+                    <span className="inline-flex w-fit max-w-full truncate rounded-full bg-background/90 px-1.5 py-0.5 text-left text-[7px] md:px-2 md:text-[9px] uppercase tracking-normal md:tracking-wider text-foreground backdrop-blur-xs">
                       {deal.badge}
                     </span>
                   </div>
@@ -108,9 +129,13 @@ export function OffersToSayYes({ products = [] }: OffersToSayYesProps) {
                   <div className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[10.5px] text-amber-500">
                     <div className="flex items-center">
                       <Star className="h-2.5 w-2.5 sm:h-2.5 sm:w-2.5 fill-amber-400 text-amber-400" />
-                      <span className="ml-1 font-semibold text-foreground text-[10px] sm:text-[11px]">{deal.rating}</span>
+                      <span className="ml-1 font-semibold text-foreground text-[10px] sm:text-[11px]">
+                        {deal.rating}
+                      </span>
                     </div>
-                    <span className="text-muted-foreground text-[9px] sm:text-[9.5px]">({deal.reviews})</span>
+                    <span className="text-muted-foreground text-[9px] sm:text-[9.5px]">
+                      ({deal.reviews})
+                    </span>
                   </div>
 
                   <h3 className="mt-1 font-display text-xs sm:text-[13px] font-semibold leading-snug">

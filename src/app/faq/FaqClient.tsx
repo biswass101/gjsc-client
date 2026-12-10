@@ -3,10 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Layout, GoToTop } from "@/components/layout";
 import { StorefrontPageBanner } from "@/components/common";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { systemApi } from "@/lib/api/system";
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface FaqRecord {
   id: number | string;
@@ -77,7 +82,7 @@ export function FaqClient() {
                   "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
                   selectedCategory === cat
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:text-foreground"
+                    : "bg-muted text-muted-foreground hover:text-foreground",
                 )}
               >
                 {cat}
@@ -87,8 +92,13 @@ export function FaqClient() {
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <div className="mt-8 space-y-4">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="space-y-3 border-b border-border/70 py-4">
+                <Skeleton className="h-5 w-4/5" />
+                <Skeleton className="h-3 w-full" />
+              </div>
+            ))}
           </div>
         ) : filteredFaqs.length === 0 ? (
           <p className="mt-8 text-sm text-muted-foreground">No FAQ items found.</p>

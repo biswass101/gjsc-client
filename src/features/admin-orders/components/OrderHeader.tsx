@@ -1,15 +1,24 @@
 "use client";
 
-import { Download, Plus } from "lucide-react";
+import { Download, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface OrderHeaderProps {
   totalParcels: number;
   onExportCSV: () => void;
   onCreateOrder?: () => void;
+  onRefresh: () => void;
+  isRefreshing?: boolean;
 }
 
-export function OrderHeader({ totalParcels, onExportCSV, onCreateOrder }: OrderHeaderProps) {
+export function OrderHeader({
+  totalParcels,
+  onExportCSV,
+  onCreateOrder,
+  onRefresh,
+  isRefreshing = false,
+}: OrderHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/70 pb-5">
       <div>
@@ -30,6 +39,16 @@ export function OrderHeader({ totalParcels, onExportCSV, onCreateOrder }: OrderH
       </div>
 
       <div className="flex items-center gap-2.5">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          className="rounded-full text-xs h-8 px-3.5 gap-1.5"
+        >
+          <RefreshCw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")} />
+          {isRefreshing ? "Refreshing..." : "Refresh"}
+        </Button>
         {onCreateOrder && (
           <Button
             size="sm"

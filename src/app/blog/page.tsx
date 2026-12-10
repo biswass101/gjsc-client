@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BlogClient } from "./BlogClient";
+import { LoadingScreen } from "@/components/common";
 
 export const metadata: Metadata = {
   title: "The Journal — Japanese Beauty Notes | Glorious Japan Skin Care",
@@ -15,5 +17,9 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  return <BlogClient />;
+  return (
+    <Suspense fallback={<LoadingScreen message="Opening the Beauty Journal..." />}>
+      <BlogClient />
+    </Suspense>
+  );
 }

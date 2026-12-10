@@ -28,7 +28,7 @@ export function FlashCard({ item, saved, onToggleWishlist, onClaim }: FlashCardP
 
           {/* Discount Badge */}
           <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10">
-            <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[9px] sm:text-[11px] font-bold text-white shadow-xs">
+            <span className="inline-flex w-fit max-w-[80%] items-center justify-start truncate rounded-full bg-rose-600 px-1.5 py-0.5 text-left text-[8px] md:px-2 md:text-[11px] font-bold text-white shadow-xs">
               -{item.discount}% OFF
             </span>
           </div>

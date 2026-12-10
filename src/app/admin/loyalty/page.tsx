@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Crown, Loader2, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface VipTier {
   level: number;
@@ -119,8 +120,24 @@ export default function AdminLoyaltyPage() {
 
   if (loading || !form) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+      <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
+        <div className="space-y-3 border-b border-border/60 pb-4">
+          <Skeleton className="h-4 w-56" />
+          <Skeleton className="h-8 w-80 max-w-full" />
+          <Skeleton className="h-4 w-full max-w-xl" />
+        </div>
+        <Skeleton className="h-24 rounded-xl" />
+        <div className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
+          <Skeleton className="h-6 w-56" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }

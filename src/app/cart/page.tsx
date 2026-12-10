@@ -12,8 +12,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { formatBDT } from "@/lib/catalog";
 import { catalogApi, ordersApi } from "@/lib/api";
+import { systemApi } from "@/lib/api/system";
+import { calculateBogoDiscount } from "@/lib/bogo";
 import { useShop } from "@/context";
-import type { Product } from "@/types";
+import type { BogoCampaign, Product } from "@/types";
 
 export default function CartPage() {
   const { lines, setQty, removeFromCart, subtotal } = useShop();
@@ -27,9 +29,11 @@ export default function CartPage() {
   const [isApplying, setIsApplying] = useState(false);
   const [gift, setGift] = useState(false);
   const [recommended, setRecommended] = useState<Product[]>([]);
+  const [bogoCampaign, setBogoCampaign] = useState<BogoCampaign | null>(null);
   const shipping = subtotal > 5000 || subtotal === 0 || appliedCoupon?.isFreeShipping ? 0 : 80;
+  const bogoDiscount = calculateBogoDiscount(lines, bogoCampaign);
   const discount = appliedCoupon?.amount || 0;
-  const total = Math.max(0, subtotal - discount + shipping + (gift ? 150 : 0));
+  const total = Math.max(0, subtotal - bogoDiscount - discount + shipping + (gift ? 150 : 0));
 
   const handleApplyCoupon = async () => {
     const clean = coupon.trim().toUpperCase();
@@ -58,10 +62,15 @@ export default function CartPage() {
         toast.success("Coupon code applied!", {
           description: res.message || `${res.code}: ৳${res.discountAmount} off`,
         });
+      } else {
+        toast.error("Could not apply coupon", {
+          description: res?.message || "The coupon is not valid for this order.",
+        });
       }
-    } catch (err: any) {
-      toast.error("Invalid coupon code", {
-        description: err?.message || "Please check your code or try 'TOKYO10'.",
+    } catch (error: unknown) {
+      toast.error("Could not apply coupon", {
+        description:
+          error instanceof Error ? error.message : "Please check the code and try again.",
       });
     } finally {
       setIsApplying(false);
@@ -75,6 +84,16 @@ export default function CartPage() {
 
   useEffect(() => {
     let active = true;
+    systemApi
+      .getSettings()
+      .then((settings) => {
+        if (active && settings?.["bogoCampaign"]) {
+          setBogoCampaign(settings["bogoCampaign"] as BogoCampaign);
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not load active BOGO campaign:", error);
+      });
     catalogApi
       .getProducts({ limit: 4 })
       .then((res: any) => {
@@ -169,7 +188,7 @@ export default function CartPage() {
                   <Input
                     value={coupon}
                     onChange={(e) => setCoupon(e.target.value)}
-                    placeholder="Coupon code (e.g. TOKYO10)"
+                    placeholder="Enter coupon code"
                     className="rounded-full text-xs"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -207,6 +226,7 @@ export default function CartPage() {
               <Separator className="my-5" />
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{formatBDT(subtotal)}</dd></div>
+                {bogoDiscount > 0 && <div className="flex justify-between text-emerald-600"><dt>BOGO discount</dt><dd>-{formatBDT(bogoDiscount)}</dd></div>}
                 {discount > 0 && <div className="flex justify-between text-primary"><dt>Discount</dt><dd>-{formatBDT(discount)}</dd></div>}
                 <div className="flex justify-between"><dt className="text-muted-foreground">Delivery</dt><dd>{shipping === 0 ? "Free" : formatBDT(shipping)}</dd></div>
               </dl>

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Flame, ArrowRight } from "lucide-react";
 import { Link } from "@/lib/navigation";
 import type { Product } from "@/types";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ShowcaseCard } from "./trending/ShowcaseCard";
 
@@ -14,6 +15,7 @@ interface TrendingShowcaseProps {
   eyebrow?: string;
   to?: string;
   search?: Record<string, string>;
+  isLoading?: boolean;
 }
 
 export function TrendingShowcase({
@@ -22,6 +24,7 @@ export function TrendingShowcase({
   eyebrow = "Rising & Coveted",
   to = "/collections/trending",
   search,
+  isLoading = false,
 }: TrendingShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -68,7 +71,25 @@ export function TrendingShowcase({
     touchEndX.current = null;
   };
 
-  if (total === 0) return null;
+  if (total === 0) {
+    if (!isLoading) return null;
+
+    return (
+      <section className="relative overflow-hidden py-6 sm:py-8 lg:py-11 bg-linear-to-b from-background via-cream/25 to-background">
+        <div className="container-lux mb-4 sm:mb-5 lg:mb-6 space-y-3">
+          <Skeleton className="mx-auto h-4 w-32 sm:mx-0" />
+          <Skeleton className="mx-auto h-7 w-48 sm:mx-0 sm:h-9 sm:w-64" />
+          <Skeleton className="mx-auto h-4 w-full max-w-sm sm:mx-0" />
+        </div>
+        <div className="container-lux">
+          <Skeleton className="h-60 w-full rounded-xl sm:h-80 lg:h-96" />
+        </div>
+        <div className="container-lux mt-4 flex justify-center">
+          <Skeleton className="h-2 w-24 rounded-full" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="relative overflow-hidden py-6 sm:py-8 lg:py-11 bg-linear-to-b from-background via-cream/25 to-background">
@@ -76,14 +97,14 @@ export function TrendingShowcase({
       <div className="container-lux mb-4 sm:mb-5 lg:mb-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-center sm:text-left">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] mb-1.5 sm:mb-2">
+            <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium uppercase tracking-[0.2em] mb-1.5 sm:mb-2">
               <Flame className="w-3.5 h-3.5 text-primary fill-primary/30 animate-pulse" />
               <span>{eyebrow}</span>
             </div>
-            <h2 className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight">
+            <h2 className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight">
               {title}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+            <p className="hidden md:block mt-1 text-sm text-muted-foreground">
               Formulas winning hearts across Bangladesh this week.
             </p>
           </div>
@@ -93,15 +114,23 @@ export function TrendingShowcase({
               <Button
                 asChild
                 variant="outline"
-                className="rounded-full px-4 sm:px-6 py-1.5 sm:py-3 text-[9px] uppercase tracking-[0.18em]"
+                className="h-7 md:h-12 rounded-full px-2.5 md:px-6 py-1 md:py-3 text-[9px] uppercase tracking-[0.18em]"
               >
                 {search ? (
                   <Link to={to} search={search}>
-                    View all <ArrowRight className="ml-1.5 h-3.5 w-3.5" strokeWidth={1.5} />
+                    View all{" "}
+                    <ArrowRight
+                      className="ml-1 h-3 w-3 md:ml-1.5 md:h-3.5 md:w-3.5"
+                      strokeWidth={1.5}
+                    />
                   </Link>
                 ) : (
                   <Link to={to}>
-                    View all <ArrowRight className="ml-1.5 h-3.5 w-3.5" strokeWidth={1.5} />
+                    View all{" "}
+                    <ArrowRight
+                      className="ml-1 h-3 w-3 md:ml-1.5 md:h-3.5 md:w-3.5"
+                      strokeWidth={1.5}
+                    />
                   </Link>
                 )}
               </Button>
@@ -113,17 +142,17 @@ export function TrendingShowcase({
                 type="button"
                 onClick={flowRightToLeft}
                 aria-label="Previous trending product"
-                className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border border-border bg-background/90 backdrop-blur shadow-xs hover:border-primary hover:text-primary transition-all active:scale-95 cursor-pointer"
+                className="grid h-6 w-6 md:h-9 md:w-9 place-items-center rounded-full border border-border bg-background/90 backdrop-blur shadow-xs hover:border-primary hover:text-primary transition-all active:scale-95 cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3 w-3 md:h-4 md:w-4" />
               </button>
               <button
                 type="button"
                 onClick={flowLeftToRight}
                 aria-label="Next trending product"
-                className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border border-border bg-background/90 backdrop-blur shadow-xs hover:border-primary hover:text-primary transition-all active:scale-95 cursor-pointer"
+                className="grid h-6 w-6 md:h-9 md:w-9 place-items-center rounded-full border border-border bg-background/90 backdrop-blur shadow-xs hover:border-primary hover:text-primary transition-all active:scale-95 cursor-pointer"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3 w-3 md:h-4 md:w-4" />
               </button>
             </div>
           </div>

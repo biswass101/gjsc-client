@@ -21,16 +21,14 @@ export function Section({
       {/* Mobile-Friendly Header: Title on Left, View All on Right */}
       <div className="mb-3 sm:mb-4 lg:mb-6 flex items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-sm sm:text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-foreground flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+          <h2 className="font-display text-xl sm:text-2xl md:text-xl lg:text-2xl font-bold tracking-tight text-foreground flex flex-wrap items-baseline gap-1.5 sm:gap-2">
             <span>{title}</span>
-            <span className="text-[10px] sm:text-xs font-sans font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="hidden md:inline text-[10px] sm:text-xs font-sans font-medium text-muted-foreground uppercase tracking-wider">
               — {eyebrow}
             </span>
           </h2>
           {subtitle && (
-            <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground hidden sm:block">
-              {subtitle}
-            </p>
+            <p className="mt-0.5 hidden md:block text-xs text-muted-foreground">{subtitle}</p>
           )}
         </div>
 

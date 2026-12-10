@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Copy, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Trash2 } from "lucide-react";
 import type { AdminDiscount } from "@/context/admin-context";
 
 export interface DiscountTableProps {
   discounts: AdminDiscount[];
   copiedId: string | null;
   onCopy: (discount: AdminDiscount) => void;
+  onEdit: (discount: AdminDiscount) => void;
   onToggleStatus: (id: string, code: string) => void;
   onDelete: (id: string, code: string) => void;
 }
@@ -15,6 +16,7 @@ export function DiscountTable({
   discounts,
   copiedId,
   onCopy,
+  onEdit,
   onToggleStatus,
   onDelete,
 }: DiscountTableProps) {
@@ -44,6 +46,12 @@ export function DiscountTable({
             ) : (
               discounts.map((d) => {
                 const percentUsed = Math.min(100, Math.round((d.usageCount / d.usageLimit) * 100));
+                const validity = [
+                  d.startDate ? `From ${d.startDate}` : "",
+                  d.endDate ? `Until ${d.endDate}` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
 
                 return (
                   <tr key={d.id} className="hover:bg-secondary/20 transition-colors">
@@ -105,7 +113,7 @@ export function DiscountTable({
 
                     {/* Validity */}
                     <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
-                      Until {d.endDate}
+                      {validity || "No date limit"}
                     </td>
 
                     {/* Status Toggle */}
@@ -124,6 +132,14 @@ export function DiscountTable({
                     {/* Actions */}
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onEdit(d)}
+                          className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium hover:bg-secondary cursor-pointer"
+                        >
+                          <Pencil className="h-3 w-3" />
+                          Edit
+                        </button>
                         <button
                           type="button"
                           onClick={() => onToggleStatus(d.id, d.code)}

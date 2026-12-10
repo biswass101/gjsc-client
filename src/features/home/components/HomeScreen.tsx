@@ -8,7 +8,7 @@ import { feedbackApi } from "@/lib/api/feedback";
 import type { Product } from "@/types";
 import { Layout, GoToTop } from "@/components/layout";
 import { Section } from "@/components/common";
-import { ProductCard } from "@/features/products";
+import { ProductCard, ProductCardSkeleton } from "@/features/products";
 
 import { Hero } from "./Hero";
 import { TopCategories, type TopCategoryItem } from "./TopCategories";
@@ -42,6 +42,41 @@ interface HomeSectionsState {
   featuredBrands: HomeBrandItem[];
 }
 
+function HomeProductSection({
+  products,
+  loading,
+  eyebrow,
+  title,
+  to,
+}: {
+  products: Product[];
+  loading: boolean;
+  eyebrow: string;
+  title: string;
+  to: string;
+}) {
+  if (!loading && products.length === 0) return null;
+
+  return (
+    <div className="bg-background">
+      <div className="container-lux">
+        <Section eyebrow={eyebrow} title={title} to={to}>
+          <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {loading
+              ? Array.from({ length: 4 }, (_, index) => (
+                  <ProductCardSkeleton
+                    key={index}
+                    className="w-[70vw] min-w-[145px] max-w-[240px] shrink-0 snap-start sm:w-auto sm:max-w-none"
+                  />
+                ))
+              : products.map((product) => <ProductCard key={product.id} product={product} />)}
+          </div>
+        </Section>
+      </div>
+    </div>
+  );
+}
+
 export function HomeScreen() {
   const [sections, setSections] = useState<HomeSectionsState>({
     topCategories: [],
@@ -59,6 +94,7 @@ export function HomeScreen() {
   });
   const [journalArticles, setJournalArticles] = useState<HomeJournalArticle[]>([]);
   const [recentReviews, setRecentReviews] = useState<any[]>([]);
+  const [isLoadingSections, setIsLoadingSections] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -67,40 +103,44 @@ export function HomeScreen() {
       catalogApi.getHomeSections().catch(() => null),
       systemApi.getJournal({ limit: 3 }).catch(() => null),
       feedbackApi.getRecentReviews({ limit: 6 }).catch(() => []),
-    ]).then(([homeRes, journalRes, reviewsRes]) => {
-      if (!mounted) return;
-      if (homeRes) {
-        const mapList = (arr: any) =>
-          Array.isArray(arr) ? arr.map(adminProductToStorefront) : [];
+    ])
+      .then(([homeRes, journalRes, reviewsRes]) => {
+        if (!mounted) return;
+        if (homeRes) {
+          const mapList = (arr: any) =>
+            Array.isArray(arr) ? arr.map(adminProductToStorefront) : [];
 
-        setSections({
-          topCategories: Array.isArray(homeRes.topCategories) ? homeRes.topCategories : [],
-          trendingNow: mapList(homeRes.trendingNow),
-          bestSellers: mapList(homeRes.bestSellers),
-          newArrivals: mapList(homeRes.newArrivals),
-          topThreeBeauty: mapList(homeRes.topThreeBeauty),
-          bestOfSkincare: mapList(homeRes.bestOfSkincare),
-          discountedDeals: mapList(homeRes.discountedDeals),
-          comboAndGifts: mapList(homeRes.comboAndGifts),
-          accessories: mapList(homeRes.accessories),
-          preOrders: mapList(homeRes.preOrders),
-          sheinPicks: mapList(homeRes.sheinPicks),
-          featuredBrands: Array.isArray(homeRes.featuredBrands) ? homeRes.featuredBrands : [],
-        });
-      }
+          setSections({
+            topCategories: Array.isArray(homeRes.topCategories) ? homeRes.topCategories : [],
+            trendingNow: mapList(homeRes.trendingNow),
+            bestSellers: mapList(homeRes.bestSellers),
+            newArrivals: mapList(homeRes.newArrivals),
+            topThreeBeauty: mapList(homeRes.topThreeBeauty),
+            bestOfSkincare: mapList(homeRes.bestOfSkincare),
+            discountedDeals: mapList(homeRes.discountedDeals),
+            comboAndGifts: mapList(homeRes.comboAndGifts),
+            accessories: mapList(homeRes.accessories),
+            preOrders: mapList(homeRes.preOrders),
+            sheinPicks: mapList(homeRes.sheinPicks),
+            featuredBrands: Array.isArray(homeRes.featuredBrands) ? homeRes.featuredBrands : [],
+          });
+        }
 
-      if (journalRes && Array.isArray(journalRes.articles)) {
-        setJournalArticles(journalRes.articles);
-      } else if (Array.isArray(journalRes)) {
-        setJournalArticles(journalRes);
-      }
+        if (journalRes && Array.isArray(journalRes.articles)) {
+          setJournalArticles(journalRes.articles);
+        } else if (Array.isArray(journalRes)) {
+          setJournalArticles(journalRes);
+        }
 
-      if (Array.isArray(reviewsRes)) {
-        setRecentReviews(reviewsRes);
-      } else if (reviewsRes && Array.isArray((reviewsRes as any).reviews)) {
-        setRecentReviews((reviewsRes as any).reviews);
-      }
-    });
+        if (Array.isArray(reviewsRes)) {
+          setRecentReviews(reviewsRes);
+        } else if (reviewsRes && Array.isArray((reviewsRes as any).reviews)) {
+          setRecentReviews((reviewsRes as any).reviews);
+        }
+      })
+      .finally(() => {
+        if (mounted) setIsLoadingSections(false);
+      });
 
     return () => {
       mounted = false;
@@ -122,69 +162,52 @@ export function HomeScreen() {
 
       {/* 2. Top Categories */}
       <div className="container-lux">
-        <TopCategories categories={sections.topCategories} />
+        <TopCategories categories={sections.topCategories} isLoading={isLoadingSections} />
       </div>
 
       {/* 3. Trending 3D Featured Showcase (Directly after Top Categories) */}
-      <TrendingShowcase products={trending} />
+      <TrendingShowcase products={trending} isLoading={isLoadingSections} />
 
       {/* 4. Bestsellers - Full Width Row */}
-      {best.length > 0 && (
-        <div className="bg-background">
-          <div className="container-lux">
-            <Section eyebrow="Loved Most" title="Bestsellers" to="/collections/bestsellers">
-              <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {best.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Section>
-          </div>
-        </div>
-      )}
+      <HomeProductSection
+        products={best}
+        loading={isLoadingSections}
+        eyebrow="Loved Most"
+        title="Bestsellers"
+        to="/collections/bestsellers"
+      />
 
       {/* 5. Offers To Say Yes - Value Bundles */}
       <OffersToSayYes
         products={
           sections.comboAndGifts.length > 0 ? sections.comboAndGifts : sections.discountedDeals
         }
+        isLoading={isLoadingSections}
       />
 
       {/* 6. New Arrivals - Full Width Row */}
-      {fresh.length > 0 && (
-        <div className="bg-background">
-          <div className="container-lux">
-            <Section eyebrow="Just Landed" title="New Arrivals" to="/collections/new-arrivals">
-              <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {fresh.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Section>
-          </div>
-        </div>
-      )}
+      <HomeProductSection
+        products={fresh}
+        loading={isLoadingSections}
+        eyebrow="Just Landed"
+        title="New Arrivals"
+        to="/collections/new-arrivals"
+      />
 
       {/* 7. Top 3 Of Beauty - Podium Awards */}
-      <TopThreeBeauty products={sections.topThreeBeauty} />
+      <TopThreeBeauty products={sections.topThreeBeauty} isLoading={isLoadingSections} />
 
       {/* 8. Free Delivery Available - Nationwide Shipping Banner */}
       <FreeDeliveryBanner />
 
       {/* 9. Offers & Discounts - Full Width Row */}
-      {flash.length > 0 && (
-        <div className="bg-background">
-          <div className="container-lux">
-            <Section eyebrow="Limited Time" title="Offers & Discounts" to="/offers">
-              <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {flash.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Section>
-          </div>
-        </div>
-      )}
+      <HomeProductSection
+        products={flash}
+        loading={isLoadingSections}
+        eyebrow="Limited Time"
+        title="Offers & Discounts"
+        to="/offers"
+      />
 
       {/* 10. Flash Sale - Urgency Countdown & Limited Stock Drops */}
       <FlashSaleSection />
@@ -193,7 +216,7 @@ export function HomeScreen() {
       <SkinConcernSection />
 
       {/* 12. Best Of Skincare - Fermented Botanicals */}
-      <BestOfSkincare products={sections.bestOfSkincare} />
+      <BestOfSkincare products={sections.bestOfSkincare} isLoading={isLoadingSections} />
 
       {/* 13. Featured In Videos - Creator Short Video Reviews & Preview Modal */}
       <FeaturedInVideos />
@@ -202,64 +225,46 @@ export function HomeScreen() {
       <BogoSection products={sections.bestSellers} />
 
       {/* 15. Combo & Gift Sets - Full Width */}
-      {combo.length > 0 && (
-        <div className="bg-background">
-          <div className="container-lux">
-            <Section eyebrow="Curated Collections" title="Combo & Gift Sets" to="/collections/combo-gift-sets">
-              <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {combo.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Section>
-          </div>
-        </div>
-      )}
+      <HomeProductSection
+        products={combo}
+        loading={isLoadingSections}
+        eyebrow="Curated Collections"
+        title="Combo & Gift Sets"
+        to="/collections/combo-gift-sets"
+      />
 
       {/* 16. Exclusive Accessories - Beauty Tools & Silk Essentials */}
-      <ExclusiveAccessories products={sections.accessories} />
+      <ExclusiveAccessories products={sections.accessories} isLoading={isLoadingSections} />
 
       {/* 17. Pre-Order from Japan - Full Width */}
-      {preOrder.length > 0 && (
-        <div className="bg-background">
-          <div className="container-lux">
-            <Section eyebrow="Authentic Imports" title="Pre-Order from Japan" to="/pre-order">
-              <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {preOrder.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Section>
-          </div>
-        </div>
-      )}
+      <HomeProductSection
+        products={preOrder}
+        loading={isLoadingSections}
+        eyebrow="Authentic Imports"
+        title="Pre-Order from Japan"
+        to="/pre-order"
+      />
 
       {/* 18. SHEIN Products - Full Width */}
-      {shein.length > 0 && (
-        <div className="bg-background">
-          <div className="container-lux">
-            <Section eyebrow="Global Selection" title="SHEIN Products" to="/collections/shein">
-              <div className="flex gap-2.5 sm:gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {shein.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </Section>
-          </div>
-        </div>
-      )}
+      <HomeProductSection
+        products={shein}
+        loading={isLoadingSections}
+        eyebrow="Global Selection"
+        title="SHEIN Products"
+        to="/collections/shein"
+      />
 
       {/* 19. Our Brands - Japanese Heritage Partner Houses with Photos */}
-      <OurBrandsSection brands={sections.featuredBrands} />
+      <OurBrandsSection brands={sections.featuredBrands} isLoading={isLoadingSections} />
 
       {/* 20. Brand Philosophy & Story - Redesigned Luxury Editorial Section */}
       <PhilosophySection />
 
       {/* 21. Loved in Bangladesh - Enhanced Reviews & Trust Metrics */}
-      <EnhancedReviews reviews={recentReviews} />
+      <EnhancedReviews reviews={recentReviews} isLoading={isLoadingSections} />
 
       {/* 22. The Journal - Redesigned Beauty Notes & Magazine Guides */}
-      <BeautyJournalSection articles={journalArticles} />
+      <BeautyJournalSection articles={journalArticles} isLoading={isLoadingSections} />
 
       {/* Go to top button — appears when scrolled near bottom */}
       <GoToTop />

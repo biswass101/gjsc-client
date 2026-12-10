@@ -1,12 +1,13 @@
 import { useState, useMemo } from "react";
 import type { AdminCustomer } from "@/types";
+import { useUrlPagination } from "@/lib/url-pagination";
 
-export function useCustomersFilter(customers: AdminCustomer[], pageSize: number = 8) {
+export function useCustomersFilter(customers: AdminCustomer[], defaultPageSize: number = 8) {
   const [q, setQ] = useState("");
   const [tierFilter, setTierFilter] = useState("All");
   const [cityFilter, setCityFilter] = useState("All");
   const [sort, setSort] = useState("spent_desc");
-  const [page, setPage] = useState(1);
+  const { page, pageSize, setPage } = useUrlPagination(defaultPageSize, 100);
 
   // CRM Analytics
   const totalLTV = useMemo(() => customers.reduce((sum, c) => sum + c.totalSpent, 0), [customers]);

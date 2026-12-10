@@ -5,6 +5,7 @@ import { Link } from "@/lib/navigation";
 import { Layout, GoToTop } from "@/components/layout";
 import { StorefrontPageBanner } from "@/components/common";
 import { catalogApi } from "@/lib/api/catalog";
+import { useUrlPagination } from "@/lib/url-pagination";
 import { ShopPagination } from "@/features/shop/components/ShopPagination";
 import {
   Star,
@@ -21,10 +22,8 @@ import {
   Leaf,
   ChevronRight,
   ArrowRight,
-  Loader2,
 } from "lucide-react";
-
-const COLLECTIONS_PER_PAGE = 12;
+import { Skeleton } from "@/components/ui/skeleton";
 
 const COLLECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   bestsellers: Star,
@@ -44,7 +43,7 @@ const COLLECTION_ICONS: Record<string, React.ComponentType<{ className?: string 
 export function CollectionsDirectoryClient() {
   const [collections, setCollections] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page: currentPage, pageSize, setPage } = useUrlPagination(12);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -55,7 +54,7 @@ export function CollectionsDirectoryClient() {
     catalogApi
       .getCollections({
         page: currentPage,
-        limit: COLLECTIONS_PER_PAGE,
+        limit: pageSize,
         search: searchQuery.trim() || undefined,
       })
       .then((res) => {
@@ -84,7 +83,11 @@ export function CollectionsDirectoryClient() {
     return () => {
       mounted = false;
     };
-  }, [currentPage, searchQuery]);
+  }, [currentPage, pageSize, searchQuery]);
+
+  useEffect(() => {
+    if (!isLoading && currentPage > totalPages) setPage(totalPages, true);
+  }, [currentPage, isLoading, setPage, totalPages]);
 
   return (
     <Layout>
@@ -98,10 +101,17 @@ export function CollectionsDirectoryClient() {
 
       <div className="container-lux py-8 sm:py-12">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Showing <span className="font-semibold text-foreground">{collections.length}</span> of{" "}
-            <span className="font-semibold text-foreground">{totalCount}</span> curated collections
-          </p>
+          <div className="text-xs sm:text-sm text-muted-foreground">
+            {isLoading ? (
+              <Skeleton className="h-4 w-56" />
+            ) : (
+              <>
+                Showing <span className="font-semibold text-foreground">{collections.length}</span>{" "}
+                of <span className="font-semibold text-foreground">{totalCount}</span> curated
+                collections
+              </>
+            )}
+          </div>
 
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -110,7 +120,7 @@ export function CollectionsDirectoryClient() {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setCurrentPage(1);
+                setPage(1);
               }}
               placeholder="Search collections..."
               className="w-full rounded-full border border-border bg-card pl-10 pr-4 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
@@ -119,8 +129,17 @@ export function CollectionsDirectoryClient() {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="overflow-hidden rounded-xl border border-border/60">
+                <Skeleton className="h-36 w-full rounded-none" />
+                <div className="space-y-2 p-4">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : collections.length === 0 ? (
           <div className="text-center py-16 bg-card rounded-xl border border-border p-8">
@@ -133,7 +152,7 @@ export function CollectionsDirectoryClient() {
               type="button"
               onClick={() => {
                 setSearchQuery("");
-                setCurrentPage(1);
+                setPage(1);
               }}
               className="mt-4 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
             >
@@ -165,7 +184,7 @@ export function CollectionsDirectoryClient() {
                           <Icon className="h-4 w-4 text-primary" />
                         </div>
                         {col.badgeText && (
-                          <span className="absolute top-3 right-3 inline-flex items-center rounded-full bg-background/90 border border-border/60 px-2.5 py-0.5 text-[10px] font-semibold text-foreground/85">
+                          <span className="absolute top-2 right-2 sm:top-3 sm:right-3 inline-flex w-fit max-w-[75%] items-center justify-start truncate rounded-full bg-background/90 border border-border/60 px-1.5 sm:px-2 md:px-2.5 py-0.5 text-left text-[8px] sm:text-[9px] md:text-[10px] font-semibold text-foreground/85">
                             {col.badgeText}
                           </span>
                         )}
@@ -180,7 +199,7 @@ export function CollectionsDirectoryClient() {
                               <Icon className="h-4 w-4 text-primary" />
                             </div>
                             {col.badgeText && (
-                              <span className="inline-flex items-center rounded-full bg-background/80 border border-border/60 px-2 py-0.5 text-[9.5px] font-semibold text-foreground/80">
+                              <span className="inline-flex items-center rounded-full bg-background/80 border border-border/60 px-1.5 md:px-2 py-0.5 text-[8px] sm:text-[9px] md:text-[9.5px] font-semibold text-foreground/80">
                                 {col.badgeText}
                               </span>
                             )}
@@ -216,7 +235,7 @@ export function CollectionsDirectoryClient() {
               safePage={currentPage}
               totalPages={totalPages}
               onPageChange={(page) => {
-                setCurrentPage(page);
+                setPage(page);
                 window.scrollTo({ top: 280, behavior: "smooth" });
               }}
             />
@@ -230,7 +249,8 @@ export function CollectionsDirectoryClient() {
             Looking for something specific?
           </h2>
           <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm text-muted-foreground">
-            Browse our entire inventory of authentic Japanese skincare with full multi-attribute filtering.
+            Browse our entire inventory of authentic Japanese skincare with full multi-attribute
+            filtering.
           </p>
           <Link
             to="/shop"

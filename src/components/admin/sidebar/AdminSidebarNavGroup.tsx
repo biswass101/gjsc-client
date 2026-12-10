@@ -37,7 +37,7 @@ export function AdminSidebarNavGroup({
               onClick={() => onNavigateMobile?.()}
               title={collapsed ? item.label : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-xl px-2.5 py-2 text-xs font-medium transition-all",
+                "admin-sidebar-link group flex items-center gap-3 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all",
                 isActive
                   ? "bg-primary text-primary-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground",

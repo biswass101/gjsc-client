@@ -3,6 +3,7 @@ import { Truck } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 interface SettingsLogisticsCardProps {
   insideDhakaRate: string;
@@ -13,6 +14,12 @@ interface SettingsLogisticsCardProps {
   setExpressDeliveryRate: (val: string) => void;
   freeShippingMin: string;
   setFreeShippingMin: (val: string) => void;
+  deliveryInfoActive: boolean;
+  setDeliveryInfoActive: (val: boolean) => void;
+  deliveryInfoTitle: string;
+  setDeliveryInfoTitle: (val: string) => void;
+  deliveryInfoDescription: string;
+  setDeliveryInfoDescription: (val: string) => void;
   defaultCourier: string;
   setDefaultCourier: (val: string) => void;
   autoAssignCourier: boolean;
@@ -32,6 +39,12 @@ export function SettingsLogisticsCard({
   setExpressDeliveryRate,
   freeShippingMin,
   setFreeShippingMin,
+  deliveryInfoActive,
+  setDeliveryInfoActive,
+  deliveryInfoTitle,
+  setDeliveryInfoTitle,
+  deliveryInfoDescription,
+  setDeliveryInfoDescription,
   defaultCourier,
   setDefaultCourier,
   autoAssignCourier,
@@ -112,6 +125,46 @@ export function SettingsLogisticsCard({
             <option value="RedX">RedX Logistics</option>
             <option value="Paperfly">Paperfly</option>
           </select>
+        </div>
+
+        <div className="space-y-3 border-t border-border/50 pt-4">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">
+                Storefront Delivery Information
+              </h3>
+              <p className="text-[11px] text-muted-foreground">
+                Show delivery rates and free-shipping details on the home page.
+              </p>
+            </div>
+            <Switch checked={deliveryInfoActive} onCheckedChange={setDeliveryInfoActive} />
+          </div>
+
+          <div className="grid gap-3">
+            <div>
+              <Label htmlFor="delivery-info-title" className="text-xs font-semibold">
+                Section title
+              </Label>
+              <Input
+                id="delivery-info-title"
+                value={deliveryInfoTitle}
+                onChange={(e) => setDeliveryInfoTitle(e.target.value)}
+                className="mt-1 h-9 rounded-full text-xs"
+              />
+            </div>
+            <div>
+              <Label htmlFor="delivery-info-description" className="text-xs font-semibold">
+                Delivery details
+              </Label>
+              <Textarea
+                id="delivery-info-description"
+                value={deliveryInfoDescription}
+                onChange={(e) => setDeliveryInfoDescription(e.target.value)}
+                rows={2}
+                className="mt-1 min-h-20 text-xs"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center justify-between rounded-xl border border-border/80 p-3 bg-secondary/15 mt-1">

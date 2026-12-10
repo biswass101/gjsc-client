@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import type { AdminDiscount, AdminBanner, AdminFeaturedVideo } from "@/types";
-import { INITIAL_DISCOUNTS, INITIAL_BANNERS, INITIAL_FEATURED_VIDEOS } from "../admin-seed";
+import { INITIAL_DISCOUNTS, INITIAL_BANNERS } from "../admin-seed";
 import type { AddActivityLogFn } from "./types";
 import { adminApi, systemApi, tokenStorage } from "@/lib/api";
 import { STORAGE_KEY } from "./useAdminStorage";
@@ -75,8 +75,12 @@ export function formatApiDiscount(d: any): AdminDiscount {
     usageLimit: Number(d.usageLimit) || 100,
     usageCount: Number(d.usageCount) || 0,
     status: d.status || "active",
-    startDate: d.startDate ? String(d.startDate).slice(0, 10) : new Date().toISOString().slice(0, 10),
-    endDate: d.endDate ? String(d.endDate).slice(0, 10) : "2026-12-31",
+    startDate: d.startDate ? String(d.startDate).slice(0, 10) : "",
+    endDate: d.endDate ? String(d.endDate).slice(0, 10) : "",
+    description: d.description ?? "",
+    maxDiscount:
+      d.maxDiscount === null || d.maxDiscount === undefined ? null : Number(d.maxDiscount),
+    isPublic: d.isPublic !== false,
   };
 }
 
@@ -84,8 +88,7 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
   const [discounts, setDiscounts] = useState<AdminDiscount[]>(INITIAL_DISCOUNTS);
   const [banners, setBanners] = useState<AdminBanner[]>([]);
   const [isLoadingBanners, setIsLoadingBanners] = useState<boolean>(true);
-  const [featuredVideos, setFeaturedVideos] =
-    useState<AdminFeaturedVideo[]>(INITIAL_FEATURED_VIDEOS);
+  const [featuredVideos, setFeaturedVideos] = useState<AdminFeaturedVideo[]>([]);
 
   // Sync promotional discounts from backend MySQL database on mount
   useEffect(() => {
@@ -93,11 +96,12 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
     adminApi
       .getDiscounts()
       .then((data) => {
-        if (!isMounted || !Array.isArray(data) || data.length === 0) return;
-        setDiscounts(data.map(formatApiDiscount));
+        if (!isMounted) return;
+        setDiscounts(Array.isArray(data) ? data.map(formatApiDiscount) : []);
       })
       .catch((err) => {
-        console.warn("Could not fetch discounts from backend, using seed fallback:", err?.message || err);
+        console.warn("Could not fetch discounts from backend:", err?.message || err);
+        if (isMounted) setDiscounts([]);
       });
 
     return () => {
@@ -111,15 +115,15 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
     adminApi
       .getVideos()
       .then((videos) => {
-        if (!isMounted || !Array.isArray(videos) || videos.length === 0) return;
-        const formatted = videos.map(formatApiVideo);
-        setFeaturedVideos(formatted);
+        if (!isMounted || !Array.isArray(videos)) return;
+        setFeaturedVideos(videos.map(formatApiVideo));
       })
       .catch((err) => {
         console.warn(
-          "Could not fetch videos from backend, using seed fallback:",
+          "Could not fetch videos from backend:",
           err?.message || err,
         );
+        if (isMounted) setFeaturedVideos([]);
       });
 
     return () => {
@@ -171,92 +175,85 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
     };
   }, []);
 
-
-
   // DISCOUNT ACTIONS
   const addDiscount = useCallback(
-    (input: Omit<AdminDiscount, "id" | "usageCount">): AdminDiscount => {
-      const tempId = `disc-${Date.now()}`;
-      const newDiscount: AdminDiscount = {
+    async (input: Omit<AdminDiscount, "id" | "usageCount">): Promise<AdminDiscount> => {
+      const created = await adminApi.createDiscount({
         ...input,
-        id: tempId,
         code: input.code.toUpperCase().trim(),
-        usageCount: 0,
-      };
-      setDiscounts((prev) => [newDiscount, ...prev]);
-      addActivityLog("Created Coupon", newDiscount.code, `Value: ${newDiscount.value}`);
-
-      // Persist to backend MySQL database
-      adminApi
-        .createDiscount({
-          code: newDiscount.code,
-          type: newDiscount.type,
-          value: Number(newDiscount.value),
-          minSpend: Number(newDiscount.minSpend || 0),
-          usageLimit: Number(newDiscount.usageLimit || 100),
-          status: newDiscount.status || "active",
-          startDate: newDiscount.startDate ? new Date(newDiscount.startDate).toISOString() : null,
-          endDate: newDiscount.endDate ? new Date(newDiscount.endDate).toISOString() : null,
-        })
-        .then((created) => {
-          if (created && created.id) {
-            const formatted = formatApiDiscount(created);
-            setDiscounts((prev) => prev.map((d) => (d.id === tempId ? formatted : d)));
-          }
-        })
-        .catch((err) => {
-          console.error("Failed to persist discount in backend:", err);
-        });
-
-      return newDiscount;
+        value: Number(input.value),
+        minSpend: Number(input.minSpend || 0),
+        usageLimit: Number(input.usageLimit || 100),
+        startDate: input.startDate ? new Date(input.startDate).toISOString() : null,
+        endDate: input.endDate ? new Date(input.endDate).toISOString() : null,
+      });
+      const discount = formatApiDiscount(created);
+      setDiscounts((prev) => [discount, ...prev]);
+      addActivityLog("Created Coupon", discount.code, `Value: ${discount.value}`);
+      return discount;
     },
     [addActivityLog],
   );
 
   const toggleDiscount = useCallback(
-    (id: string) => {
-      let targetCode = "";
-      let newStatus: AdminDiscount["status"] = "active";
-      setDiscounts((prev) =>
-        prev.map((d) => {
-          if (d.id === id) {
-            targetCode = d.code;
-            newStatus = d.status === "active" ? "expired" : "active";
-            return { ...d, status: newStatus };
-          }
-          return d;
-        }),
-      );
-      addActivityLog("Toggled Coupon Status", targetCode || id, `Status: ${newStatus}`);
-
-      const numericId = parseInt(id, 10);
-      if (!isNaN(numericId) && /^\d+$/.test(id.trim())) {
-        adminApi.updateDiscount(numericId, { status: newStatus }).catch((err) => {
-          console.error(`Failed to update discount #${id} in backend:`, err);
-        });
+    async (id: string) => {
+      const discount = discounts.find((item) => item.id === id);
+      if (!discount) return;
+      const newStatus: AdminDiscount["status"] =
+        discount.status === "active" ? "expired" : "active";
+      const numericId = Number(id);
+      if (!Number.isInteger(numericId) || numericId <= 0) {
+        throw new Error("Coupon is not linked to a database record.");
       }
+      await adminApi.updateDiscount(numericId, { status: newStatus });
+      setDiscounts((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item)),
+      );
+      addActivityLog("Toggled Coupon Status", discount.code, `Status: ${newStatus}`);
+    },
+    [addActivityLog, discounts],
+  );
+
+  const updateDiscount = useCallback(
+    async (id: string, updates: Partial<AdminDiscount>) => {
+      const numericId = Number(id);
+      if (!Number.isInteger(numericId) || numericId <= 0) {
+        throw new Error("Coupon is not linked to a database record.");
+      }
+      const updated = await adminApi.updateDiscount(numericId, {
+        ...updates,
+        startDate:
+          updates.startDate === undefined
+            ? undefined
+            : updates.startDate
+              ? new Date(updates.startDate).toISOString()
+              : null,
+        endDate:
+          updates.endDate === undefined
+            ? undefined
+            : updates.endDate
+              ? new Date(updates.endDate).toISOString()
+              : null,
+      });
+      const formatted = formatApiDiscount(updated);
+      setDiscounts((prev) => prev.map((item) => (item.id === id ? formatted : item)));
+      addActivityLog("Updated Coupon", formatted.code, `Value: ${formatted.value}`);
     },
     [addActivityLog],
   );
 
   const deleteDiscount = useCallback(
-    (id: string) => {
-      let targetCode = id;
-      setDiscounts((prev) => {
-        const found = prev.find((d) => d.id === id);
-        if (found) targetCode = found.code;
-        return prev.filter((d) => d.id !== id);
-      });
-      addActivityLog("Deleted Coupon", targetCode);
-
-      const numericId = parseInt(id, 10);
-      if (!isNaN(numericId) && /^\d+$/.test(id.trim())) {
-        adminApi.deleteDiscount(numericId).catch((err) => {
-          console.error(`Failed to delete discount #${id} in backend:`, err);
-        });
+    async (id: string) => {
+      const discount = discounts.find((item) => item.id === id);
+      const numericId = Number(id);
+      if (!Number.isInteger(numericId) || numericId <= 0) {
+        throw new Error("Coupon is not linked to a database record.");
       }
+      await adminApi.deleteDiscount(numericId);
+      setDiscounts((prev) => prev.filter((item) => item.id !== id));
+      addActivityLog("Deleted Coupon", discount?.code || id);
     },
-    [addActivityLog],
+    [addActivityLog, discounts],
   );
 
   // BANNERS ACTIONS
@@ -618,7 +615,7 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
 
 
   const resetDiscounts = useCallback(() => setDiscounts(INITIAL_DISCOUNTS), []);
-  const resetFeaturedVideos = useCallback(() => setFeaturedVideos(INITIAL_FEATURED_VIDEOS), []);
+  const resetFeaturedVideos = useCallback(() => setFeaturedVideos([]), []);
 
   const syncBannersFromDatabase = useCallback(async (): Promise<AdminBanner[] | null> => {
     setIsLoadingBanners(true);
@@ -660,6 +657,7 @@ export function useMarketingSlice(addActivityLog: AddActivityLogFn) {
     setFeaturedVideos,
     addDiscount,
     toggleDiscount,
+    updateDiscount,
     deleteDiscount,
     addBanner,
     updateBanner,

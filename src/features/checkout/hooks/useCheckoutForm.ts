@@ -5,9 +5,17 @@ import { toast } from "sonner";
 import { useShop } from "@/context";
 import { useAdmin } from "@/context/admin-context";
 import type { DeliveryZone, PaymentMethod, OrderConfirmationData } from "../types";
-import { VALID_COUPONS } from "../data/checkoutConstants";
 import { customerApi, ordersApi, paymentApi, tokenStorage } from "@/lib/api";
+import { systemApi } from "@/lib/api/system";
+import { calculateBogoDiscount } from "@/lib/bogo";
 import type { CouponValidationResult } from "@/lib/api/orders";
+import type { BogoCampaign } from "@/types";
+import {
+  BD_DIVISIONS,
+  findLocationOption,
+  getAreasForDistrict,
+  getDistrictsForDivision,
+} from "../data/checkoutConstants";
 import {
   clearPendingBkashOrder,
   loadPendingBkashOrder,
@@ -19,6 +27,24 @@ export function useCheckoutForm() {
   const { lines, subtotal, clearCart, user } = useShop();
   const { settings, refreshSettings } = useAdmin();
   const refreshSettingsRef = useRef(refreshSettings);
+  const [bogoCampaign, setBogoCampaign] = useState<BogoCampaign | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    systemApi
+      .getSettings()
+      .then((publicSettings) => {
+        if (active && publicSettings?.["bogoCampaign"]) {
+          setBogoCampaign(publicSettings["bogoCampaign"] as BogoCampaign);
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not load active BOGO campaign:", error);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     refreshSettingsRef.current = refreshSettings;
@@ -78,9 +104,23 @@ export function useCheckoutForm() {
           if (def.phone && def.phone !== "Not provided") {
             setPhone((prev) => prev || def.phone);
           }
-          setDivision((prev) => def.division || prev);
-          setCityDistrict((prev) => def.city || prev);
-          setArea((prev) => prev || def.area || "");
+          const savedDivision = findLocationOption(BD_DIVISIONS, def.division || "")?.title;
+          if (savedDivision) {
+            setDivision(savedDivision);
+            const savedDistrict = findLocationOption(
+              getDistrictsForDivision(savedDivision),
+              def.city || "",
+            )?.title;
+            setCityDistrict(savedDistrict || "");
+            setArea(
+              savedDistrict
+                ? (findLocationOption(
+                    getAreasForDistrict(savedDivision, savedDistrict),
+                    def.area || "",
+                  )?.title ?? "")
+                : "",
+            );
+          }
           setStreetAddress((prev) => prev || def.street || "");
           if (def.deliveryZone) setZone(def.deliveryZone);
         })
@@ -129,7 +169,13 @@ export function useCheckoutForm() {
       else if (isBkashValid) setPayment("bkash");
       else if (isNagadValid) setPayment("nagad");
     }
-  }, [settings.codEnabled, settings.bkashEnabled, settings.nagadEnabled, settings.cardEnabled, payment]);
+  }, [
+    settings.codEnabled,
+    settings.bkashEnabled,
+    settings.nagadEnabled,
+    settings.cardEnabled,
+    payment,
+  ]);
 
   // Add-ons & Promo
   const [giftWrap, setGiftWrap] = useState(false);
@@ -156,9 +202,21 @@ export function useCheckoutForm() {
     if (d.altPhone) setAltPhone((prev) => prev || d.altPhone);
     if (d.email) setEmail((prev) => prev || d.email);
     if (d.zone) setZone(d.zone);
-    if (d.division) setDivision(d.division);
-    if (d.cityDistrict) setCityDistrict(d.cityDistrict);
-    if (d.area) setArea((prev) => prev || d.area);
+    const draftDivision = findLocationOption(BD_DIVISIONS, d.division || "")?.title;
+    if (draftDivision) {
+      setDivision(draftDivision);
+      const draftDistrict = findLocationOption(
+        getDistrictsForDivision(draftDivision),
+        d.cityDistrict || "",
+      )?.title;
+      setCityDistrict(draftDistrict || "");
+      setArea(
+        draftDistrict
+          ? (findLocationOption(getAreasForDistrict(draftDivision, draftDistrict), d.area || "")
+              ?.title ?? "")
+          : "",
+      );
+    }
     if (d.streetAddress) setStreetAddress((prev) => prev || d.streetAddress);
     if (d.deliveryNote) setDeliveryNote((prev) => prev || d.deliveryNote);
     if (d.giftWrap) setGiftWrap(true);
@@ -170,13 +228,22 @@ export function useCheckoutForm() {
   // Dynamic Shipping Calculation based on admin settings
   const baseShippingFee = useMemo(() => {
     if (subtotal === 0) return 0;
-    if (appliedCoupon === "FREESHIP" || appliedCouponData?.type === "free_shipping") return 0;
+    if (
+      appliedCouponData &&
+      appliedCoupon &&
+      appliedCouponData.code.toUpperCase() === appliedCoupon.toUpperCase() &&
+      appliedCouponData.type === "free_shipping"
+    ) {
+      return 0;
+    }
     const freeMin = typeof settings.freeShippingMin === "number" ? settings.freeShippingMin : 5000;
     if (subtotal >= freeMin) return 0;
 
     const rateDhaka = typeof settings.insideDhakaRate === "number" ? settings.insideDhakaRate : 60;
-    const rateOutside = typeof settings.outsideDhakaRate === "number" ? settings.outsideDhakaRate : 120;
-    const rateExpress = typeof settings.expressDeliveryRate === "number" ? settings.expressDeliveryRate : 150;
+    const rateOutside =
+      typeof settings.outsideDhakaRate === "number" ? settings.outsideDhakaRate : 120;
+    const rateExpress =
+      typeof settings.expressDeliveryRate === "number" ? settings.expressDeliveryRate : 150;
 
     switch (zone) {
       case "dhaka_metro":
@@ -188,13 +255,26 @@ export function useCheckoutForm() {
       default:
         return rateDhaka;
     }
-  }, [subtotal, zone, appliedCoupon, appliedCouponData, settings.freeShippingMin, settings.insideDhakaRate, settings.outsideDhakaRate, settings.expressDeliveryRate]);
+  }, [
+    subtotal,
+    zone,
+    appliedCoupon,
+    appliedCouponData,
+    settings.freeShippingMin,
+    settings.insideDhakaRate,
+    settings.outsideDhakaRate,
+    settings.expressDeliveryRate,
+  ]);
 
-  // Coupon Discount Calculation (Dynamic from DB validation result with fallback to presets)
+  // Coupon discounts come only from the backend validation result.
   const couponDiscount = useMemo(() => {
     if (!appliedCoupon) return 0;
     if (appliedCouponData && appliedCouponData.code.toUpperCase() === appliedCoupon.toUpperCase()) {
-      if (typeof appliedCouponData.discountAmount === "number" && appliedCouponData.discountAmount >= 0) {
+      if (appliedCouponData.type === "free_shipping") return 0;
+      if (
+        typeof appliedCouponData.discountAmount === "number" &&
+        appliedCouponData.discountAmount >= 0
+      ) {
         return Math.min(appliedCouponData.discountAmount, subtotal);
       }
       if (appliedCouponData.type === "percentage") {
@@ -205,21 +285,15 @@ export function useCheckoutForm() {
       }
       return 0;
     }
-
-    const rule = VALID_COUPONS[appliedCoupon];
-    if (rule) {
-      if (rule.type === "percent") {
-        return Math.round((subtotal * rule.value) / 100);
-      }
-      if (rule.type === "fixed") {
-        return Math.min(rule.value, subtotal);
-      }
-    }
     return 0;
   }, [appliedCoupon, appliedCouponData, subtotal]);
 
   const giftFee = giftWrap ? 150 : 0;
-  const grandTotal = Math.max(0, subtotal - couponDiscount + baseShippingFee + giftFee);
+  const bogoDiscount = calculateBogoDiscount(lines, bogoCampaign);
+  const grandTotal = Math.max(
+    0,
+    subtotal - bogoDiscount - couponDiscount + baseShippingFee + giftFee,
+  );
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -245,27 +319,13 @@ export function useCheckoutForm() {
         });
         return;
       }
-    } catch (err: any) {
-      if (VALID_COUPONS[clean]) {
-        const fallbackRule = VALID_COUPONS[clean];
-        setAppliedCoupon(clean);
-        setAppliedCouponData({
-          valid: true,
-          code: clean,
-          type: fallbackRule?.type === "percent" ? "percentage" : fallbackRule?.type || "percentage",
-          value: fallbackRule?.value || 0,
-          discountAmount: fallbackRule?.type === "percent" ? Math.round((subtotal * (fallbackRule?.value || 0)) / 100) : (fallbackRule?.value || 0),
-          newSubtotal: subtotal,
-          message: fallbackRule?.label || clean,
-        });
-        setCouponInput("");
-        toast.success("Coupon code applied successfully!", {
-          description: fallbackRule?.label,
-        });
-        return;
-      }
-      toast.error("Invalid coupon code", {
-        description: err?.message || "Please check your code or try 'TOKYO10'.",
+      toast.error("Could not apply coupon", {
+        description: res?.message || "The coupon is not valid for this order.",
+      });
+    } catch (error: unknown) {
+      toast.error("Could not apply coupon", {
+        description:
+          error instanceof Error ? error.message : "Please check the code and try again.",
       });
     }
   };
@@ -389,11 +449,21 @@ export function useCheckoutForm() {
 
     try {
       const backendPaymentMethod =
-        payment === "bkash" ? "bKash" : payment === "nagad" ? "Nagad" : payment === "card" ? "Card" : "COD";
+        payment === "bkash"
+          ? "bKash"
+          : payment === "nagad"
+            ? "Nagad"
+            : payment === "card"
+              ? "Card"
+              : "COD";
 
       const backendPayload: any = {
         customerName: fullName.trim() || user?.name || "Valued Customer",
-        customerEmail: (email.trim() || user?.email || `${cleanPhone}@gloriousjapan.customer`).toLowerCase(),
+        customerEmail: (
+          email.trim() ||
+          user?.email ||
+          `${cleanPhone}@gloriousjapan.customer`
+        ).toLowerCase(),
         customerPhone: cleanPhone,
         address: streetAddress.trim(),
         area: area.trim() || cityDistrict.trim() || "Central",
@@ -484,7 +554,10 @@ export function useCheckoutForm() {
             total: Number(res.total || grandTotal),
             createdAt: Date.now(),
           });
-          toast.error("Order created, but bKash initiation failed: " + (gwErr?.message || "Please retry payment from the banner or your Orders page."));
+          toast.error(
+            "Order created, but bKash initiation failed: " +
+              (gwErr?.message || "Please retry payment from the banner or your Orders page."),
+          );
           setIsSubmitting(false);
           return;
         }
@@ -554,13 +627,18 @@ export function useCheckoutForm() {
           description: `Created ${splitList.map((s: any) => `#${s.orderNumber}`).join(" & ")}.`,
         });
       } else {
-        toast.success(res.isPreOrder ? "Pre-Order Reserved Successfully!" : "Order Placed Successfully!", {
-          description: `Order #${res.orderNumber} confirmed. Payment Method: ${backendPaymentMethod}.`,
-        });
+        toast.success(
+          res.isPreOrder ? "Pre-Order Reserved Successfully!" : "Order Placed Successfully!",
+          {
+            description: `Order #${res.orderNumber} confirmed. Payment Method: ${backendPaymentMethod}.`,
+          },
+        );
       }
     } catch (err: any) {
       setIsSubmitting(false);
-      toast.error(err?.message || "Failed to place order. Please review your details and try again.");
+      toast.error(
+        err?.message || "Failed to place order. Please review your details and try again.",
+      );
     }
   };
 
@@ -655,6 +733,12 @@ export function useCheckoutForm() {
     couponInput,
     setCouponInput,
     appliedCoupon,
+    isFreeShippingCoupon: Boolean(
+      appliedCouponData &&
+      appliedCoupon &&
+      appliedCouponData.type === "free_shipping" &&
+      appliedCouponData.code.toUpperCase() === appliedCoupon.toUpperCase(),
+    ),
     appliedCouponLabel:
       appliedCouponData?.description ||
       (appliedCouponData
@@ -663,13 +747,16 @@ export function useCheckoutForm() {
           : appliedCouponData.type === "fixed"
             ? `৳${appliedCouponData.value} Off Entire Ritual`
             : "Free Nationwide Shipping"
-        : VALID_COUPONS[appliedCoupon || ""]?.label || (appliedCoupon ? `${appliedCoupon} Applied` : undefined)),
+        : appliedCoupon
+          ? `${appliedCoupon} Applied`
+          : undefined),
     isSubmitting,
     isRetryingBkash,
     pendingBkashOrder,
     orderSummaryData,
     baseShippingFee,
     couponDiscount,
+    bogoDiscount,
     grandTotal,
     handleApplyCoupon,
     handleRemoveCoupon,

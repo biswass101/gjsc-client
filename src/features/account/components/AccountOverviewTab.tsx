@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatBDT } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { CustomerDashboardResponse } from "@/lib/api";
 import type { BuyerOrder } from "../types";
 
@@ -72,6 +73,20 @@ export function AccountOverviewTab({
   const criteria = points?.criteria ?? [];
   const onboardingEarned = points?.onboardingEarned ?? 0;
   const onboardingPossible = points?.onboardingPossible ?? 500;
+
+  if (isLoading && !dashboard) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-52 rounded-xl" />
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="h-28 rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-56 rounded-xl" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

@@ -69,6 +69,7 @@ export default function CheckoutPage() {
     couponInput,
     setCouponInput,
     appliedCoupon,
+    isFreeShippingCoupon,
     appliedCouponLabel,
     isSubmitting,
     isRetryingBkash,
@@ -76,6 +77,7 @@ export default function CheckoutPage() {
     orderSummaryData,
     baseShippingFee,
     couponDiscount,
+    bogoDiscount,
     grandTotal,
     handleApplyCoupon,
     handleRemoveCoupon,
@@ -162,7 +164,7 @@ export default function CheckoutPage() {
                 zone={zone}
                 onZoneChange={setZone}
                 subtotal={subtotal}
-                appliedCoupon={appliedCoupon}
+                isFreeShippingCoupon={isFreeShippingCoupon}
                 division={division}
                 onDivisionChange={setDivision}
                 cityDistrict={cityDistrict}
@@ -216,10 +218,12 @@ export default function CheckoutPage() {
               couponInput={couponInput}
               onCouponInputChange={setCouponInput}
               appliedCoupon={appliedCoupon}
+              isFreeShippingCoupon={isFreeShippingCoupon}
               appliedCouponLabel={appliedCouponLabel}
               onApplyCoupon={handleApplyCoupon}
               onRemoveCoupon={handleRemoveCoupon}
               couponDiscount={couponDiscount}
+              bogoDiscount={bogoDiscount}
               baseShippingFee={baseShippingFee}
               zone={zone}
               giftWrap={giftWrap}

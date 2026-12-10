@@ -3,8 +3,16 @@ import { toast } from "sonner";
 import { useAdmin } from "@/context/admin-context";
 
 export function useAdminSettingsForm() {
-  const { settings, updateSettings, updatePaymentSettings, resetToDefaults, products, orders, customers, discounts } =
-    useAdmin();
+  const {
+    settings,
+    updateSettings,
+    updatePaymentSettings,
+    resetToDefaults,
+    products,
+    orders,
+    customers,
+    discounts,
+  } = useAdmin();
 
   // Store details
   const [storeName, setStoreName] = useState(settings.storeName);
@@ -21,6 +29,16 @@ export function useAdminSettingsForm() {
     settings.expressDeliveryRate.toString(),
   );
   const [freeShippingMin, setFreeShippingMin] = useState(settings.freeShippingMin.toString());
+  const [deliveryInfoActive, setDeliveryInfoActive] = useState(
+    settings.deliveryInformation?.active ?? true,
+  );
+  const [deliveryInfoTitle, setDeliveryInfoTitle] = useState(
+    settings.deliveryInformation?.title ?? "Free Delivery & Nationwide Shipping",
+  );
+  const [deliveryInfoDescription, setDeliveryInfoDescription] = useState(
+    settings.deliveryInformation?.description ??
+      "Choose standard delivery across Bangladesh or express delivery within Dhaka. Free delivery applies to qualifying orders.",
+  );
   const [defaultCourier, setDefaultCourier] = useState(settings.defaultCourier);
   const [autoAssignCourier, setAutoAssignCourier] = useState(settings.autoAssignCourier);
   const [pathaoApiKey, setPathaoApiKey] = useState(settings.pathaoApiKey);
@@ -31,7 +49,8 @@ export function useAdminSettingsForm() {
   const [codMinAmount, setCodMinAmount] = useState((settings.codMinAmount ?? 0).toString());
   const [codMaxAmount, setCodMaxAmount] = useState((settings.codMaxAmount ?? 50000).toString());
   const [codInstructions, setCodInstructions] = useState(
-    settings.codInstructions ?? "Pay with exact cash to the delivery agent upon receiving your order package.",
+    settings.codInstructions ??
+      "Pay with exact cash to the delivery agent upon receiving your order package.",
   );
 
   const [bkashEnabled, setBkashEnabled] = useState(settings.bkashEnabled);
@@ -53,10 +72,13 @@ export function useAdminSettingsForm() {
   );
 
   const [cardEnabled, setCardEnabled] = useState(settings.cardEnabled ?? true);
-  const [cardGateway, setCardGateway] = useState(settings.cardGateway ?? "SSLCommerz / Shurjopay Enterprise");
+  const [cardGateway, setCardGateway] = useState(
+    settings.cardGateway ?? "SSLCommerz / Shurjopay Enterprise",
+  );
   const [cardStoreId, setCardStoreId] = useState(settings.cardStoreId ?? "GLORIOUS_JAPAN_STORE");
   const [cardInstructions, setCardInstructions] = useState(
-    settings.cardInstructions ?? "Supports Visa, Mastercard, UnionPay, Amex & major Bangladesh Internet Banking.",
+    settings.cardInstructions ??
+      "Supports Visa, Mastercard, UnionPay, Amex & major Bangladesh Internet Banking.",
   );
   const [cardTestMode, setCardTestMode] = useState(settings.cardTestMode ?? false);
 
@@ -84,6 +106,14 @@ export function useAdminSettingsForm() {
     setOutsideDhakaRate(settings.outsideDhakaRate.toString());
     setExpressDeliveryRate(settings.expressDeliveryRate.toString());
     setFreeShippingMin(settings.freeShippingMin.toString());
+    setDeliveryInfoActive(settings.deliveryInformation?.active ?? true);
+    setDeliveryInfoTitle(
+      settings.deliveryInformation?.title ?? "Free Delivery & Nationwide Shipping",
+    );
+    setDeliveryInfoDescription(
+      settings.deliveryInformation?.description ??
+        "Choose standard delivery across Bangladesh or express delivery within Dhaka. Free delivery applies to qualifying orders.",
+    );
     setDefaultCourier(settings.defaultCourier);
     setAutoAssignCourier(settings.autoAssignCourier);
     setPathaoApiKey(settings.pathaoApiKey);
@@ -91,7 +121,10 @@ export function useAdminSettingsForm() {
     setCodEnabled(settings.codEnabled);
     setCodMinAmount((settings.codMinAmount ?? 0).toString());
     setCodMaxAmount((settings.codMaxAmount ?? 50000).toString());
-    setCodInstructions(settings.codInstructions ?? "Pay with exact cash to the delivery agent upon receiving your order package.");
+    setCodInstructions(
+      settings.codInstructions ??
+        "Pay with exact cash to the delivery agent upon receiving your order package.",
+    );
     setBkashEnabled(settings.bkashEnabled);
     setBkashMerchantNumber(settings.bkashMerchantNumber);
     setBkashAccountType(settings.bkashAccountType ?? "Merchant");
@@ -103,7 +136,10 @@ export function useAdminSettingsForm() {
     setCardEnabled(settings.cardEnabled ?? true);
     setCardGateway(settings.cardGateway ?? "SSLCommerz / Shurjopay Enterprise");
     setCardStoreId(settings.cardStoreId ?? "GLORIOUS_JAPAN_STORE");
-    setCardInstructions(settings.cardInstructions ?? "Supports Visa, Mastercard, UnionPay, Amex & major Bangladesh Internet Banking.");
+    setCardInstructions(
+      settings.cardInstructions ??
+        "Supports Visa, Mastercard, UnionPay, Amex & major Bangladesh Internet Banking.",
+    );
     setCardTestMode(settings.cardTestMode ?? false);
     setLowStockWarningQty(settings.lowStockWarningQty.toString());
     setEnableSmsAlerts(settings.enableSmsAlerts);
@@ -126,6 +162,11 @@ export function useAdminSettingsForm() {
         outsideDhakaRate: parseFloat(outsideDhakaRate) || 120,
         expressDeliveryRate: parseFloat(expressDeliveryRate) || 150,
         freeShippingMin: parseFloat(freeShippingMin) || 5000,
+        deliveryInformation: {
+          active: deliveryInfoActive,
+          title: deliveryInfoTitle,
+          description: deliveryInfoDescription,
+        },
         defaultCourier,
         autoAssignCourier,
         pathaoApiKey,
@@ -274,6 +315,12 @@ export function useAdminSettingsForm() {
     setExpressDeliveryRate,
     freeShippingMin,
     setFreeShippingMin,
+    deliveryInfoActive,
+    setDeliveryInfoActive,
+    deliveryInfoTitle,
+    setDeliveryInfoTitle,
+    deliveryInfoDescription,
+    setDeliveryInfoDescription,
     defaultCourier,
     setDefaultCourier,
     autoAssignCourier,

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useAdmin } from "@/context/admin-context";
 import { QuickAddOrderModal } from "@/components/admin/quick-modals";
+import { LoadingScreen } from "@/components/common";
+import { toast } from "sonner";
 import {
   useOrderManagement,
   OrderHeader,
@@ -15,7 +17,16 @@ import {
 } from "@/features/admin-orders";
 
 export default function AdminOrdersPage() {
+  return (
+    <Suspense fallback={<LoadingScreen message="Loading order dashboard..." />}>
+      <AdminOrdersContent />
+    </Suspense>
+  );
+}
+
+function AdminOrdersContent() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const {
     orders = [],
     updateOrderStatus,
@@ -23,6 +34,7 @@ export default function AdminOrdersPage() {
     assignCourier,
     addOrderNote,
     deleteOrder,
+    refreshOrders,
   } = useAdmin();
 
   const mgmt = useOrderManagement(
@@ -41,6 +53,14 @@ export default function AdminOrdersPage() {
         totalParcels={orders.length}
         onExportCSV={mgmt.handleExportCSV}
         onCreateOrder={() => setIsCreateOpen(true)}
+        onRefresh={async () => {
+          setIsRefreshing(true);
+          const refreshed = await refreshOrders();
+          setIsRefreshing(false);
+          if (refreshed) toast.success("Orders refreshed from the database.");
+          else toast.error("Could not refresh orders from the database.");
+        }}
+        isRefreshing={isRefreshing}
       />
 
       {/* Pipeline Status Filter Tabs */}
@@ -71,7 +91,10 @@ export default function AdminOrdersPage() {
           mgmt.setPage(1);
         }}
         sort={mgmt.sort}
-        onSortChange={mgmt.setSort}
+        onSortChange={(sort) => {
+          mgmt.setSort(sort);
+          mgmt.setPage(1);
+        }}
       />
 
       {/* Orders Data Table */}
@@ -114,10 +137,7 @@ export default function AdminOrdersPage() {
       />
 
       {/* Manual Order Creation Modal */}
-      <QuickAddOrderModal
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-      />
+      <QuickAddOrderModal open={isCreateOpen} onOpenChange={setIsCreateOpen} />
     </div>
   );
 }

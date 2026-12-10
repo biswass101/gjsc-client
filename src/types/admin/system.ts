@@ -10,6 +10,11 @@ export interface AdminSettings {
   outsideDhakaRate: number;
   expressDeliveryRate: number;
   freeShippingMin: number;
+  deliveryInformation: {
+    active: boolean;
+    title: string;
+    description: string;
+  };
   // Payment Gateways & MFS Options
   codEnabled: boolean;
   codMinAmount?: number | undefined;

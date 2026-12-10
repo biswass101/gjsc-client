@@ -2,6 +2,7 @@
 
 import { Link } from "@/lib/navigation";
 import { ArrowRight, BookOpen, Calendar, Clock } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface HomeJournalArticle {
   id?: number | string;
@@ -19,10 +20,31 @@ export interface HomeJournalArticle {
 
 interface BeautyJournalSectionProps {
   articles?: HomeJournalArticle[];
+  isLoading?: boolean;
 }
 
-export function BeautyJournalSection({ articles = [] }: BeautyJournalSectionProps) {
-  if (articles.length === 0) return null;
+export function BeautyJournalSection({
+  articles = [],
+  isLoading = false,
+}: BeautyJournalSectionProps) {
+  if (articles.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="bg-background py-8 sm:py-12 lg:py-16">
+        <div className="container-lux">
+          <div className="mb-4 space-y-2 sm:mb-6">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-7 w-64 sm:h-8 sm:w-80" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <Skeleton key={index} className="aspect-[16/10] rounded-lg" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="bg-background py-8 sm:py-12 lg:py-16">
       <div className="container-lux">
@@ -31,15 +53,16 @@ export function BeautyJournalSection({ articles = [] }: BeautyJournalSectionProp
           <div>
             <div className="flex items-center gap-1.5 text-primary">
               <BookOpen className="h-3.5 w-3.5" />
-              <span className="eyebrow text-[10px] sm:text-xs tracking-[0.2em] font-semibold">
+              <span className="eyebrow hidden md:inline text-xs tracking-[0.2em] font-semibold">
                 THE JOURNAL · 美容手帖
               </span>
             </div>
-            <h2 className="mt-0.5 font-display text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+            <h2 className="mt-0.5 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Beauty Notes & Ritual Guides
             </h2>
-            <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground hidden sm:block">
-              Dermatological advice, ingredient science, and mindful Japanese beauty rituals curated for South Asian skin.
+            <p className="mt-0.5 hidden text-[11px] text-muted-foreground md:block md:text-xs">
+              Dermatological advice, ingredient science, and mindful Japanese beauty rituals curated
+              for South Asian skin.
             </p>
           </div>
 
@@ -74,8 +97,8 @@ export function BeautyJournalSection({ articles = [] }: BeautyJournalSectionProp
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
                   {/* Category Pill */}
-                  <div className="absolute top-2.5 left-2.5 z-10">
-                    <span className="rounded-full bg-background/90 px-2 py-0.5 text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-foreground backdrop-blur-xs border border-border/50">
+                  <div className="absolute top-2.5 left-2.5 z-10 max-w-[80%]">
+                    <span className="inline-flex w-fit max-w-full truncate rounded-full bg-background/90 px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] font-semibold uppercase tracking-normal md:tracking-wider text-foreground backdrop-blur-xs border border-border/50">
                       {art.category}
                     </span>
                   </div>

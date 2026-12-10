@@ -48,6 +48,7 @@ export interface AdminContextType {
   faqs: AdminFaq[];
   merchandising: AdminMerchandising;
   settings: AdminSettings;
+  isLoadingSettings?: boolean;
   notifications: AdminNotification[];
   activityLogs: AdminActivityLog[];
   unreadNotifCount: number;
@@ -65,7 +66,7 @@ export interface AdminContextType {
 
   // Order Operations
   addOrder: (
-    order: Omit<AdminOrder, "id" | "timeline" | "date" | "dateFormatted">
+    order: Omit<AdminOrder, "id" | "timeline" | "date" | "dateFormatted">,
   ) => Promise<AdminOrder> | AdminOrder;
   updateOrderStatus: (
     orderId: string,
@@ -80,6 +81,7 @@ export interface AdminContextType {
   assignCourier: (orderId: string, courier: AdminOrder["courier"], consignmentId?: string) => void;
   addOrderNote: (orderId: string, note: string) => void;
   deleteOrder: (orderId: string) => void;
+  refreshOrders: () => Promise<boolean>;
   refreshCustomerPreOrders: () => Promise<void>;
   updateCustomerPreOrderStatus: (
     orderId: string,
@@ -98,9 +100,10 @@ export interface AdminContextType {
   deleteCustomer: (id: string) => void;
 
   // Discount Operations
-  addDiscount: (discount: Omit<AdminDiscount, "id" | "usageCount">) => AdminDiscount;
-  toggleDiscount: (id: string) => void;
-  deleteDiscount: (id: string) => void;
+  addDiscount: (discount: Omit<AdminDiscount, "id" | "usageCount">) => Promise<AdminDiscount>;
+  toggleDiscount: (id: string) => Promise<void>;
+  updateDiscount: (id: string, updates: Partial<AdminDiscount>) => Promise<void>;
+  deleteDiscount: (id: string) => Promise<void>;
 
   // Categories Operations
   addCategory: (cat: Omit<AdminCategory, "id">) => Promise<AdminCategory> | AdminCategory;
@@ -130,7 +133,9 @@ export interface AdminContextType {
   resetBanners?: () => void;
 
   // Featured Videos Operations
-  addFeaturedVideo: (video: Omit<AdminFeaturedVideo, "id" | "createdAt">) => Promise<AdminFeaturedVideo>;
+  addFeaturedVideo: (
+    video: Omit<AdminFeaturedVideo, "id" | "createdAt">,
+  ) => Promise<AdminFeaturedVideo>;
   updateFeaturedVideo: (id: string, updates: Partial<AdminFeaturedVideo>) => Promise<void>;
   deleteFeaturedVideo: (id: string) => void;
   toggleFeaturedVideo: (id: string) => void;

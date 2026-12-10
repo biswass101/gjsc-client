@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminProductToStorefront } from "@/lib/catalog";
-import { catalogApi } from "@/lib/api/catalog";
+import { fetchAllCatalogProducts } from "@/lib/api/catalog";
 import type { Product } from "@/types";
 import type { CollectionMeta } from "../data/collectionMetadata";
 import type { CollectionFilterState } from "../components/CollectionFilters";
@@ -11,6 +11,7 @@ import {
   filterCollectionProducts,
   sortCollectionProducts,
 } from "./collectionFilterUtils";
+import { useUrlPagination } from "@/lib/url-pagination";
 
 export const ITEMS_PER_PAGE = 12;
 
@@ -18,17 +19,16 @@ export function useCollectionProducts(meta: CollectionMeta) {
   const searchParams = useSearchParams();
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasCompleteProductSet, setHasCompleteProductSet] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    catalogApi
-      .getProducts({ limit: 100 })
-      .then((res: any) => {
+    fetchAllCatalogProducts()
+      .then((products) => {
         if (!isMounted) return;
-        if (res && Array.isArray(res.products)) {
-          setAllProducts(res.products.map(adminProductToStorefront));
-        }
+        setAllProducts(products.map(adminProductToStorefront));
+        setHasCompleteProductSet(true);
       })
       .catch((err) => {
         console.warn("Failed to load collection products from API:", err);
@@ -84,12 +84,12 @@ export function useCollectionProducts(meta: CollectionMeta) {
 
   const [sortBy, setSortBy] = useState<CollectionSortOption>("curated");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page, pageSize, setPage } = useUrlPagination(ITEMS_PER_PAGE);
 
   // Filter updates helper
   const handleFilterChange = (updates: Partial<CollectionFilterState>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const handleResetFilters = () => {
@@ -105,12 +105,14 @@ export function useCollectionProducts(meta: CollectionMeta) {
       inStockOnly: false,
       onSaleOnly: false,
     });
-    setCurrentPage(1);
+    setPage(1);
   };
 
   // Derive available filter facet counts
-  const { availableCategories, availableBrands, availableConcerns, availableSkinTypes } =
-    useMemo(() => computeAvailableFacets(collectionProducts), [collectionProducts]);
+  const { availableCategories, availableBrands, availableConcerns, availableSkinTypes } = useMemo(
+    () => computeAvailableFacets(collectionProducts),
+    [collectionProducts],
+  );
 
   // Compute active filter count
   const activeFilterCount = useMemo(() => {
@@ -139,14 +141,19 @@ export function useCollectionProducts(meta: CollectionMeta) {
   );
 
   // Pagination calculations
-  const totalPages = Math.ceil(sortedProducts.length / ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / pageSize));
+  const safePage = Math.min(page, totalPages);
   const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return sortedProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [sortedProducts, currentPage]);
+    const start = (safePage - 1) * pageSize;
+    return sortedProducts.slice(start, start + pageSize);
+  }, [pageSize, safePage, sortedProducts]);
+
+  useEffect(() => {
+    if (hasCompleteProductSet && page > totalPages) setPage(totalPages, true);
+  }, [hasCompleteProductSet, page, setPage, totalPages]);
 
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
+    setPage(page);
     window.scrollTo({ top: 380, behavior: "smooth" });
   };
 
@@ -157,7 +164,7 @@ export function useCollectionProducts(meta: CollectionMeta) {
     setSortBy,
     view,
     setView,
-    currentPage,
+    currentPage: safePage,
     handleFilterChange,
     handleResetFilters,
     availableCategories,

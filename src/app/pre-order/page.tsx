@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PreOrderPageClient } from "@/features/pre-order/PreOrderPageClient";
+import { LoadingScreen } from "@/components/common";
 
 export const metadata: Metadata = {
   title: "Pre-Order Direct From Japan | Glorious Japan Skin Care",
@@ -19,6 +21,9 @@ export const metadata: Metadata = {
 };
 
 export default function PreOrderPage() {
-  return <PreOrderPageClient />;
+  return (
+    <Suspense fallback={<LoadingScreen message="Curating Japan pre-orders..." />}>
+      <PreOrderPageClient />
+    </Suspense>
+  );
 }
-

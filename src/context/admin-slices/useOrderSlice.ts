@@ -114,13 +114,52 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
 
   const refreshOrders = useCallback(async () => {
     try {
-      const res = await adminApi.getOrders({ limit: 100 });
-      const orderList = Array.isArray(res) ? res : res?.orders;
-      if (Array.isArray(orderList)) {
-        setOrders(orderList.map(formatApiOrderToAdminOrder));
+      const limit = 100;
+      const firstPage = await adminApi.getOrders({ page: 1, limit });
+      const totalPages = firstPage?.pagination?.totalPages;
+      const total = firstPage?.pagination?.total;
+      if (
+        !Array.isArray(firstPage?.orders) ||
+        !Number.isInteger(totalPages) ||
+        totalPages < 0 ||
+        !Number.isInteger(total) ||
+        total < 0 ||
+        firstPage.pagination.page !== 1 ||
+        firstPage.pagination.limit !== limit ||
+        totalPages !== Math.ceil(total / limit)
+      ) {
+        return false;
       }
+
+      const orderList = [...firstPage.orders];
+      for (let firstPageNumber = 2; firstPageNumber <= totalPages; firstPageNumber += 5) {
+        const pageNumbers = Array.from(
+          { length: Math.min(5, totalPages - firstPageNumber + 1) },
+          (_, index) => firstPageNumber + index,
+        );
+        const responses = await Promise.all(
+          pageNumbers.map((page) => adminApi.getOrders({ page, limit })),
+        );
+        for (const [index, response] of responses.entries()) {
+          if (
+            !Array.isArray(response?.orders) ||
+            response.pagination?.page !== pageNumbers[index] ||
+            response.pagination?.limit !== limit ||
+            response.pagination?.total !== total ||
+            response.pagination?.totalPages !== totalPages
+          ) {
+            return false;
+          }
+          orderList.push(...response.orders);
+        }
+      }
+
+      if (orderList.length !== total) return false;
+      setOrders(orderList.map(formatApiOrderToAdminOrder));
+      return true;
     } catch (err) {
       console.warn("Could not sync orders from backend API:", err);
+      return false;
     }
   }, []);
 
@@ -159,7 +198,9 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
   }, [refreshOrders, refreshCustomerPreOrders]);
 
   const addOrder = useCallback(
-    async (input: Omit<AdminOrder, "id" | "timeline" | "date" | "dateFormatted">): Promise<AdminOrder> => {
+    async (
+      input: Omit<AdminOrder, "id" | "timeline" | "date" | "dateFormatted">,
+    ): Promise<AdminOrder> => {
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const dateFormatted =
@@ -174,7 +215,9 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
         area: input.area || "Area",
         city: input.city || "Dhaka",
         division: input.division || "Dhaka",
-        deliveryZone: input.deliveryZone || (input.city?.toLowerCase() === "dhaka" ? "dhaka_metro" : "outside_dhaka"),
+        deliveryZone:
+          input.deliveryZone ||
+          (input.city?.toLowerCase() === "dhaka" ? "dhaka_metro" : "outside_dhaka"),
         paymentMethod: input.paymentMethod || "COD",
         paymentStatus: input.paymentStatus || "Pending",
         fulfillmentStatus: input.fulfillmentStatus || "Pending",
@@ -236,7 +279,9 @@ export function useOrderSlice(addActivityLog: AddActivityLogFn) {
         }),
       );
       addActivityLog("Updated Order Status", orderId, `New status: ${status}`);
-      adminApi.updateOrderStatus(orderId, { fulfillmentStatus: status, notes: note }).catch(() => {});
+      adminApi
+        .updateOrderStatus(orderId, { fulfillmentStatus: status, notes: note })
+        .catch(() => {});
     },
     [addActivityLog],
   );

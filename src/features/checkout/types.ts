@@ -9,12 +9,6 @@ export interface CheckoutCartItem {
   size: string;
 }
 
-export interface CouponRule {
-  type: "percent" | "fixed" | "free_shipping";
-  value: number;
-  label: string;
-}
-
 export interface SplitOrderConfirmationSummary {
   id: number;
   orderNumber: string;

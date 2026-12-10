@@ -90,11 +90,11 @@ export function FeaturedVideoCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/30" />
 
           <div className="absolute top-2 inset-x-2 flex items-center justify-between text-white z-10">
-            <span className="rounded-full bg-black/60 px-2 py-0.5 text-[8px] sm:text-[9px] font-semibold backdrop-blur-md">
+            <span className="inline-flex w-fit items-center justify-start rounded-full bg-black/60 px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] font-semibold backdrop-blur-md">
               {video.duration}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[8px] sm:text-[9px] font-medium backdrop-blur-md">
-              <Eye className="h-2.5 w-2.5" />
+            <span className="inline-flex w-fit items-center justify-start gap-1 rounded-full bg-black/60 px-1.5 md:px-2 py-0.5 text-left text-[7px] sm:text-[8px] md:text-[9px] font-medium backdrop-blur-md">
+              <Eye className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
               <span>{video.views}</span>
             </span>
           </div>

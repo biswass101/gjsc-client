@@ -1,28 +1,27 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "@/lib/navigation";
 import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { PRODUCTS, formatBDT } from "@/lib/catalog";
+import { formatBDT } from "@/lib/catalog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useProductSearch } from "@/features/search/hooks/useProductSearch";
 
 const TRENDING = ["Serum", "Sunscreen", "Sakura", "Gift Sets", "Essence"];
 
-export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function SearchDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
 
-  const results = useMemo(() => {
-    if (!q.trim()) return [];
-    const term = q.toLowerCase();
-    return PRODUCTS.filter(
-      (p) =>
-        p.name.toLowerCase().includes(term) ||
-        p.category.toLowerCase().includes(term) ||
-        p.brand.toLowerCase().includes(term),
-    ).slice(0, 6);
-  }, [q]);
+  const { products: results, isLoading, error } = useProductSearch(q, open);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,8 +56,26 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               </div>
             </>
           )}
-          {q.trim() && results.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted-foreground">No products match “{q}”.</p>
+          {q.trim() && isLoading && (
+            <div className="space-y-2 py-2" role="status" aria-label="Searching products">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="flex items-center gap-4 p-2">
+                  <Skeleton className="h-14 w-14 shrink-0 rounded-md" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {q.trim() && error && (
+            <p className="py-6 text-center text-sm text-destructive">{error}</p>
+          )}
+          {q.trim() && !isLoading && !error && results.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              No products match “{q}”.
+            </p>
           )}
           <div className="space-y-1">
             {results.map((p) => (
@@ -71,7 +88,14 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   navigate({ to: "/product/$slug", params: { slug: p.slug } });
                 }}
               >
-                <img src={p.image} alt="" width={900} height={900} loading="lazy" className="h-14 w-14 rounded-md object-cover" />
+                <img
+                  src={p.image}
+                  alt=""
+                  width={900}
+                  height={900}
+                  loading="lazy"
+                  className="h-14 w-14 rounded-md object-cover"
+                />
                 <span className="flex-1">
                   <span className="block font-display text-lg leading-tight">{p.name}</span>
                   <span className="block text-xs text-muted-foreground">{p.category}</span>

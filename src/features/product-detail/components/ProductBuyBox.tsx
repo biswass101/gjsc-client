@@ -71,7 +71,7 @@ export function ProductBuyBox({
           return;
         }
         // Find best discount matching product category, or take the first public one
-        const match = data.find((d: any) => {
+        const match = data.find((d) => {
           if (!d.applicableCategories || d.applicableCategories.length === 0) return true;
           return d.applicableCategories.includes(product.category);
         });
@@ -88,9 +88,7 @@ export function ProductBuyBox({
         else label = `${match.value} OFF`;
 
         const minText =
-          match.minOrderAmount && Number(match.minOrderAmount) > 0
-            ? ` on orders over ৳${Number(match.minOrderAmount).toLocaleString()}`
-            : "";
+          match.minSpend > 0 ? ` on orders over ৳${Number(match.minSpend).toLocaleString()}` : "";
 
         setFeaturedCoupon({
           code: match.code,
@@ -379,7 +377,7 @@ export function ProductBuyBox({
           {/* Primary Add to Bag */}
           <Button
             className={cn(
-              "flex-1 rounded-full py-6 text-xs uppercase tracking-[0.2em] font-bold shadow-md hover:shadow-lg transition-all cursor-pointer",
+              "flex-1 rounded-full py-4 sm:py-6 text-xs uppercase tracking-[0.2em] font-bold shadow-md hover:shadow-lg transition-all cursor-pointer",
               flashDeal && "bg-red-600 hover:bg-red-700 text-white shadow-red-500/25",
             )}
             disabled={product.stock === 0 && product.type !== "pre-order-japan"}
@@ -405,7 +403,7 @@ export function ProductBuyBox({
           <Button
             variant="secondary"
             className={cn(
-              "w-full rounded-full border py-5 text-xs uppercase tracking-[0.2em] font-bold transition-all cursor-pointer",
+              "w-full rounded-full border py-3.5 sm:py-5 text-xs uppercase tracking-[0.2em] font-bold transition-all cursor-pointer",
               flashDeal
                 ? "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white"
                 : "border-primary/40 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground",

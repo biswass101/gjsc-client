@@ -4,14 +4,34 @@ import type { Product } from "@/types";
 import { ProductCard } from "@/features/products";
 import { Link } from "@/lib/navigation";
 import { ArrowRight, Leaf } from "lucide-react";
+import { ProductCardSkeleton } from "@/features/products";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface BestOfSkincareProps {
   products?: Product[];
+  isLoading?: boolean;
 }
 
-export function BestOfSkincare({ products = [] }: BestOfSkincareProps) {
+export function BestOfSkincare({ products = [], isLoading = false }: BestOfSkincareProps) {
   const bestSkincare = products.slice(0, 4);
-  if (bestSkincare.length === 0) return null;
+  if (bestSkincare.length === 0) {
+    if (!isLoading) return null;
+    return (
+      <section className="bg-background py-6 sm:py-8 lg:py-10">
+        <div className="container-lux">
+          <div className="mb-4 space-y-2 sm:mb-6">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-7 w-52 sm:h-8 sm:w-64" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <ProductCardSkeleton key={index} />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-background py-6 sm:py-8 lg:py-10">
@@ -21,15 +41,16 @@ export function BestOfSkincare({ products = [] }: BestOfSkincareProps) {
           <div>
             <div className="flex items-center gap-1.5 text-primary">
               <Leaf className="h-3.5 w-3.5" />
-              <span className="eyebrow text-[10px] sm:text-xs tracking-[0.25em] font-semibold">
+              <span className="eyebrow hidden md:inline text-xs tracking-[0.25em] font-semibold">
                 FERMENTED BOTANICALS
               </span>
             </div>
-            <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight">
+            <h2 className="mt-1 font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
               Best Of Skincare
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-              Formulated in Japan with slow-fermented rice, camellia seed oil, and Uji green tea for calm, cushiony skin.
+            <p className="mt-1 hidden text-xs text-muted-foreground md:block md:text-sm">
+              Formulated in Japan with slow-fermented rice, camellia seed oil, and Uji green tea for
+              calm, cushiony skin.
             </p>
           </div>
 

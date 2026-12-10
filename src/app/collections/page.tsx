@@ -31,6 +31,9 @@ export default async function CollectionsPage({ searchParams }: PageProps) {
     );
   }
 
-  return <CollectionsDirectoryClient />;
+  return (
+    <Suspense fallback={<LoadingScreen message="Curating Japanese Collections..." />}>
+      <CollectionsDirectoryClient />
+    </Suspense>
+  );
 }
-

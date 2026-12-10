@@ -113,11 +113,11 @@ export function ShowcaseCard({
           </Link>
 
           {/* Badges */}
-          <div className="absolute left-2 top-2 flex flex-col gap-1 z-10">
+          <div className="absolute left-2 top-2 flex w-fit max-w-[80%] flex-col items-start gap-1 z-10">
             {product.badge && (
               <span
                 className={cn(
-                  "rounded-full backdrop-blur px-2 py-0.5 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs",
+                  "inline-flex w-fit max-w-full truncate items-center justify-start rounded-full backdrop-blur px-1.5 py-0.5 text-left text-[7px] md:px-2 md:text-[9.5px] font-bold uppercase tracking-normal md:tracking-wider shadow-xs",
                   product.badge === "Flash Sale"
                     ? "bg-red-600 text-white border border-red-700 animate-pulse"
                     : "bg-primary/90 text-primary-foreground",
@@ -127,7 +127,7 @@ export function ShowcaseCard({
               </span>
             )}
             {off > 0 && (
-              <span className="rounded-full bg-rose/90 backdrop-blur px-2 py-0.5 text-[8.5px] sm:text-[9.5px] font-bold text-white shadow-xs">
+              <span className="inline-flex w-fit max-w-full truncate items-center justify-start rounded-full bg-rose/90 backdrop-blur px-1.5 py-0.5 text-left text-[7px] md:px-2 md:text-[9.5px] font-bold text-white shadow-xs">
                 -{off}%
               </span>
             )}
