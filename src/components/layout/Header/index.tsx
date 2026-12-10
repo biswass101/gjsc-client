@@ -115,7 +115,7 @@ function DropdownRenderer({ label, onMouseEnter, onMouseLeave }: { label: string
   );
 }
 
-export function Header() {
+export function Header({ minimalMobile = false }: { minimalMobile?: boolean }) {
   const {
     count,
     setCartOpen,
@@ -155,7 +155,9 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50">
-      <AnnouncementBar />
+      <div className={minimalMobile ? "hidden md:block" : undefined}>
+        <AnnouncementBar />
+      </div>
 
       <div
         className={`border-b border-border/30 transition-all duration-300 ${
@@ -166,13 +168,25 @@ export function Header() {
       >
         {/* Row 1: Logo + Search bar (middle) + Icon Buttons */}
         <div className="container-lux flex h-14 lg:h-16 items-center justify-between gap-2 sm:gap-3 lg:gap-4">
-          <Logo />
+          <Logo showNameOnMobile={minimalMobile} />
 
-          <div className="flex-1 flex justify-center px-2 sm:px-4">
+          <div
+            className={
+              minimalMobile
+                ? "hidden md:flex flex-1 justify-center px-2 sm:px-4"
+                : "flex-1 flex justify-center px-2 sm:px-4"
+            }
+          >
             <InlineSearch />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div
+            className={
+              minimalMobile
+                ? "hidden md:flex items-center gap-1 sm:gap-1.5"
+                : "flex items-center gap-1 sm:gap-1.5"
+            }
+          >
             <WishlistButton count={wishlist.length} />
             {user && tokenStorage.get() && !isAuthLoading && (
               <NotificationsDropdown

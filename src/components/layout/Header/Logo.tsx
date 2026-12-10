@@ -1,6 +1,6 @@
 import { Link } from "@/lib/navigation";
 
-export function Logo() {
+export function Logo({ showNameOnMobile = false }: { showNameOnMobile?: boolean }) {
   return (
     <Link
       to="/"
@@ -24,7 +24,7 @@ export function Logo() {
         </span>
       </div>
 
-      <span className="hidden lg:block">
+      <span className={showNameOnMobile ? "block" : "hidden lg:block"}>
         <span className="flex items-center gap-1.5 font-display text-lg leading-none tracking-wide text-foreground">
           <span>Glorious Japan</span>
           {/* Elegant Beta Tag on Desktop */}

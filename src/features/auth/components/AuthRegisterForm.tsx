@@ -255,7 +255,7 @@ export function AuthRegisterForm({
         <Button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-full py-6 text-xs uppercase tracking-[0.2em] font-bold shadow-sm"
+          className="w-full whitespace-normal rounded-full py-6 text-xs uppercase tracking-[0.2em] font-bold shadow-sm"
         >
           {isLoading ? (
             <span className="flex items-center gap-2">

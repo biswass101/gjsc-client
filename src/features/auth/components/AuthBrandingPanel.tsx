@@ -24,7 +24,7 @@ export function AuthBrandingPanel() {
   }, []);
 
   return (
-    <div className="lg:col-span-5 bg-gradient-to-br from-cream via-secondary/20 to-cream p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-border/60">
+    <div className="hidden lg:col-span-5 lg:flex bg-gradient-to-br from-cream via-secondary/20 to-cream p-8 sm:p-10 flex-col justify-between border-b lg:border-b-0 lg:border-r border-border/60">
       <div className="space-y-6">
         {/* Brand Logo & Kanji Stamp */}
         <div className="flex items-center gap-3">

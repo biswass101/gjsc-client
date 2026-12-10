@@ -67,7 +67,7 @@ export default function AuthPage() {
     const isGoogle = completingOAuthProvider === "google";
     const isLinking = completingOAuthMode === "link";
     return (
-      <Layout>
+      <Layout minimalMobile>
         <div className="container-lux py-20 sm:py-28">
           <div className="mx-auto max-w-md rounded-xl border border-border/80 bg-card p-8 sm:p-10 shadow-sm text-center space-y-4">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-border bg-secondary/40">
@@ -99,7 +99,7 @@ export default function AuthPage() {
   // Logged-in profile hub
   if (user) {
     return (
-      <Layout>
+      <Layout minimalMobile>
         <AuthMemberHub user={user} wishlistCount={wishlist.length} onLogout={handleLogout} />
       </Layout>
     );
@@ -107,19 +107,19 @@ export default function AuthPage() {
 
   // Guest authentication screen
   return (
-    <Layout>
-      <div className="container-lux py-10 sm:py-16">
+    <Layout minimalMobile>
+      <div className="container-lux py-4 sm:py-16">
         <div className="mx-auto max-w-5xl overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm grid lg:grid-cols-12">
           {/* Left Column: Branding & VIP Perks */}
           <AuthBrandingPanel />
 
           {/* Right Column: Auth Tabs & Form */}
-          <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
-            <div className="max-w-md mx-auto w-full">
+          <div className="min-w-0 lg:col-span-7 p-4 sm:p-12 flex flex-col justify-center">
+            <div className="min-w-0 max-w-md mx-auto w-full">
               <Tabs
                 value={activeTab}
                 onValueChange={(v) => setActiveTab(v as "login" | "register")}
-                className="w-full"
+                className="w-full min-w-0"
               >
                 <TabsList className="grid w-full grid-cols-2 rounded-full border border-border/60 bg-secondary/40 p-1">
                   <TabsTrigger
