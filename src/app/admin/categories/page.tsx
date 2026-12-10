@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { useAdmin, AdminCategory } from "@/context/admin-context";
+import { countProductsForCategory } from "@/lib/catalog/entityCounts";
 import {
   useCategoriesFilter,
   useCategoryModalForm,
@@ -15,9 +16,18 @@ import {
 } from "@/features/admin-categories";
 
 export default function AdminCategoriesPage() {
-  const { categories, addCategory, updateCategory, deleteCategory } = useAdmin();
+  const { categories, products, addCategory, updateCategory, deleteCategory } = useAdmin();
 
-  const filterState = useCategoriesFilter(categories);
+  const countedCategories = useMemo(
+    () =>
+      categories.map((cat) => ({
+        ...cat,
+        itemCount: countProductsForCategory(cat, products),
+      })),
+    [categories, products],
+  );
+
+  const filterState = useCategoriesFilter(countedCategories);
   const modalForm = useCategoryModalForm({ addCategory, updateCategory });
 
   const [categoryToDelete, setCategoryToDelete] = useState<AdminCategory | null>(null);

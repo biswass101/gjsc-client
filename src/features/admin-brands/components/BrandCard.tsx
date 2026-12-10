@@ -14,10 +14,10 @@ interface BrandCardProps {
 
 export function BrandCard({ brand, onEdit, onDelete, onToggleFeatured }: BrandCardProps) {
   return (
-    <div className="group relative flex flex-col rounded-xl border border-border/80 bg-card p-5 shadow-xs hover:border-primary/40 hover:shadow-md transition-all duration-200">
+    <div className="group relative flex flex-col rounded-xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs hover:border-primary/40 hover:shadow-md transition-all duration-200 min-w-0">
       {/* Header with Logo and Kanji */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="relative h-14 w-14 rounded-xl border border-border/80 overflow-hidden bg-muted p-1 shrink-0 shadow-2xs">
             <img
               src={brand.logo}

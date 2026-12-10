@@ -36,8 +36,8 @@ export function ProductGallery({
   isFlashSale,
 }: ProductGalleryProps) {
   return (
-    <div className="lg:col-span-5 space-y-3.5 max-w-[440px] mx-auto w-full">
-      <div className="relative group overflow-hidden rounded-xl border border-border/70 bg-cream shadow-xs aspect-square max-h-[420px] w-full flex items-center justify-center">
+    <div className="lg:col-span-5 min-w-0 w-full max-w-[440px] mx-auto space-y-3.5">
+      <div className="relative group overflow-hidden rounded-xl border border-border/70 bg-cream shadow-xs aspect-square w-full max-h-[360px] sm:max-h-[420px] flex items-center justify-center">
         {/* Top Badges */}
         <div className="absolute left-3 top-3 z-10 flex flex-col gap-1.5">
           {isFlashSale || product.badge === "Flash Sale" ? (
@@ -99,15 +99,13 @@ export function ProductGallery({
 
         {/* Main Photo with sleek contained padding */}
         <div
-          className="cursor-zoom-in h-full w-full flex items-center justify-center p-3 sm:p-5"
+          className="cursor-zoom-in h-full w-full min-w-0 min-h-0 overflow-hidden flex items-center justify-center p-3 sm:p-5"
           onClick={onOpenLightbox}
         >
           <img
             src={galleryImages[activeImageIndex] || product.image}
             alt={`${product.name} - View ${activeImageIndex + 1}`}
-            width={900}
-            height={900}
-            className="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-105"
           />
         </div>
 
@@ -139,10 +137,8 @@ export function ProductGallery({
             <img
               src={img}
               alt={`Thumbnail ${idx + 1}`}
-              width={200}
-              height={200}
               loading="lazy"
-              className="max-h-full max-w-full object-contain"
+              className="h-full w-full object-contain"
             />
             {activeImageIndex === idx && (
               <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />

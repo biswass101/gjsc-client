@@ -222,8 +222,10 @@ export function CollectionsDirectoryClient() {
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                        <span>Explore Collection</span>
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        <span>{Number(col.itemCount ?? 0)} Products</span>
+                        <span className="inline-flex items-center gap-1">
+                          Explore <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                        </span>
                       </div>
                     </div>
                   </Link>

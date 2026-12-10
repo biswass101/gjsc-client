@@ -59,7 +59,7 @@ export function ProductPricingTab({
             Margin: {computedMargin.percent}%
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-4 pt-3 text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-3 text-center">
           <div>
             <span className="block text-[11px] text-muted-foreground">Gross Profit / Unit</span>
             <span className="block font-mono font-bold text-base sm:text-lg text-emerald-600 dark:text-emerald-400">

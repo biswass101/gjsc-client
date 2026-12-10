@@ -197,16 +197,20 @@ export function CategoryModalMediaFields({
 
         <div className="space-y-1.5">
           <Label htmlFor="cat-count" className="text-xs font-semibold">
-            Catalog Products Count
+            Catalog Products Count (Auto-Counted)
           </Label>
           <Input
             id="cat-count"
             type="number"
             value={itemCount}
-            onChange={(e) => setItemCount(e.target.value)}
+            readOnly
+            disabled
             min={0}
-            className="text-xs"
+            className="text-xs bg-muted/50 cursor-not-allowed"
           />
+          <p className="text-[10.5px] text-muted-foreground">
+            Automatically calculated from active catalog products.
+          </p>
         </div>
       </div>
     </div>

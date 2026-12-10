@@ -59,7 +59,7 @@ export function ProductModalHeader({
       <div className="pt-3">
         <div
           role="tablist"
-          className="grid grid-cols-5 w-full bg-secondary/50 p-1 rounded-xl h-10 border border-border/60"
+          className="flex overflow-x-auto scrollbar-hide sm:grid sm:grid-cols-5 w-full bg-secondary/50 p-1 rounded-xl h-auto sm:h-10 gap-1 border border-border/60"
         >
           {FORM_TABS.map((t, idx) => {
             const Icon = t.icon;

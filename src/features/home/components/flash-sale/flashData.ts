@@ -42,7 +42,7 @@ export const FLASH_ITEMS: FlashItem[] = [
     compareAt: 1750,
     discount: 26,
     stockLeft: 3,
-    claimedPercent: 88,
+    claimedPercent: 0,
     rating: 4.7,
     image: f2Img.src,
   },

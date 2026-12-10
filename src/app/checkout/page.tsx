@@ -98,8 +98,8 @@ export default function CheckoutPage() {
     <Layout>
       <CheckoutHeader />
 
-      <div className="container-lux py-8 sm:py-12">
-        <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-foreground">
+      <div className="container-lux py-6 sm:py-12 overflow-x-hidden">
+        <h1 className="font-display text-2xl sm:text-4xl font-normal tracking-tight text-foreground">
           Checkout & Dispatch
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
@@ -109,7 +109,7 @@ export default function CheckoutPage() {
 
         {pendingBkashOrder && (
           <div className="mt-6 rounded-xl border border-[#E2136E]/30 bg-[#E2136E]/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1 text-xs">
+            <div className="space-y-1 text-xs min-w-0">
               <p className="font-semibold text-foreground">
                 Unpaid Order #{pendingBkashOrder.orderNumber} ({formatBDT(pendingBkashOrder.total)})
               </p>
@@ -117,7 +117,7 @@ export default function CheckoutPage() {
                 Your previous bKash payment was not completed. Retry payment for this order or update your checkout details below.
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 disabled={isRetryingBkash}
@@ -144,10 +144,10 @@ export default function CheckoutPage() {
         ) : (
           <form
             onSubmit={handlePlaceOrder}
-            className="mt-8 grid gap-10 lg:grid-cols-12 items-start"
+            className="mt-6 sm:mt-8 grid gap-6 lg:gap-10 lg:grid-cols-12 items-start min-w-0"
           >
             {/* Left 7 Columns: Checkout Details Form */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 min-w-0 w-full space-y-5 sm:space-y-6">
               <CheckoutContactForm
                 fullName={fullName}
                 onFullNameChange={setFullName}

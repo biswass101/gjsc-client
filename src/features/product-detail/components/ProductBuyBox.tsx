@@ -114,7 +114,7 @@ export function ProductBuyBox({
   };
 
   return (
-    <div className="lg:col-span-7 flex flex-col justify-start">
+    <div className="lg:col-span-7 min-w-0 w-full flex flex-col justify-start">
       <ProductBuyBoxHeader
         product={product}
         reviewsCount={reviewsCount}
@@ -335,9 +335,9 @@ export function ProductBuyBox({
 
       {/* Stepper & CTAs (Dual "Add to Bag" & "Buy Now") */}
       <div className="mt-6 flex flex-col gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
           {/* Stepper */}
-          <div className="flex items-center gap-1 rounded-full border border-border/80 bg-background px-2 py-1 shadow-xs">
+          <div className="flex items-center gap-1 rounded-full border border-border/80 bg-background px-2 py-1 shadow-xs shrink-0">
             <button
               type="button"
               aria-label="Decrease quantity"
@@ -377,7 +377,7 @@ export function ProductBuyBox({
           {/* Primary Add to Bag */}
           <Button
             className={cn(
-              "flex-1 rounded-full py-4 sm:py-6 text-xs uppercase tracking-[0.2em] font-bold shadow-md hover:shadow-lg transition-all cursor-pointer",
+              "flex-1 min-w-[160px] rounded-full px-4 sm:px-6 py-4 sm:py-6 text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] font-bold shadow-md hover:shadow-lg transition-all cursor-pointer",
               flashDeal && "bg-red-600 hover:bg-red-700 text-white shadow-red-500/25",
             )}
             disabled={product.stock === 0 && product.type !== "pre-order-japan"}

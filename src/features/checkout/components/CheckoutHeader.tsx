@@ -15,7 +15,7 @@ export function CheckoutHeader() {
       <div className="container-lux py-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground">
           {/* Progress breadcrumbs */}
-          <nav aria-label="Checkout steps" className="flex items-center gap-2 font-medium">
+          <nav aria-label="Checkout steps" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
             <Link to="/cart" className="hover:text-primary transition-colors">
               Shopping Bag
             </Link>
@@ -31,7 +31,7 @@ export function CheckoutHeader() {
           </nav>
 
           {/* Trust badges */}
-          <div className="flex items-center gap-4 text-[11px] font-medium">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium">
             {checkoutBanner ? (
               <span className="flex items-center gap-1.5 text-foreground font-semibold">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />

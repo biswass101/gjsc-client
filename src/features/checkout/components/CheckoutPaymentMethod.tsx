@@ -94,10 +94,10 @@ export function CheckoutPaymentMethod({
     settings.codEnabled || settings.bkashEnabled || settings.nagadEnabled || settings.cardEnabled;
 
   return (
-    <section className="rounded-xl border border-border/80 bg-card p-6 sm:p-7 shadow-xs">
-      <div className="flex items-center justify-between border-b border-border/50 pb-3">
+    <section className="rounded-xl border border-border/80 bg-card p-4 sm:p-7 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-3">
         <div className="flex items-center gap-2">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shrink-0">
             3
           </span>
           <h2 className="font-display text-lg sm:text-xl font-medium">Payment Method</h2>
@@ -140,10 +140,10 @@ export function CheckoutPaymentMethod({
                 disabled={!isCodAmountValid}
                 className="mt-1"
               />
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="font-semibold text-sm text-foreground flex items-center gap-2">
-                    <Banknote className="h-4 w-4 text-primary" />
+                    <Banknote className="h-4 w-4 text-primary shrink-0" />
                     Cash on Delivery (COD)
                   </span>
                   <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -175,10 +175,10 @@ export function CheckoutPaymentMethod({
               )}
             >
               <RadioGroupItem value="bkash" id="bkash" className="mt-1 text-[#E2136E]" />
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="font-semibold text-sm text-foreground flex items-center gap-2">
-                    <Wallet className="h-4 w-4 text-[#E2136E]" />
+                    <Wallet className="h-4 w-4 text-[#E2136E] shrink-0" />
                     bKash Online Payment
                   </span>
                   <span className="rounded-full bg-[#E2136E]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#E2136E]">
@@ -203,10 +203,10 @@ export function CheckoutPaymentMethod({
               )}
             >
               <RadioGroupItem value="nagad" id="nagad" className="mt-1 text-[#F7941D]" />
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="font-semibold text-sm text-foreground flex items-center gap-2">
-                    <Wallet className="h-4 w-4 text-[#F7941D]" />
+                    <Wallet className="h-4 w-4 text-[#F7941D] shrink-0" />
                     Nagad Mobile Payment
                   </span>
                   <span className="rounded-full bg-[#F7941D]/15 px-2 py-0.5 text-[10px] font-bold text-[#F7941D]">
@@ -232,10 +232,10 @@ export function CheckoutPaymentMethod({
               )}
             >
               <RadioGroupItem value="card" id="card" className="mt-1" />
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="font-semibold text-sm text-foreground flex items-center gap-2">
-                    <CreditCard className="h-4 w-4 text-primary" />
+                    <CreditCard className="h-4 w-4 text-primary shrink-0" />
                     Debit / Credit Card / Internet Banking
                   </span>
                   <span className="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md">

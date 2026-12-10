@@ -50,9 +50,9 @@ export function CheckoutShippingForm({
   const areas = getAreasForDistrict(division, cityDistrict);
 
   return (
-    <section className="rounded-xl border border-border/80 bg-card p-6 sm:p-7 shadow-xs">
+    <section className="rounded-xl border border-border/80 bg-card p-4 sm:p-7 shadow-xs">
       <div className="flex items-center gap-2 border-b border-border/50 pb-3">
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shrink-0">
           2
         </span>
         <h2 className="font-display text-lg sm:text-xl font-medium">
@@ -151,7 +151,7 @@ export function CheckoutShippingForm({
 
       {/* Division & District Inputs */}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <Label htmlFor="division" className="text-xs font-semibold">
             Division <span className="text-rose">*</span>
           </Label>
@@ -173,7 +173,7 @@ export function CheckoutShippingForm({
           </select>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <Label htmlFor="district" className="text-xs font-semibold">
             District <span className="text-rose">*</span>
           </Label>
@@ -197,7 +197,7 @@ export function CheckoutShippingForm({
           </select>
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 min-w-0">
           <Label htmlFor="area" className="text-xs font-semibold">
             Area / Upazila <span className="text-rose">*</span>
           </Label>

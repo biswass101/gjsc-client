@@ -23,7 +23,7 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
   const [image, setImage] = useState(DEFAULT_IMAGES[0] || "");
   const [bannerImage, setBannerImage] = useState("");
   const [featured, setFeatured] = useState(false);
-  const [itemCount, setItemCount] = useState("12");
+  const [itemCount, setItemCount] = useState("0");
 
   const [subcategories, setSubcategories] = useState<string[]>([]);
   const [newSubcatInput, setNewSubcatInput] = useState("");
@@ -51,7 +51,7 @@ export function useCategoryModalForm({ addCategory, updateCategory }: UseCategor
     setImage(DEFAULT_IMAGES[Math.floor(Math.random() * DEFAULT_IMAGES.length)] || "");
     setBannerImage("");
     setFeatured(false);
-    setItemCount("10");
+    setItemCount("0");
     setSubcategories(["Serum", "Moisturizer", "Cleanser"]);
     setPopularTags(["Japanese Ritual", "Barrier Care"]);
     setRitualStepNumber("");

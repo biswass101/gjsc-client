@@ -26,6 +26,7 @@ import { OurBrandsSection, type HomeBrandItem } from "./OurBrandsSection";
 import { PhilosophySection } from "./PhilosophySection";
 import { EnhancedReviews } from "./EnhancedReviews";
 import { BeautyJournalSection, type HomeJournalArticle } from "./BeautyJournalSection";
+import { HomeFaqSection } from "./HomeFaqSection";
 
 interface HomeSectionsState {
   topCategories: TopCategoryItem[];
@@ -265,6 +266,9 @@ export function HomeScreen() {
 
       {/* 22. The Journal - Redesigned Beauty Notes & Magazine Guides */}
       <BeautyJournalSection articles={journalArticles} isLoading={isLoadingSections} />
+
+      {/* 23. Frequently Asked Questions */}
+      <HomeFaqSection />
 
       {/* Go to top button — appears when scrolled near bottom */}
       <GoToTop />

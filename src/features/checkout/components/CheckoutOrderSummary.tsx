@@ -63,8 +63,8 @@ export function CheckoutOrderSummary({
         : "Outside Dhaka";
 
   return (
-    <aside className="lg:col-span-5 sticky top-24 space-y-4">
-      <div className="rounded-xl border border-border/80 bg-card p-6 shadow-sm">
+    <aside className="lg:col-span-5 min-w-0 w-full lg:sticky lg:top-24 space-y-4">
+      <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-6 shadow-sm">
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <h2 className="font-display text-xl font-medium">Order Summary</h2>
           <span className="text-xs font-semibold text-muted-foreground">
@@ -168,12 +168,12 @@ export function CheckoutOrderSummary({
 
         {/* Promo Code Input */}
         <div className="space-y-2">
-          <div className="flex gap-2">
+          <div className="flex gap-2 min-w-0">
             <Input
               value={couponInput}
               onChange={(e) => onCouponInputChange(e.target.value)}
               placeholder="Enter coupon code"
-              className="rounded-full text-xs h-9 uppercase"
+              className="min-w-0 flex-1 rounded-full text-xs h-9 uppercase"
             />
             <Button
               type="button"

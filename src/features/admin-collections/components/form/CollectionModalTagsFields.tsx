@@ -99,15 +99,20 @@ export function CollectionModalTagsFields({
 
         <div className="space-y-1.5">
           <Label htmlFor="col-count" className="text-xs font-semibold">
-            Product Count
+            Product Count (Auto-Counted)
           </Label>
           <Input
             id="col-count"
             type="number"
             value={itemCount}
-            onChange={(e) => setItemCount(e.target.value)}
+            readOnly
+            disabled
             min={0}
+            className="text-xs bg-muted/50 cursor-not-allowed"
           />
+          <p className="text-[10.5px] text-muted-foreground">
+            Automatically calculated from active catalog products.
+          </p>
         </div>
       </div>
     </>

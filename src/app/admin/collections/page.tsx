@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { useAdmin, AdminCollection } from "@/context/admin-context";
+import { countProductsForCollection } from "@/lib/catalog/entityCounts";
 import {
   useCollectionsFilter,
   useCollectionModalForm,
@@ -15,9 +16,18 @@ import {
 } from "@/features/admin-collections";
 
 export default function AdminCollectionsPage() {
-  const { collections, addCollection, updateCollection, deleteCollection } = useAdmin();
+  const { collections, products, addCollection, updateCollection, deleteCollection } = useAdmin();
 
-  const filterState = useCollectionsFilter(collections);
+  const countedCollections = useMemo(
+    () =>
+      collections.map((col) => ({
+        ...col,
+        itemCount: countProductsForCollection(col, products),
+      })),
+    [collections, products],
+  );
+
+  const filterState = useCollectionsFilter(countedCollections);
   const modalForm = useCollectionModalForm({ addCollection, updateCollection });
 
   const [collectionToDelete, setCollectionToDelete] = useState<AdminCollection | null>(null);

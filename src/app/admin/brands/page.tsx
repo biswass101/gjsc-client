@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAdmin, AdminBrand } from "@/context/admin-context";
+import { countProductsForBrand } from "@/lib/catalog/entityCounts";
 import {
   BrandsHeader,
   BrandsKpiCards,
@@ -15,8 +16,17 @@ import {
 } from "@/features/admin-brands";
 
 export default function AdminBrandsPage() {
-  const { brands, updateBrand, deleteBrand } = useAdmin();
+  const { brands, products, updateBrand, deleteBrand } = useAdmin();
   const [brandToDelete, setBrandToDelete] = useState<AdminBrand | null>(null);
+
+  const countedBrands = useMemo(
+    () =>
+      brands.map((b) => ({
+        ...b,
+        itemCount: countProductsForBrand(b, products),
+      })),
+    [brands, products],
+  );
 
   const {
     searchQuery,
@@ -27,7 +37,7 @@ export default function AdminBrandsPage() {
     featuredCount,
     tokyoBrandsCount,
     totalProducts,
-  } = useBrandsFilter(brands);
+  } = useBrandsFilter(countedBrands);
 
   const {
     isModalOpen,

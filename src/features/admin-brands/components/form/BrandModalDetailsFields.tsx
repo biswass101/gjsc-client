@@ -152,15 +152,20 @@ export function BrandModalDetailsFields({
 
         <div className="space-y-1.5">
           <Label htmlFor="brand-count" className="text-xs font-semibold">
-            Product Catalog Count
+            Product Catalog Count (Auto-Counted)
           </Label>
           <Input
             id="brand-count"
             type="number"
             value={itemCount}
-            onChange={(e) => setItemCount(e.target.value)}
+            readOnly
+            disabled
             min={0}
+            className="text-xs bg-muted/50 cursor-not-allowed"
           />
+          <p className="text-[10.5px] text-muted-foreground">
+            Automatically calculated from active catalog products.
+          </p>
         </div>
       </div>
     </>

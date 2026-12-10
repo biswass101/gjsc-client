@@ -133,7 +133,7 @@ export function FlashSaleCampaignCard({
 
       {/* Items Included Section */}
       <div className="p-4 sm:p-5 pt-0 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Package className="h-4 w-4 text-muted-foreground" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">

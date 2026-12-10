@@ -83,7 +83,7 @@ export default function AdminDashboard() {
       {/* Interactive Tabs for Deep Business Intelligence */}
       <Tabs defaultValue="overview" className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 pb-2">
-          <TabsList className="bg-secondary/40 p-1 rounded-xl">
+          <TabsList className="bg-secondary/40 p-1 rounded-xl flex flex-wrap sm:flex-nowrap h-auto w-full sm:w-auto justify-start gap-1">
             <TabsTrigger value="overview" className="text-xs font-semibold">
               Financial Velocity
             </TabsTrigger>

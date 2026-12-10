@@ -170,7 +170,7 @@ export default function AdminLoyaltyPage() {
         </Button>
       </div>
 
-      <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
         <div className="space-y-1">
           <Label htmlFor="loyalty-enabled" className="text-sm font-semibold">
             Enable Ritual Points & VIP Tiers

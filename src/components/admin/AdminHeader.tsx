@@ -26,29 +26,29 @@ export function AdminHeader({
   onOpenQuickNewDiscount,
 }: AdminHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-border/80 bg-background/95 backdrop-blur-md px-4 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between gap-2 border-b border-border/80 bg-background/95 backdrop-blur-md px-3 sm:px-6">
       {/* Left: Mobile hamburger & Breadcrumbs */}
       <AdminHeaderBreadcrumbs onOpenMobileMenu={onOpenMobileMenu} />
 
       {/* Center: Command Palette Search Bar */}
-      <div className="flex-1 max-w-md mx-4">
+      <div className="flex-1 min-w-0 max-w-md mx-1 sm:mx-4">
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="flex h-9 w-full items-center justify-between rounded-full border border-border/80 bg-secondary/30 px-3.5 text-xs text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all shadow-2xs"
+          className="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-full border border-border/80 bg-secondary/30 px-2.5 sm:px-3.5 text-xs text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all shadow-2xs"
         >
-          <span className="flex items-center gap-2">
-            <Search className="h-3.5 w-3.5 text-primary" />
-            <span className="truncate">Search orders, products, customers...</span>
+          <span className="flex items-center gap-2 min-w-0">
+            <Search className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="truncate">Search...</span>
           </span>
-          <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-0.5 rounded border border-border/70 bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+          <kbd className="hidden sm:inline-flex shrink-0 h-5 select-none items-center gap-0.5 rounded border border-border/70 bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
             <span className="text-xs">⌘</span>K
           </kbd>
         </button>
       </div>
 
       {/* Right: Actions, Live Status, Notifications, Profile */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
         {/* Live Status indicator (Desktop) */}
         <div className="hidden xl:flex items-center gap-2 rounded-full border border-border/60 bg-secondary/20 px-3 py-1 text-[11px] text-muted-foreground">
           <span className="relative flex h-2 w-2">

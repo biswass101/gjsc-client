@@ -24,7 +24,7 @@ export function useCollectionModalForm({
   const [bannerImage, setBannerImage] = useState(DEFAULT_BANNERS[0] || "");
   const [themeColor, setThemeColor] = useState(THEME_COLORS[0]?.hex || "#e11d48");
   const [featured, setFeatured] = useState(false);
-  const [itemCount, setItemCount] = useState("12");
+  const [itemCount, setItemCount] = useState("0");
 
   const [frequentlySearched, setFrequentlySearched] = useState<string[]>([]);
   const [newTagInput, setNewTagInput] = useState("");
@@ -40,7 +40,7 @@ export function useCollectionModalForm({
     setBannerImage(DEFAULT_BANNERS[Math.floor(Math.random() * DEFAULT_BANNERS.length)] || "");
     setThemeColor(THEME_COLORS[0]?.hex || "#e11d48");
     setFeatured(false);
-    setItemCount("12");
+    setItemCount("0");
     setFrequentlySearched(["Glass Skin", "Hyaluronic Acid", "Essence"]);
     setIsModalOpen(true);
   }, []);

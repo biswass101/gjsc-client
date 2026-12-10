@@ -63,9 +63,9 @@ export function CollectionCard({
         )}
 
         {/* Title & Items */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-foreground leading-tight">{col.title}</h3>
+        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base sm:text-lg font-bold text-foreground leading-tight truncate">{col.title}</h3>
             <p className="text-xs text-muted-foreground line-clamp-1">{col.tagline}</p>
           </div>
           <span className="shrink-0 text-xs font-semibold bg-background/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-border">

@@ -43,7 +43,8 @@ export const CONCERN_LINKS = [
 
 export const CARE_LINKS = [
   { label: "Track Your Order", to: "/track" },
-  { label: "Frequently Asked Questions", to: "/faq" },
+  { label: "FAQ & Help Center", to: "/faq" },
+  { label: "The Beauty Journal", to: "/blog" },
   { label: "Authenticity Guarantee", to: "/about" },
   { label: "Contact Us & Advisory", to: "/contact" },
   { label: "Terms & Conditions", to: "/terms" },

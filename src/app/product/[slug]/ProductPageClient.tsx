@@ -364,8 +364,8 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
       )}
 
       {/* Main Product Hero / Buy Section */}
-      <section className="container-lux py-6 sm:py-10">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+      <section className="container-lux py-6 sm:py-10 overflow-x-hidden">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12 items-start min-w-0">
           <ProductGallery
             product={effectiveProduct}
             galleryImages={gallery.galleryImages}

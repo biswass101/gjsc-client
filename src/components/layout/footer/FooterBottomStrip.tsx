@@ -1,4 +1,5 @@
 import { Instagram, Facebook, Youtube } from "lucide-react";
+import { Link } from "@/lib/navigation";
 
 export function FooterBottomStrip() {
   return (
@@ -58,8 +59,29 @@ export function FooterBottomStrip() {
 
       {/* Copyright */}
       <div className="border-t border-border/60 py-3.5 bg-background/60">
-        <div className="container-lux flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[10px] text-muted-foreground text-center sm:text-left">
+        <div className="container-lux flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-muted-foreground text-center sm:text-left">
           <p>© 2026 Glorious Japan Skin Care. All rights reserved.</p>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-medium">
+            <Link to="/faq" className="hover:text-primary transition-colors">
+              FAQ
+            </Link>
+            <span className="text-border">•</span>
+            <Link to="/blog" className="hover:text-primary transition-colors">
+              Journal
+            </Link>
+            <span className="text-border">•</span>
+            <Link to="/track" className="hover:text-primary transition-colors">
+              Track Order
+            </Link>
+            <span className="text-border">•</span>
+            <Link to="/terms" className="hover:text-primary transition-colors">
+              Terms
+            </Link>
+            <span className="text-border">•</span>
+            <Link to="/privacy" className="hover:text-primary transition-colors">
+              Privacy
+            </Link>
+          </div>
           <p className="text-[9px] sm:text-[10px]">
             Direct Tokyo Import · Guaranteed 100% Authentic Japanese Formulations
           </p>

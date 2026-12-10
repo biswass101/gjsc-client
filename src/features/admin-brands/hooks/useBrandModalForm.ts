@@ -19,7 +19,7 @@ export function useBrandModalForm() {
   const [logo, setLogo] = useState(DEFAULT_LOGOS[0] || "");
   const [bannerImage, setBannerImage] = useState("");
   const [featured, setFeatured] = useState(false);
-  const [itemCount, setItemCount] = useState("15");
+  const [itemCount, setItemCount] = useState("0");
 
   const openCreateModal = () => {
     setEditingBrand(null);
@@ -34,7 +34,7 @@ export function useBrandModalForm() {
     setLogo(DEFAULT_LOGOS[Math.floor(Math.random() * DEFAULT_LOGOS.length)] || "");
     setBannerImage("");
     setFeatured(false);
-    setItemCount("12");
+    setItemCount("0");
     setIsModalOpen(true);
   };
 

@@ -63,10 +63,10 @@ export function CategoryCard({
         )}
 
         {/* Bottom Title Bar */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-foreground leading-tight flex items-center gap-1.5">
-              <span>{category.title}</span>
+        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base sm:text-lg font-bold text-foreground leading-tight flex items-center gap-1.5 truncate">
+              <span className="truncate">{category.title}</span>
             </h3>
             <p className="text-xs text-muted-foreground line-clamp-1">{category.tagline}</p>
           </div>
